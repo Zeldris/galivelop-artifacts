@@ -14,10 +14,11 @@ import hashlib
 import json
 import os
 import re
-from typing import Any
+from typing import Any, Callable
 
 from gart.canon import CanonError, canonical_bytes, loads_strict
 from gart.kind_id import KindId, KindIdError
+from gart.migration import MigrationError, step
 from gart.schema import SchemaError, ValidationError, check_schema, validate
 
 FINGERPRINTS = "fingerprints.json"
@@ -165,6 +166,7 @@ class Registry:
         self._kinds: dict[str, dict] = {}  # kind -> {"schema", "fingerprint", "base"}
         self._siblings: dict[str, dict[str, dict]] = {}  # folder -> file name -> schema
         self._folders: dict[str, dict] = {}  # folder -> {"kinds": {kind: fingerprint}, "siblings": {name: fingerprint}}
+        self._migrations: dict[str, Callable] = {}  # source kind -> function to its next version
         self.load(OWN_SCHEMAS, owner="gart")
 
     # -- loading ---------------------------------------------------------------------------------------------
@@ -318,6 +320,56 @@ class Registry:
         if entry is None:
             return [ValidationError("/schema", "kind_unknown", {"kind": kind})]
         return validate(artifact, entry["schema"], self._resolve, entry["base"])
+
+    # -- migrations ------------------------------------------------------------------------------------------
+
+    def add_migration(self, source: str, fn: Callable, *, samples: Any = ()) -> Registry:
+        """Register `fn`, the migration `source` -> its next version, after running it on every example (all or nothing).
+
+        The examples are the top-level `examples` of the `source` schema followed by `samples`.
+        """
+        if not KindId.is_valid(source) or source not in self._kinds:
+            raise SchemaError(f"add_migration: unknown source kind {source!r}")
+        target = str(KindId.parse(source).next())
+        if target not in self._kinds:
+            raise SchemaError(f"add_migration: {source}: its next version {target} is not loaded")
+        if not callable(fn):
+            raise SchemaError(f"add_migration: {source}: the migration is not callable")
+        if source in self._migrations:
+            raise SchemaError(f"add_migration: {source}: a migration is already registered")
+        declared = self._kinds[source]["schema"].get("examples")
+        examples = (list(declared) if isinstance(declared, list) else []) + list(samples)
+        if not examples:
+            raise SchemaError(f"add_migration: {source}: no examples in the schema and no samples; pass samples=")
+        for index, example in enumerate(examples):
+            if not isinstance(example, dict) or example.get("schema") != source:
+                raise SchemaError(f"add_migration: {source}: example {index} is not an artifact of {source}")
+            errors = self.validate(example, source)
+            if errors:
+                first = errors[0]
+                raise SchemaError(f"add_migration: {source}: example {index} is invalid: {first.path or '/'} {first.code}")
+            try:
+                step(self, example, source, target, fn)
+            except MigrationError as exc:
+                raise SchemaError(f"add_migration: {source}: example {index} failed ({exc.code}): {exc}") from exc
+        self._migrations[source] = fn
+        return self
+
+    def migration(self, source: str) -> Callable | None:
+        """The registered migration of kind `source` to its next version, or None."""
+        return self._migrations.get(source)
+
+    def check_migrations(self) -> list[tuple[str, str]]:
+        """`(prev, kind)` for every loaded kind `/n+1` (n >= 1) whose `/n` has no registered migration; `/0` -> `/1` is never required."""
+        missing = []
+        for kind in self._kinds:
+            parsed = KindId.parse(kind)
+            if parsed.version < 2:
+                continue
+            prev = str(KindId(parsed.namespace, parsed.name, parsed.version - 1))
+            if prev not in self._migrations:
+                missing.append((prev, kind))
+        return sorted(missing)
 
     def check_schema(self, schema: Any, base: str | os.PathLike | None = None) -> None:
         """`gart.schema.check_schema` with this registry's references; sibling refs resolve in the loaded folder `base`."""

@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `ccr-5bf1928c-gjj56w` (sesión en la nube; sale de `main` tras fusionar PR #1) |
-| **Fase / tarea** | gart-H5 empezado: partido en 4 pasos (1. `gart/migration.py` con `MigrationError` y `Registry.add_migration`, que prueba las muestras; 2. `migrate(artifact, to, registry)` encadenado y validado en cada paso; 3. `Registry.check_migrations()` e inv. 3; 4. exportar en `gart/__init__.py` y revisión del bloque). Esperando Q-26 a Q-29 (diseño) antes del paso 1. Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit `fix(gart-H10)` de la revisión del bloque: `verify_ref` da `ref_invalid` para todo ref que `gart.common/0#/$defs/ArtifactRef` rechaza (claves extra, hash o kind mal formados; test que los compara) y `artifact_ref` exige un `KindId` válido; dos leves a pendientes |
-| **Siguiente paso** | con Q-26 a Q-29 contestadas (`questions.py answer`), paso 1 de gart-H5 |
+| **Fase / tarea** | gart-H5 pasos 1 a 3 hechos: `gart/migration.py` (`MigrationError`, `step`, `migrate`), `Registry.add_migration`/`migration`/`check_migrations`, exportados en `gart/__init__.py` y `tests/test_migration.py`; falta la revisión del bloque y cerrar el hito. Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
+| **Último punto estable** | el commit `feat(gart-H5)` con migraciones encadenadas y validadas (check en verde en local) |
+| **Siguiente paso** | revisión del bloque de gart-H5 (diff desde el último `Findings:`) y cierre del hito |
 | **Check** | verde (unittest con test_copies omitido sin `GART_COPIES` y en verde con él, doctor sin FAIL, ci-local) |
 
 ## Para la próxima publicación
