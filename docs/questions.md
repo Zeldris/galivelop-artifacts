@@ -227,3 +227,31 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: la tabla de ADR 0011 hace falta para el test de la invariante 12, y gart.common/0 llega en el mismo hito porque es el primer esquema propio al que otros apuntan por KindId
 - Answer: a
 - Answered: 2026-11-28
+
+## Q-26
+- Refs: gart-H5
+- Status: open
+- Asked: 2026-11-28
+- Question: gart-H5, cómo se da de alta una migración: a) función Python registrada con Registry.add_migration('ns.nombre/n', fn), de /n a /n+1; gart comprueba que los dos kinds están cargados, que son versiones seguidas del mismo tipo y que no hay otra para ese /n; b) migraciones declarativas en JSON (renombrar, quitar, fijar campos) dentro de la carpeta de esquemas; c) un migrations.py en la carpeta que gart importa al cargarla
+- Recommendation: a: el DDD define Migration como función pura; un formato JSON de operaciones sería otro lenguaje que mantener, e importar un módulo desde una carpeta de esquemas ejecutaría código que viene con los datos
+
+## Q-27
+- Refs: gart-H5
+- Status: open
+- Asked: 2026-11-28
+- Question: gart-H5, qué /n+1 exigen migración (inv. 3): a) solo cuando /n es estable (n ≥ 1); de /0 a /1 es opcional; Registry.check_migrations() devuelve las que faltan y el check del repo dueño la llama; b) también de /0 a /1; c) ninguna obligada, solo se valida la que exista
+- Recommendation: a: /0 puede cambiar sin migración, así que una de /0 a /1 no tendría contra qué fijarse; como las migraciones se registran en código después de cargar las carpetas, la comprobación es una llamada que el check del repo dueño hace al final
+
+## Q-28
+- Refs: gart-H5
+- Status: open
+- Asked: 2026-11-28
+- Question: gart-H5, qué ejemplos prueba add_migration (inv. 3): a) los examples de primer nivel del esquema /n más los que se pasen con add_migration(..., samples=[...]); cada uno valida contra /n, se migra y la salida valida contra /n+1; sin ninguno, SchemaError (falla cerrado); b) solo los examples del esquema; c) no prueba nada al registrar, solo en el test del repo dueño
+- Recommendation: a: un /1 ya fijado sin examples no puede ganarlos sin cambiar su fingerprint, así que hace falta poder pasar muestras; exigir al menos una deja la inv. 3 siempre probada
+
+## Q-29
+- Refs: gart-H5
+- Status: open
+- Asked: 2026-11-28
+- Question: gart-H5, qué hace migrate(artifact, to, registry) ante un fallo: a) lanza MigrationError con su código (migration_missing, migration_backwards, migration_input_invalid, migration_output_invalid, migration_impure: la función cambió su entrada), el paso (/n → /n+1) y la lista de ValidationError; la migración escribe ella el nuevo campo schema y gart comprueba que es /n+1; migrar al mismo kind devuelve una copia; b) devuelve (artefacto, errores), como validate
+- Recommendation: a: migrate devuelve un artefacto, y uno a medio migrar no sirve a nadie; el código y el paso dicen qué arreglar, y la lista de ValidationError reutiliza el catálogo de H6

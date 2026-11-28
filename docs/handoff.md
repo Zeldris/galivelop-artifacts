@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `ccr-5bf1928c-gjj56w` (sesión en la nube; sale de `main` tras fusionar PR #1) |
-| **Fase / tarea** | gart-H10 cerrado (revisión del bloque hecha, CI verde en e709a5b). Siguiente hito del plan: gart-H5 (orden del DDD §7: H10 → H5 → H6). Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
+| **Fase / tarea** | gart-H5 empezado: partido en 4 pasos (1. `gart/migration.py` con `MigrationError` y `Registry.add_migration`, que prueba las muestras; 2. `migrate(artifact, to, registry)` encadenado y validado en cada paso; 3. `Registry.check_migrations()` e inv. 3; 4. exportar en `gart/__init__.py` y revisión del bloque). Esperando Q-26 a Q-29 (diseño) antes del paso 1. Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H10)` de la revisión del bloque: `verify_ref` da `ref_invalid` para todo ref que `gart.common/0#/$defs/ArtifactRef` rechaza (claves extra, hash o kind mal formados; test que los compara) y `artifact_ref` exige un `KindId` válido; dos leves a pendientes |
-| **Siguiente paso** | gart-H5, migraciones `/n` → `/n+1` encadenadas y validadas (nivel «partir un hito»: partirlo en pasos antes de empezar) |
+| **Siguiente paso** | con Q-26 a Q-29 contestadas (`questions.py answer`), paso 1 de gart-H5 |
 | **Check** | verde (unittest con test_copies omitido sin `GART_COPIES` y en verde con él, doctor sin FAIL, ci-local) |
 
 ## Para la próxima publicación
