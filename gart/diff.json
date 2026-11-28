@@ -405,18 +405,17 @@
     },
     {
       "id": "D29",
-      "rule": "$ref a un archivo hermano, p. ej. common.schema.json (7 de los 9 esquemas de gvoice); 328 tests de gvoice fallan solo por esto con gart",
-      "kind": "pendiente",
+      "rule": "$ref a un archivo hermano, p. ej. common.schema.json (7 de los 9 esquemas de gvoice)",
+      "kind": "alcance",
       "outcomes": {
         "gdev": "sin $ref a archivo",
         "oi": "sin $ref",
         "gimg": "sin $ref a archivo",
         "gvoice": "lo resuelve load_schema",
-        "gart": "SchemaError: no es local"
+        "gart": "lo resuelve el Registry"
       },
-      "gart": "Hoy: SchemaError «is not local». Lo resuelve el Registry (Q-19 a).",
-      "consumer": "gvoice",
-      "milestone": "gart-H4"
+      "gart": "Lo resuelve el Registry en la carpeta cargada (gart-H4, Q-23 a); sin Registry, SchemaError «is not local». Un kind estable no puede hacer $ref a un archivo hermano.",
+      "consumer": "gvoice"
     },
     {
       "id": "D30",

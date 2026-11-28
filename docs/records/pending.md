@@ -26,7 +26,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H3 (revisión de bloque): `copies_probe.py` quita la copia de `sys.path` tras importarla; un import perezoso sale como CRASH falso
 - gart-H3 (revisión de bloque): en `gart.diff/0`, D20 y D21 (gimg) no llevan `consumer` y D22 y D23 (gvoice) sí; unificar
 - gart-H3 (revisión de bloque): con la misma ruta y código (`required`, `dependentRequired`) el orden sigue el de las claves del esquema; decidir si la inv. 7 pide ordenar también por params
-- gart-H3 (revisión de bloque): `test_copies` cuenta como pendiente de gart-H4 un archivo con `$ref` externo aunque tenga además otro error (check_schema para en el primero)
 - gart-H3 (revisión de bloque): `check_schema` acepta `minProperties > maxProperties` (y lo mismo con Items y Length): esquema que nadie cumple
 - gart-H4 (revisión de bloque): `copies_tests` corre el `plain` de una copia y gart a la vez en el mismo cwd (riesgo de carrera)
 - gart-H4 (revisión de bloque): el patrón de `KindId` admite `..` en el nombre: un kind así carga pero no se puede referenciar con `$ref`

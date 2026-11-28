@@ -1,13 +1,16 @@
 """`gart/diff.json` (`gart.diff/0`): it is a valid artifact, its rows are well formed, and each rule row has its case.
 
 DDD invariant 8: where the copies differ the strictest wins, and the table says so; each `regla` or `alcance` row
-has a probe here that shows what gart does today.
+has a probe here that shows what gart does today. A probe with a fourth element, `{file name: schema}`, runs through
+a `Registry` loaded with those files as a foreign folder, so its `$ref` to a sibling file resolves there.
 """
 
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
-from gart import SchemaError, check_schema, loads_strict, validate
+from gart import Registry, SchemaError, check_schema, loads_strict, validate
 
 ROOT = Path(__file__).resolve().parent.parent / "gart"
 INF, NAN = float("inf"), float("nan")
@@ -16,7 +19,8 @@ VALID = "valid"
 
 _CYCLE = {"$defs": {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/a"}}, "$ref": "#/$defs/a"}
 
-# row id -> (schema, instance, what gart does: ("schema-error", regex of the reason) | "valid" | "invalid:<code>")
+# row id -> (schema, instance, what gart does: ("schema-error", regex of the reason) | "valid" | "invalid:<code>"[,
+# sibling files of the folder])
 PROBES = {
     "D01": ({"type": "number"}, INF, "invalid:type"),
     "D02": ({"type": "object"}, object(), "invalid:type"),
@@ -41,7 +45,27 @@ PROBES = {
     "D21": ({"dependentRequired": {"a": ["b"]}}, {"a": 1}, "invalid:dependentRequired"),
     "D22": ({"allOf": [{"minimum": 5}]}, 1, "invalid:minimum"),
     "D23": ({"if": {"type": "integer"}, "then": {"minimum": 5}}, 1, "invalid:minimum"),
+    "D29": ({"$ref": "common.schema.json#/$defs/n"}, "x", "invalid:type",
+            {"common.schema.json": {"$defs": {"n": {"type": "integer"}}}}),
 }
+
+
+def _validator(files):
+    """`validate`, or a `Registry` over a temporary folder holding `files` when the probe has them."""
+    if files is None:
+        return validate
+    tmp = tempfile.TemporaryDirectory()
+    for name, content in files.items():
+        Path(tmp.name, name).write_text(json.dumps(content), encoding="utf-8")
+    reg = Registry().load(tmp.name, foreign=True)
+
+    def run(instance, schema):
+        try:
+            return reg.validate_schema(instance, schema, base=tmp.name)
+        finally:
+            tmp.cleanup()
+
+    return run
 
 
 def _load(relative):
@@ -91,15 +115,16 @@ class DiffArtifactTests(unittest.TestCase):
                     self.assertIn("milestone", row)
 
     def test_probes_show_what_gart_does(self):
-        for row_id, (schema, instance, expected) in PROBES.items():
+        for row_id, (schema, instance, expected, *files) in PROBES.items():
             with self.subTest(row=row_id):
+                run = _validator(files[0] if files else None)
                 if isinstance(expected, tuple):
                     kind, reason = expected
                     self.assertEqual(kind, SCHEMA_ERROR)
                     with self.assertRaisesRegex(SchemaError, reason):
-                        validate(instance, schema)
+                        run(instance, schema)
                 else:
-                    got = validate(instance, schema)
+                    got = run(instance, schema)
                     if expected == VALID:
                         self.assertEqual(got, [])
                     else:

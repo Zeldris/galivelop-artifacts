@@ -1,8 +1,8 @@
 """Every schema file of the copies passes `check_schema` (needs the clones; skipped without `GART_COPIES`).
 
 `GART_COPIES="gdev=/path/to/clone,oi=/path/to/clone,gimg=...,gvoice=..."`. Each `*.json` under a `schemas` folder of a
-clone must be accepted, except those that only fail because of a `$ref` to a sibling file: the `gart.diff/0`
-row "pendiente gart-H4" (Registry). Those must fail with "is not local" and are only counted.
+clone must be accepted. One with a `$ref` to a sibling file (`gart.diff/0` row D29) fails alone with "is not
+local" and must then be accepted by a `Registry` loaded with its folder as a foreign one (gart-H4).
 The private clones are read, never copied into this repo.
 """
 
@@ -10,7 +10,7 @@ import os
 import unittest
 from pathlib import Path
 
-from gart import SchemaError, check_schema, loads_strict
+from gart import Registry, SchemaError, check_schema, loads_strict
 
 
 def _copies():
@@ -32,16 +32,22 @@ class CopiesSchemasTests(unittest.TestCase):
                 self.assertTrue(root.is_dir(), f"{name}: {root} is not a directory")
                 files = sorted(f for d in root.rglob("schemas") if d.is_dir() for f in d.rglob("*.json"))
                 self.assertTrue(files, f"{name}: no schema under {root}")
-                accepted = pending = 0
+                accepted = by_registry = 0
+                registries = {}
                 for path in files:
                     with self.subTest(copy=name, file=str(path.relative_to(root))):
+                        schema = loads_strict(path.read_text(encoding="utf-8"))
                         try:
-                            check_schema(loads_strict(path.read_text(encoding="utf-8")))
+                            check_schema(schema)
                             accepted += 1
                         except SchemaError as exc:
-                            self.assertIn("is not local", str(exc))  # the only reason allowed: gart-H4
-                            pending += 1
-                print(f"copies[{name}]: {accepted} ok, {pending} pending gart-H4")
+                            self.assertIn("is not local", str(exc))  # a sibling $ref: only the Registry resolves it
+                            folder = path.parent
+                            if folder not in registries:
+                                registries[folder] = Registry().load(folder, foreign=True)
+                            registries[folder].check_schema(schema, base=folder)
+                            by_registry += 1
+                print(f"copies[{name}]: {accepted} ok, {by_registry} ok through the Registry")
 
 
 if __name__ == "__main__":
