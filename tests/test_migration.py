@@ -128,7 +128,14 @@ class MigrateTest(Base):
             reg.add_migration("oi.loose/1", lambda a: {"schema": "oi.loose/1"}, samples=[art])
         reg._migrations["oi.loose/1"] = lambda a: {"schema": "oi.loose/1"}
         exc = self.assertMigrationError("migration_output_invalid", "oi.loose/1", "oi.loose/2", lambda: migrate(art, "oi.loose/2", reg))
-        self.assertEqual([(e.path, e.code, e.params) for e in exc.errors], [("/schema", "const", {"value": "oi.loose/2"})])
+        self.assertEqual([(e.path, e.code, e.params) for e in exc.errors], [("/schema", "const", {"expected": '"oi.loose/2"'})])
+
+    def test_output_wrong_schema_field_with_const_reported_once(self):
+        reg = self.full()
+        reg._migrations["oi.thing/1"] = lambda a: {"schema": "oi.thing/1", "b": 1}
+        exc = self.assertMigrationError("migration_output_invalid", "oi.thing/1", "oi.thing/2", lambda: migrate(v1(), "oi.thing/2", reg))
+        found = [(e.path, e.code, e.params) for e in exc.errors if e.path == "/schema"]
+        self.assertEqual(found, [("/schema", "const", {"expected": '"oi.thing/2"'})])
 
     def test_output_not_a_dict(self):
         reg = self.full()
@@ -234,17 +241,34 @@ class CheckMigrationsTest(Base):
         reg = self.registry()
         reg.pin(f.path)
         reg.load(f.path, owner="oi")
-        self.assertEqual(reg.check_migrations(), [("oi.thing/1", "oi.thing/2"), ("oi.thing/2", "oi.thing/3")])
+        self.assertEqual(reg.check_migrations("oi"), [("oi.thing/1", "oi.thing/2"), ("oi.thing/2", "oi.thing/3")])
 
     def test_empty_after_registering(self):
-        self.assertEqual(self.full().check_migrations(), [])
+        self.assertEqual(self.full().check_migrations("oi"), [])
 
     def test_partial(self):
         reg = self.registry().add_migration("oi.thing/1", to2, samples=[v1()])
-        self.assertEqual(reg.check_migrations(), [("oi.thing/2", "oi.thing/3")])
+        self.assertEqual(reg.check_migrations("oi"), [("oi.thing/2", "oi.thing/3")])
 
     def test_prev_not_loaded(self):
-        self.assertEqual(self.registry((2, 3)).check_migrations(), [("oi.thing/1", "oi.thing/2"), ("oi.thing/2", "oi.thing/3")])
+        self.assertEqual(self.registry((2, 3)).check_migrations("oi"), [("oi.thing/1", "oi.thing/2"), ("oi.thing/2", "oi.thing/3")])
+
+    def test_foreign_not_reported_and_own_is(self):
+        f = Folder(self)
+        f.put("oi.alien/1.json", kind_schema("oi.alien/1", {}))
+        f.put("oi.alien/2.json", kind_schema("oi.alien/2", {}))
+        reg = self.registry()
+        reg.pin(f.path)
+        reg.load(f.path, foreign=True)
+        self.assertEqual(reg.check_migrations("oi"), [("oi.thing/1", "oi.thing/2"), ("oi.thing/2", "oi.thing/3")])
+
+    def test_gart_kinds_not_reported_for_other_owner(self):
+        reg = self.registry()
+        self.assertTrue(all(not p.startswith("gart.") and not k.startswith("gart.") for p, k in reg.check_migrations("oi")))
+
+    def test_unknown_owner(self):
+        with self.assertRaisesRegex(SchemaError, "'nope'"):
+            self.registry().check_migrations("nope")
 
 
 class InvariantThreeTest(Base):

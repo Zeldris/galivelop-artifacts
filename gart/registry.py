@@ -210,7 +210,7 @@ class Registry:
                         "a stable schema never changes: publish the next version"
                     )
         for kind in kinds:
-            self._kinds[kind] = {"schema": kinds[kind], "fingerprint": fingerprints[kind], "base": folder}
+            self._kinds[kind] = {"schema": kinds[kind], "fingerprint": fingerprints[kind], "base": folder, "owner": owner}
         self._siblings[folder] = dict(siblings)
         self._folders[folder] = {"kinds": fingerprints, "siblings": sibling_prints}
         return self
@@ -359,10 +359,18 @@ class Registry:
         """The registered migration of kind `source` to its next version, or None."""
         return self._migrations.get(source)
 
-    def check_migrations(self) -> list[tuple[str, str]]:
-        """`(prev, kind)` for every loaded kind `/n+1` (n >= 1) whose `/n` has no registered migration; `/0` -> `/1` is never required."""
+    def check_migrations(self, owner: str) -> list[tuple[str, str]]:
+        """`(prev, kind)` for every kind `/n+1` (n >= 1) loaded with `owner=<owner>` whose `/n` has no registered migration.
+
+        `/0` -> `/1` is never required. Foreign copies and other owners' kinds are not reported. A `prev` that is not loaded is
+        reported too (a gap: the owner must publish `/n`). `SchemaError` if `owner` is not in `namespaces()`.
+        """
+        if owner not in namespaces():
+            raise SchemaError(f"check_migrations: owner {owner!r} is not in namespaces.json")
         missing = []
-        for kind in self._kinds:
+        for kind, entry in self._kinds.items():
+            if entry.get("owner") != owner:
+                continue
             parsed = KindId.parse(kind)
             if parsed.version < 2:
                 continue

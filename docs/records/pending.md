@@ -33,3 +33,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H4 (revisión de bloque): los commits ab5ffdf y f5b27ca cambiaron código sin actualizar la bitácora
 - gart-H10 (revisión de bloque): `verify_ref` pone en `params.actual` de `ref_kind` el valor crudo del `schema` del artefacto (`{"schema": {"a": 1}}` lo copia entero); poner `None` si no es texto
 - gart-H10 (revisión de bloque): `tests/test_diff.py` `_validator` solo borra su carpeta temporal en `run`; si `Registry().load` falla, queda; usar `addCleanup`
+- gart-H5 (revisión de bloque): `step` devuelve la salida de la migración sin copiarla: si comparte listas con una constante de la migración, editar el resultado cambia migraciones posteriores; `copy.deepcopy(output)`
+- gart-H5 (revisión de bloque): `add_migration(samples=dict o str)` hace `list(samples)` y da «example 0 is not an artifact»; rechazar dict y str con su motivo
+- gart-H5 (revisión de bloque): `MigrationError` comprueba su código con `assert`, que desaparece con `python -O`; `raise ValueError`
+- gart-H5: las migraciones solo se comprueban por no cambiar su entrada; una salida no determinista (fecha, azar) pasa: ejecutar dos veces cada ejemplo en `add_migration` y comparar

@@ -65,8 +65,9 @@ def step(registry: Registry, artifact: Any, source: str, target: str, fn: Callab
     if impure:
         raise MigrationError("migration_impure", source, target, detail="the function changed its argument")
     errors = list(registry.validate(output, target))
-    if isinstance(output, dict) and output.get("schema") != target:
-        errors.append(ValidationError("/schema", "const", {"value": target}))
+    # The target's own `const` already reports a wrong `schema` field; add the error only when it did not.
+    if isinstance(output, dict) and output.get("schema") != target and not any(e.path == "/schema" for e in errors):
+        errors.append(ValidationError("/schema", "const", {"expected": json.dumps(target)}))
     if errors:
         raise MigrationError("migration_output_invalid", source, target, sorted(errors, key=_sort_key))
     return output

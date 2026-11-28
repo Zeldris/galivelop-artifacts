@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `ccr-5bf1928c-gjj56w` (sesión en la nube; sale de `main` tras fusionar PR #1) |
-| **Fase / tarea** | gart-H5 pasos 1 a 3 hechos: `gart/migration.py` (`MigrationError`, `step`, `migrate`), `Registry.add_migration`/`migration`/`check_migrations`, exportados en `gart/__init__.py` y `tests/test_migration.py`; falta la revisión del bloque y cerrar el hito. Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit `feat(gart-H5)` con migraciones encadenadas y validadas (check en verde en local) |
-| **Siguiente paso** | revisión del bloque de gart-H5 (diff desde el último `Findings:`) y cierre del hito |
+| **Fase / tarea** | gart-H5 pasos 1 a 3 hechos (`gart/migration.py`, `Registry.add_migration`/`migration`/`check_migrations`, `tests/test_migration.py`) y revisión del bloque aplicada: 2 medios arreglados (`schema` duplicado en `step`; `check_migrations(owner)` solo mira los kinds del dueño), 1 medio rechazado (`check_migrations` sigue avisando de un /n que falta porque el dueño tiene que publicarlo), 3 leves a pendientes. Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
+| **Último punto estable** | el commit `fix(gart-H5)` con los arreglos de la revisión del bloque (check en verde en local) |
+| **Siguiente paso** | cerrar gart-H5: mirar el CI y pasar a gart-H6, catálogo es/en y CLI (nivel «varios pasos») |
 | **Check** | verde (unittest con test_copies omitido sin `GART_COPIES` y en verde con él, doctor sin FAIL, ci-local) |
 
 ## Para la próxima publicación
