@@ -113,7 +113,7 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
 
 | KindId | Contenido |
 |---|---|
-| `gart.common/0` | `$defs` de `ContentHash` (`^sha256:[0-9a-f]{64}$`), `ArtifactRef`, `License` (SPDX id o `LicenseRef-*`, y autor), `Timestamp` (UTC, ISO 8601, `Z`) y `Meta` (objeto). |
+| `gart.common/0` | `$defs` de `ContentHash` (`^sha256:[0-9a-f]{64}$`), `ArtifactRef`, `License` (id de la lista SPDX corta o `LicenseRef-*`, sin expresiones, y autor obligatorio; Q-17), `Timestamp` (UTC, ISO 8601, `Z`) y `Meta` (objeto). |
 | `gart.vendor/0` | El `VENDOR.json` de cada copia: origen, versión y hash de cada archivo copiado. |
 | `gart.diff/0` | La tabla de diferencias entre las cuatro copias, como artefacto verificable. |
 
@@ -153,7 +153,9 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
 12. **Un repo solo publica esquemas de su namespace**, según `gart/namespaces.json` (la página de namespaces se genera
     de él). La regla vale para la carpeta propia, no para las copias ajenas.
     - Test: `Registry.load(path, owner="gmod")` con un `gworld.*` da error; el mismo esquema como copia ajena carga.
-13. **Un `License` es un identificador SPDX válido** de una lista que trae gart, o un `LicenseRef-*`.
+13. **Un `License` es un identificador SPDX válido** de una lista que trae gart, o un `LicenseRef-*`. La lista es corta
+    (Q-17 a): `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `CC-BY-4.0` y `CC0-1.0`, sin expresiones
+    (`MIT OR Apache-2.0`) en `/0`, y el autor es obligatorio. Se amplía cuando un consumidor lo pida.
     - Test: un id inventado da error.
 14. **`meta` nunca entra en el hash de un artefacto.**
     - Test: dos artefactos que solo difieren en `meta` dan el mismo `ContentHash`; en otro campo, distinto.
@@ -220,9 +222,8 @@ sirven de tests de aceptación ocultos.
 
 ## 8. Preguntas abiertas
 
-Ninguna bloquea gart-H1. Quedan dos leves de la revisión, para antes del hito que las toca:
-- **gart-H10, `License`:** lista SPDX corta o entera, si se admiten expresiones (`MIT OR Apache-2.0`) y si el autor es
-  obligatorio.
+Ninguna bloquea gart-H1. Queda una leve de la revisión, para antes del hito que la toca (la de `License` de gart-H10
+se decidió en Q-17 a y está en la inv. 13):
 - **gart-H3, `gart.diff/0`:** es el producto de un solo hito; vale mientras se quede en `/0`.
 
 ## Decisiones de la F-1

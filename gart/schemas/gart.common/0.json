@@ -18,12 +18,13 @@
       }
     },
     "License": {
-      "description": "Identificador tipo SPDX o LicenseRef-*, y autor. La lista SPDX real es la inv. 13 (pendiente).",
+      "description": "Identificador SPDX de la lista corta que trae gart, o LicenseRef-*, y autor (inv. 13). Sin expresiones (MIT OR Apache-2.0) en /0.",
+      "$comment": "Lista corta de Q-17: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, CC-BY-4.0, CC0-1.0. Se amplía cuando un consumidor lo pida.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "author"],
       "properties": {
-        "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*$|^LicenseRef-[A-Za-z0-9.-]+$"},
+        "id": {"type": "string", "pattern": "^(MIT|Apache-2\\.0|BSD-2-Clause|BSD-3-Clause|ISC|CC-BY-4\\.0|CC0-1\\.0|LicenseRef-[A-Za-z0-9.-]+)$"},
         "author": {"type": "string", "minLength": 1}
       }
     },

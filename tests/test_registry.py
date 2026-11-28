@@ -483,6 +483,16 @@ class ValidateTest(Base):
                 with self.subTest(name=name, value=value):
                     self.assertNotEqual(check(name, value), [])
 
+    def test_license_is_the_short_spdx_list_or_license_ref(self):
+        # inv. 13 with Q-17 a: the short SPDX list, no expressions, author required
+        for spdx in ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC-BY-4.0", "CC0-1.0", "LicenseRef-galivelop.1"):
+            with self.subTest(id=spdx):
+                self.assertEqual(self._def("License", {"id": spdx, "author": "A"}), [])
+        for made_up in ("MadeUp-1.0", "GPL-3.0-only", "MIT OR Apache-2.0", "mit", "Apache-2x0", "LicenseRef-", "MIT ", "LicenseRef-a b"):
+            with self.subTest(id=made_up):
+                got = self._def("License", {"id": made_up, "author": "A"})
+                self.assertEqual([(e.path, e.code) for e in got], [("/id", "pattern")])
+
     def _def(self, name, value):
         return self.reg.validate_schema(value, {"$ref": f"gart.common/0#/$defs/{name}"})
 

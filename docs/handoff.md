@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `ccr-5bf1928c-gjj56w` (sesión en la nube; sale de `main` tras fusionar PR #1) |
-| **Fase / tarea** | gart-H10 en curso (orden del DDD §7: H4 → H10 → H5): hecho `verify_ref`/`artifact_ref` (inv. 10); falta `License` con la lista SPDX (inv. 13) y llevar Q-17 al DDD. Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit `feat(gart-H10)` de `gart/ref.py`: `verify_ref(ref, artifact)` con `ref_hash` en /hash, `ref_kind` en /kind y `ref_invalid`, en orden de ruta (inv. 7); `artifact_ref` lee el kind del campo `schema`; tests en `tests/test_ref.py` |
-| **Siguiente paso** | gart-H10 paso 2: `License.id` de `gart.common/0` con la lista SPDX corta (Q-17 a: MIT, Apache-2.0, BSD-2/3-Clause, ISC, CC-BY-4.0, CC0-1.0, sin expresiones) o `LicenseRef-*`, test del id inventado, DDD §8 y pendientes |
+| **Fase / tarea** | gart-H10 cerrado a falta de la revisión del bloque y el CI. Siguiente hito del plan: gart-H5 (orden del DDD §7: H10 → H5 → H6). Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
+| **Último punto estable** | el commit `feat(gart-H10)` de `License`: `License.id` de `gart.common/0` solo admite la lista SPDX corta de Q-17 a o `LicenseRef-*` (inv. 13, test del id inventado en `tests/test_registry.py`); DDD §4, inv. 13 y §8 al día. Antes, `gart/ref.py` con `verify_ref` y `artifact_ref` (inv. 10) |
+| **Siguiente paso** | revisión del bloque gart-H10 (diff desde 00dc020: `gart/ref.py`, `gart/schemas/gart.common/0.json`, tests) y CI de la subida; luego gart-H5, migraciones `/n` → `/n+1` (nivel «partir un hito»: partirlo antes de empezar) |
 | **Check** | verde (unittest con test_copies omitido sin `GART_COPIES` y en verde con él, doctor sin FAIL, ci-local) |
 
 ## Para la próxima publicación
