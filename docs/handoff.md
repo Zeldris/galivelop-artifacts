@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `ccr-5bf1928c-gjj56w` (sesión en la nube; sale de `main` tras fusionar PR #1) |
-| **Fase / tarea** | gart-H10 cerrado a falta de la revisión del bloque y el CI. Siguiente hito del plan: gart-H5 (orden del DDD §7: H10 → H5 → H6). Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit `feat(gart-H10)` de `License`: `License.id` de `gart.common/0` solo admite la lista SPDX corta de Q-17 a o `LicenseRef-*` (inv. 13, test del id inventado en `tests/test_registry.py`); DDD §4, inv. 13 y §8 al día. Antes, `gart/ref.py` con `verify_ref` y `artifact_ref` (inv. 10) |
-| **Siguiente paso** | revisión del bloque gart-H10 (diff desde 00dc020: `gart/ref.py`, `gart/schemas/gart.common/0.json`, tests) y CI de la subida; luego gart-H5, migraciones `/n` → `/n+1` (nivel «partir un hito»: partirlo antes de empezar) |
+| **Fase / tarea** | gart-H10 cerrado (revisión del bloque hecha, CI verde en e709a5b). Siguiente hito del plan: gart-H5 (orden del DDD §7: H10 → H5 → H6). Clones en solo lectura: `/home/user/galivelop-developer`, `/home/user/galivelop-client-catcher`, `/home/user/zeldris/galivelop-image-generator`, `/home/user/zeldris/galivelop-voice-generator`. Presupuesto de compactaciones: 1 |
+| **Último punto estable** | el commit `fix(gart-H10)` de la revisión del bloque: `verify_ref` da `ref_invalid` para todo ref que `gart.common/0#/$defs/ArtifactRef` rechaza (claves extra, hash o kind mal formados; test que los compara) y `artifact_ref` exige un `KindId` válido; dos leves a pendientes |
+| **Siguiente paso** | gart-H5, migraciones `/n` → `/n+1` encadenadas y validadas (nivel «partir un hito»: partirlo en pasos antes de empezar) |
 | **Check** | verde (unittest con test_copies omitido sin `GART_COPIES` y en verde con él, doctor sin FAIL, ci-local) |
 
 ## Para la próxima publicación

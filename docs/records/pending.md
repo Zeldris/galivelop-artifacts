@@ -31,3 +31,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H4 (revisión de bloque): `Registry.validate` de un artefacto que no es objeto devuelve `required schema` en vez de un error de tipo
 - gart-H4 (revisión de bloque): el adaptador de gvoice en `copies_tests` ignora la carpeta de esquemas que pasa un test de gvoice y usa siempre `gvoice/schemas`
 - gart-H4 (revisión de bloque): los commits ab5ffdf y f5b27ca cambiaron código sin actualizar la bitácora
+- gart-H10 (revisión de bloque): `verify_ref` pone en `params.actual` de `ref_kind` el valor crudo del `schema` del artefacto (`{"schema": {"a": 1}}` lo copia entero); poner `None` si no es texto
+- gart-H10 (revisión de bloque): `tests/test_diff.py` `_validator` solo borra su carpeta temporal en `run`; si `Registry().load` falla, queda; usar `addCleanup`

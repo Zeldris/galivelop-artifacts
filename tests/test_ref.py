@@ -6,6 +6,12 @@ from gart import CanonError, Registry, ValidationError, artifact_ref, content_ha
 from gart.ref import CODES
 
 PACK = {"schema": "gworld.pack/0", "name": "bosque", "items": [1, 2], "meta": {"at": "2026-11-28T10:00:00Z"}}
+HASH = content_hash(PACK)
+BAD_REFS = [
+    None, [], "sha256:x", {}, {"kind": "gworld.pack/0"}, {"hash": 1}, {"kind": 1, "hash": HASH},
+    {"kind": "gworld.pack/0", "hash": HASH, "extra": 1}, {"hash": "zzz"}, {"hash": HASH.upper()},
+    {"hash": HASH + "\n"}, {"kind": "BAD", "hash": HASH}, {"kind": "gworld.pack/01", "hash": HASH},
+]
 
 
 class VerifyRefTests(unittest.TestCase):
@@ -44,12 +50,21 @@ class VerifyRefTests(unittest.TestCase):
         self.assertEqual([(e.code, e.params["actual"]) for e in got], [("ref_kind", None)])
 
     def test_bad_refs_are_ref_invalid(self):
-        for ref in (None, [], "sha256:x", {}, {"kind": "gworld.pack/0"}, {"hash": 1}, {"kind": 1, "hash": content_hash(PACK)}):
+        for ref in BAD_REFS:
             with self.subTest(ref=ref):
                 self.assertEqual([(e.path, e.code) for e in verify_ref(ref, PACK)], [("", "ref_invalid")])
 
+    def test_ref_invalid_agrees_with_gart_common(self):
+        reg = Registry()
+        good = [artifact_ref(PACK), {"hash": HASH}, {"kind": "gworld.map/0", "hash": HASH}]
+        for ref in good + BAD_REFS:
+            with self.subTest(ref=ref):
+                by_schema = reg.validate_schema(ref, {"$ref": "gart.common/0#/$defs/ArtifactRef"}) == []
+                by_verify = [e.code for e in verify_ref(ref, PACK)] != ["ref_invalid"]
+                self.assertEqual(by_schema, by_verify)
+
     def test_codes_are_declared(self):
-        seen = {e.code for e in verify_ref(dict(artifact_ref(PACK), kind="x.y/0"), dict(PACK, name="z"))}
+        seen = {e.code for e in verify_ref(dict(artifact_ref(PACK), kind="xx.y/0"), dict(PACK, name="z"))}
         seen |= {e.code for e in verify_ref({}, PACK)}
         self.assertEqual(seen, set(CODES))
 
@@ -70,6 +85,8 @@ class ArtifactRefTests(unittest.TestCase):
             with self.subTest(value=value):
                 with self.assertRaisesRegex(ValueError, "string 'schema' field"):
                     artifact_ref(value)
+        with self.assertRaisesRegex(ValueError, "not a valid KindId: 'not a kind'"):
+            artifact_ref({"schema": "not a kind"})
 
 
 if __name__ == "__main__":
