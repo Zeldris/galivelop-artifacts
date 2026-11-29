@@ -9,8 +9,8 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H12 hecho (commit 8eb91af): subclases en `_emit`, `canon.depth`, rutas en `loads_strict`, vectores de rechazo con motivo y vector RFC 8785 §3.2.2. PR #1 (gart-H1, H2, H9) fusionado en `main`. Presupuesto de compactaciones: 0 |
-| **Último punto estable** | el commit `fix(gart-H12)` 8eb91af |
+| **Fase / tarea** | gart-H12 hecho (commit 8eb91af): subclases en `_emit`, `canon.depth`, rutas en `loads_strict`, vectores de rechazo con motivo y vector RFC 8785 §3.2.2; `MAX_DEPTH = 256` fijo tras un rojo del CI (la profundidad dependía del intérprete). PR #1 (gart-H1, H2, H9) fusionado en `main`. Presupuesto de compactaciones: 0 |
+| **Último punto estable** | el commit `fix(gart-H12): límite de anidación fijo` |
 | **Siguiente paso** | revisar el bloque gart-H12 (diff contra `origin/main`, trivial o no según `review-scope.py --trivial`); luego gart-H3 (Q-17 abierta antes de gart-H10) |
 | **Check** | verde: 92 tests, doctor sin FAIL, ci-local válido |
 

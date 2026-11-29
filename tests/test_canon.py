@@ -47,6 +47,22 @@ class VectorTests(unittest.TestCase):
             loads_strict("[" * 100000 + "]" * 100000)
         self.assertEqual(cm.exception.code, "canon.depth")
         self.assertIn("nested too deeply", str(cm.exception))
+        from gart.canon import MAX_DEPTH, canonical_bytes
+        deepest = "[" * MAX_DEPTH + "]" * MAX_DEPTH
+        self.assertEqual(canonical_bytes(loads_strict(deepest)), deepest.encode())
+        for depth in (MAX_DEPTH + 1, 2000):
+            with self.subTest(depth=depth):
+                with self.assertRaises(CanonError) as cm:
+                    loads_strict("[" * depth + "]" * depth)
+                self.assertEqual(cm.exception.code, "canon.depth")
+                self.assertIn("nested too deeply", str(cm.exception))
+                value: list = []
+                for _ in range(depth - 1):
+                    value = [value]
+                with self.assertRaises(CanonError) as cm:
+                    canonical_bytes(value)
+                self.assertEqual(cm.exception.code, "canon.depth")
+                self.assertIn("nested too deeply", str(cm.exception))
         with self.assertRaises(CanonError) as cm:
             loads_strict('{"a":[0,"\\ud800"]}')
         self.assertEqual(cm.exception.code, "canon.type")
@@ -99,7 +115,7 @@ class ValueTests(unittest.TestCase):
         cycle = []
         cycle.append(cycle)
         err = self.check(cycle, "canon.depth", "cyclic")
-        self.assertEqual(err.path, "")
+        self.assertEqual(err.path, "/0" * 256)
 
     def test_bool_is_bool(self):
         self.assertEqual(canonical_bytes([True, False, 1, 0]), b"[true,false,1,0]")

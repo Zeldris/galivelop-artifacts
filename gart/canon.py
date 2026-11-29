@@ -14,6 +14,7 @@ import os
 from typing import Any
 
 MAX_SAFE_INT = 2**53 - 1
+MAX_DEPTH = 256  # arrays/objects nested deeper are canon.depth on every interpreter, not only where the stack runs out
 _ESCAPES = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\t": "\\t", "\n": "\\n", "\f": "\\f", "\r": "\\r"}
 
 
@@ -138,18 +139,24 @@ def _pointer(path: str, key: str) -> str:
     return f"{path}/{key.replace('~', '~0').replace('/', '~1')}"
 
 
+def _depth_error(path: str, what: str = "JSON") -> CanonError:
+    return CanonError("canon.depth", f"{what} nested too deeply (more than {MAX_DEPTH} levels)", path)
+
+
 def _check_strings(value: Any) -> None:
-    stack = [(value, "")]
+    stack = [(value, "", 0)]
     while stack:
-        item, path = stack.pop()
+        item, path, depth = stack.pop()
+        if isinstance(item, (list, dict)) and depth >= MAX_DEPTH:
+            raise _depth_error(path)
         if isinstance(item, str):
             _check_utf8(item, path)
         elif isinstance(item, list):
-            stack.extend((child, f"{path}/{i}") for i, child in enumerate(item))
+            stack.extend((child, f"{path}/{i}", depth + 1) for i, child in enumerate(item))
         elif isinstance(item, dict):
             for key, child in item.items():
                 _check_utf8(key, path)
-                stack.append((child, _pointer(path, key)))
+                stack.append((child, _pointer(path, key), depth + 1))
 
 
 def _string(text: str, path: str) -> str:
@@ -165,7 +172,7 @@ def _string(text: str, path: str) -> str:
     return '"' + "".join(out) + '"'
 
 
-def _emit(value: Any, path: str) -> str:
+def _emit(value: Any, path: str, depth: int = 0) -> str:
     if value is None:
         return "null"
     if value is True:
@@ -178,15 +185,17 @@ def _emit(value: Any, path: str) -> str:
         return _number(_check_float(float(value), path))
     if isinstance(value, str):
         return _string(value, path)
+    if isinstance(value, (list, tuple, dict)) and depth >= MAX_DEPTH:
+        raise _depth_error(path, "value (or cyclic)")
     if isinstance(value, (list, tuple)):
-        return "[" + ",".join(_emit(item, f"{path}/{i}") for i, item in enumerate(value)) + "]"
+        return "[" + ",".join(_emit(item, f"{path}/{i}", depth + 1) for i, item in enumerate(value)) + "]"
     if isinstance(value, dict):
         for key in value:
             if not isinstance(key, str):
                 raise CanonError("canon.type", f"object key is not a string: {key!r}", path)
         parts = []
         for key in sorted(value, key=lambda k: k.encode("utf-16-be", "surrogatepass")):
-            parts.append(_string(key, path) + ":" + _emit(value[key], _pointer(path, key)))
+            parts.append(_string(key, path) + ":" + _emit(value[key], _pointer(path, key), depth + 1))
         return "{" + ",".join(parts) + "}"
     raise CanonError("canon.type", f"not a JSON type: {type(value).__name__}", path)
 
