@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H10 hecho ([`docs/tasks/gart-H10.md`](tasks/gart-H10.md)): `gart.common.0.schema.json` (`ContentHash`, `ArtifactRef`, `License`, `Timestamp`, `Meta`), `gart/ref.py` con `verify_ref` y `artifact_ref` (4 códigos `ref.*`); 361 tests (7 saltados). Presupuesto de compactaciones: 1 |
+| **Fase / tarea** | gart-H5 (migraciones) empezado: diseño en preguntas Q-28 a Q-31 (`docs/questions.md`), sin código aún. gart-H10 hecho. Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H10): arreglos de la revisión del bloque` |
-| **Siguiente paso** | gart-H10 cerrado; siguiente hito del plan: gart-H5 (migraciones), o llevar la rama a main si la persona lo pide |
+| **Siguiente paso** | con las respuestas a Q-28..Q-31, escribir `docs/tasks/gart-H5.md` e implementar `gart/migrate.py` con TDD |
 | **Check** | verde: 361 tests (7 saltados con los clones), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
