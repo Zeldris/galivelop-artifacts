@@ -248,28 +248,36 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-28
 - Refs: gart-H5
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H5: ¿cómo da un consumidor sus migraciones (son funciones Python, no JSON)?
 - Recommendation: a: un objeto Migrations en Python que el consumidor construye (Migrations({'ns.x/1': fn})) y pasa a migrate(artifact, to, registry, migrations); b: un Registry.add_migration(); c: un migrations.py en la carpeta de esquemas que gart importa. Recomiendo a: el Registry sigue siendo solo datos de carpeta, no se importa código de una carpeta (inv. 6, sin ejecutar nada ajeno) y el test del consumidor pasa su tabla
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-29
 - Refs: gart-H5
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H5: ¿quién pone el kind /n+1 en la salida de cada paso?
 - Recommendation: a: la función devuelve el artefacto con kind = /n+1 y migrate lo comprueba (código migrate.kind si no); b: migrate pone el kind solo. Recomiendo a: la función es dueña de toda la salida y el error se ve; migrate le pasa una copia profunda para que nunca mute la entrada
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-30
 - Refs: gart-H5
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H5: ¿cómo falla migrate?
 - Recommendation: a: migrate lanza MigrationError con .step (kind de origen), .code (migrate.input_invalid, migrate.output_invalid, migrate.missing, migrate.kind, migrate.backward, migrate.failed si la función lanza) y .errors (los ValidationError); b: devuelve (artefacto, errores). Recomiendo a: un paso inválido no tiene salida útil, y los códigos irán al catálogo en gart-H6
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-31
 - Refs: gart-H5
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H5: ¿cómo se comprueba la inv. 3 («cada /n+1 estable tiene su migración y su salida valida»)?
 - Recommendation: a: check_migrations(registry, migrations) comprueba la inv. 3: todo /n+1 (n+1>=1) del registro cuyo /n también está tiene su migración, toda migración apunta a kinds que existen, y cada examples del esquema /n migrado valida contra /n+1; también /0 -> /1. b: igual pero sin exigir la de /0 -> /1. Recomiendo a: la inv. 3 dice «cada /n+1 estable» y /1 lo es; los examples son la anotación que ya admitimos
+- Answer: a
+- Answered: 2026-11-29

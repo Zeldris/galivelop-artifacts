@@ -11,7 +11,7 @@
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
 | **Fase / tarea** | gart-H5 (migraciones) empezado: diseño en preguntas Q-28 a Q-31 (`docs/questions.md`), sin código aún. gart-H10 hecho. Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H10): arreglos de la revisión del bloque` |
-| **Siguiente paso** | con las respuestas a Q-28..Q-31, escribir `docs/tasks/gart-H5.md` e implementar `gart/migrate.py` con TDD |
+| **Siguiente paso** | pasos 1-3 de [`docs/tasks/gart-H5.md`](tasks/gart-H5.md) (Q-28..Q-31: a) |
 | **Check** | verde: 361 tests (7 saltados con los clones), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
