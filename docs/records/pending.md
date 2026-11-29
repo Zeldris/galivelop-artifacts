@@ -19,3 +19,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H3 revisión (leve): `tests/copies/test_real_schemas.py:32` indexa por `path.name`; dos esquemas homónimos en subcarpetas se pisan (usar la ruta relativa)
 - gart-H3 revisión (leve): `dependentRequired` admite nombres repetidos en una lista (errores duplicados); rechazar `len(set(v)) != len(v)`
 - gart-H3 revisión (leve): el error de forma de `dependentRequired` nombra `#/dependentRequired` y no la entrada mala (`#/dependentRequired/bad`)
+- gart-H4 (leve): `Registry._refs` (`gart/registry.py`) toma como `$ref` una cadena bajo la clave `$ref` dentro de `const`/`enum`/`default`/`examples`, y el fingerprint o `fingerprint()` pueden fallar con «unresolved» por un dato; recorrer solo posiciones de esquema
