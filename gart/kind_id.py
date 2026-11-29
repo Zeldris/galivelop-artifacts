@@ -16,10 +16,11 @@ _REGEX = re.compile(PATTERN)
 class KindIdError(ValueError):
     """A text that is not a valid `KindId`. `code` is the catalog key, `text` the rejected input."""
 
-    def __init__(self, code: str, text: object, reason: str) -> None:
+    def __init__(self, code: str, text: object, reason: str, *, params: dict | None = None) -> None:
         super().__init__(f"{reason}: {text!r}")
         self.code = code
         self.text = text
+        self.params = dict(params or {})
 
 
 @dataclass(frozen=True, order=True)
@@ -31,12 +32,12 @@ class KindId:
     def __post_init__(self) -> None:
         # Building one by hand goes through the same rule as parsing.
         if not isinstance(self.version, int) or isinstance(self.version, bool):
-            raise KindIdError("kind_id.format", self.version, "version is not an integer")
+            raise KindIdError("kind_id.format", self.version, "version is not an integer", params={"pattern": PATTERN})
         text = f"{self.namespace}.{self.name}/{self.version}"
         parsed = KindId.parse(text)
         # `KindId("a.b", "c", 1)` joins to `a.b.c/1`, which parses as `a` + `b.c`: reject what does not round-trip.
         if (parsed.namespace, parsed.name, parsed.version) != (self.namespace, self.name, self.version):
-            raise KindIdError("kind_id.format", text, "fields do not round-trip through the text form")
+            raise KindIdError("kind_id.format", text, "fields do not round-trip through the text form", params={"pattern": PATTERN})
 
     @classmethod
     def parse(cls, text: object) -> KindId:
@@ -46,13 +47,13 @@ class KindId:
         # fullmatch, not `$`: `$` would accept a trailing newline.
         match = _REGEX.fullmatch(text)
         if match is None:
-            raise KindIdError("kind_id.format", text, f"kind id does not match {PATTERN}")
+            raise KindIdError("kind_id.format", text, f"kind id does not match {PATTERN}", params={"pattern": PATTERN})
         head, _, digits = text.rpartition("/")
         namespace, _, name = head.partition(".")
         try:
             version = int(digits)
         except ValueError:  # more digits than Python's int limit
-            raise KindIdError("kind_id.format", text, "version has too many digits") from None
+            raise KindIdError("kind_id.format", text, "version has too many digits", params={"pattern": PATTERN}) from None
         kind = object.__new__(cls)
         object.__setattr__(kind, "namespace", namespace)
         object.__setattr__(kind, "name", name)

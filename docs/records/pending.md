@@ -5,13 +5,33 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 ## Pendiente
 
 - Comprobar los vectores canónicos (inv. 9) en macOS, Windows y la Deck al cerrar gart-H9: lo hace la persona en cada máquina
-- DDD §8 (leves R11 y R12): decidir License antes de gart-H10; gart.diff/0 se queda en /0
 - gart-H2: instancias muy anidadas dan RecursionError (900 niveles); límite de profundidad con error propio o documentarlo
 - gart-H2: `_ecma_pattern` solo traduce `$` (`[]x]`, `\s`, `.` difieren de ECMA-262)
 - gart-H2: un NaN en la instancia pasa `minimum` si el esquema no tiene `type` (lo cierra `loads_strict` en gart-H9 o una comprobación en `validate`)
 - gart-H2: un `required` repetido por `$ref` y su hermano da errores duplicados
-- gart-H9: `_emit` (gart/canon.py) aplica str()/repr() a subclases: en 3.10 str(IntEnum.A) da 'Cls.A' y canonical_bytes sale inválido; arreglo str(int(v)) y _number(float(v))
-- gart-H9: una anidación profunda o cíclica sale como canon.type o canon.syntax («invalid JSON») aunque el JSON sea válido; propuesta canon.depth (mismo tema que el pendiente de profundidad de gart-H2)
-- gart-H9: los errores de los hooks de `loads_strict` dejan `path` vacío (p. ej. clave duplicada anidada o float de magnitud ≥ 2^53), aunque CanonError documenta path como JSON Pointer; dar ubicación o documentar que loads_strict no la da
-- gart-H9 (revisión hacia main): los vectores de rechazo de números esperan solo «outside»; que cada uno diga «integer outside» o «number outside»
-- gart-H9 (revisión hacia main): ningún vector compara ya con los bytes de la muestra de RFC 8785 §3.2.2; recuperar uno con su parte sin números
+- gart-H12 (leve): una surrogate suelta en una clave se informa con la ruta del objeto padre, no la de la clave (`tests/test_canon.py:73` lo fija); o `_pointer(path, key)` o cambiar el docstring
+- gart-H12 (leve): claves subclase de `str` y `dict` con `__getitem__` redefinido no se normalizan (claves duplicadas emitidas); normalizar a `str` puro, rechazar duplicados y leer con `dict.items(value)`
+- gart-H3 (leve): oi informa `additionalProperties` en la ruta del objeto (`$`, param `property`) y gart en la de la clave sobrante (`/z`, `name`); falta su fila en `gart.diff/0` o ampliar N3
+- gart-H3 revisión (leve): `_check_ref` (`gart/schema.py:159`) no ve ciclos que pasan por `allOf`/`if`/`then`/`else` (`{"if":{"type":"string"},"then":{"$ref":"#"}}` pasa `check_schema` y falla en `validate("x")`); como gvoice, y `tests/copies/test_gvoice.py:228` lo fija: arreglarlo pide fila `stricter` en `gart.diff/0`
+- gart-H3 revisión (leve): `dependentRequired` admite nombres repetidos en una lista (errores duplicados); rechazar `len(set(v)) != len(v)`
+- gart-H3 revisión (leve): el error de forma de `dependentRequired` nombra `#/dependentRequired` y no la entrada mala (`#/dependentRequired/bad`)
+- gart-H4 (leve): `Registry._refs` (`gart/registry.py`) toma como `$ref` una cadena bajo la clave `$ref` dentro de `const`/`enum`/`default`/`examples`, y el fingerprint o `fingerprint()` pueden fallar con «unresolved» por un dato; recorrer solo posiciones de esquema
+- gart-H4 (leve): las copias no traen `fingerprints.json` (gdev tiene `gdev.event/1`, estable): `Registry.check()` sobre ellas falla hasta que gart-H7/H8 lo generen; `test_real_schemas.py` comprueba hoy la validez de cada esquema, no las huellas
+- gart-H4 revisión (leve): `Registry` sigue symlinks al listar y leer (`gart/registry.py:36,51`): `common.schema.json -> ../out/x.json` pasa la guarda «leaves the schemas folder»; excluir `is_symlink()` o exigir `resolve().parent == folder.resolve()`, con test
+- gart-H4 revisión (leve): `fingerprint()`/`fingerprints()` huellan el cierre sin comprobarlo con `check_schema` (un estable con palabra desconocida da huella); `gart fingerprints --write` (gart-H6) ya carga con `check_schema` todos los esquemas de la carpeta antes de escribir; falta que `fingerprint()`/`fingerprints()` lo hagan por sí mismos; `schema('a')` tampoco comprueba lo de un hermano que `a` no alcanza, aunque entra en su huella
+- gart-H4 revisión (leve): `Registry.sibling()` es público y entrega el objeto de la caché; renombrar a `_sibling` o documentar que no se muta
+- gart-H4 revisión (leve): la regla del nombre de archivo está dos veces (`_FILE_NAME` en `gart/schema.py:223`, `_NAME`+`SUFFIX` en `gart/registry.py`); definirla en un sitio
+- gart-H4 revisión (leve): `tests/copies/test_gdev.py:208` compara `reg._folder` con la misma expresión con que se construyó; comprobar un esquema conocido de gdev en `reg.names()`
+- gart-H10 revisión (leve): `Timestamp` de gart.common/0 solo comprueba la forma (`2026-13-45T25:61:99Z` pasa); acotar mes, día, hora, minuto y segundo o decirlo en su `$comment`
+- gart-H5, leve: `migrate` no comprueba que la salida de cada paso sea JSON canónico (un `datetime` o claves int pasan donde el esquema deja abierto y fallan luego en `content_hash`); y devuelve el objeto de la función sin copiarlo
+- gart-H6 (leve): `canon.type` lleva en `{detail}` el motivo en inglés (tres motivos bajo un código), así que el texto en español mezcla idiomas; partirlo en códigos propios si un consumidor lo muestra a personas
+- gart-H6 revisión (leve): `fingerprints --check` devuelve 1 también con un esquema inválido o un kind duplicado (`SchemaError` de `registry.check()`), mientras `show`/`validate`/`--write` dan 2; cargar cada esquema antes de `check()` o documentarlo (`gart/cli.py`)
+- gart-H6 revisión (leve): `getattr(args, "schemas", None) or DEFAULT_SCHEMAS` toma `--schemas ""` como ausente y `fingerprints --write --schemas "$UNSET"` reescribiría el `fingerprints.json` del paquete; comparar con `is None` (`gart/cli.py`)
+- gart-H6 revisión (leve): un módulo de `--migrations` que hace `sys.exit()` al importarse termina el proceso sin mensaje (`except Exception` no captura `SystemExit`); capturarlo como `cli.migrations_import` con salida 2
+- gart-H6 revisión (leve): `verify_ref` pone `actual: None` cuando el artefacto no es canónico y `schema.ref.hash_mismatch` dice «hashes to "None"»; texto o código propio para ese caso
+- gart-H6 revisión (leve, anterior al bloque): `_check_int` hace `str(value)` de un entero de más de 4300 cifras y sale un `ValueError` normal en vez de `CanonError`; describir el valor por su longitud en bits o recortado (`gart/canon.py`)
+- gart-H6 revisión (a decidir): `format_error` de un `ValidationError` imprime `/` tanto para la raíz como para la clave `""` de la raíz (`err.path or "/"`, como pidió la ficha)
+- gart_api revisión (leve): no muestra `__all__` ni las reexportaciones de `gart/__init__.py` (la superficie del `import gart`)
+- gart_api revisión (leve): la forma `A_CODES, B_CODES = (...), (...)` no se imprime y los valores no texto de un `*CODES` se descartan sin aviso
+- gart_api revisión (leve): `./gart/schema.py`, una ruta absoluta o `gart\schema.py` dan «unknown module»; `schema schema` imprime dos veces (normalizar con `Path(a).stem` y `dict.fromkeys`)
+- gart_api revisión (leve): sin test de la rama `frozenset(...)` (hoy muerta) y un `SyntaxError` en un módulo de gart sale como traza; capturarlo con `gart_api: cannot parse ...` y salida 1

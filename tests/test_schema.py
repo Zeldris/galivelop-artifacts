@@ -98,6 +98,97 @@ class ObjectKeywordTests(unittest.TestCase):
         self.assertEqual(errs({"a/b": "x", "c~d": "y"}, sch), [("/a~1b", "type"), ("/c~0d", "type")])
 
 
+class CombinatorTests(unittest.TestCase):
+    def test_all_of_collects_every_failure(self):
+        sch = {"allOf": [{"required": ["a"]}, {"required": ["b"]}, {"properties": {"c": {"type": "string"}}}]}
+        self.assertEqual(validate({"a": 1, "b": 1}, sch), [])
+        self.assertEqual(
+            validate({"c": 1}, sch),
+            [ValidationError("", "required", {"name": "a"}), ValidationError("", "required", {"name": "b"}),
+             ValidationError("/c", "type", {"expected": "string"})],
+        )
+
+    def test_if_then_else(self):
+        sch = {"if": {"required": ["t"], "properties": {"t": {"const": "a"}}},
+               "then": {"required": ["x"]}, "else": {"required": ["y"]}}
+        self.assertEqual(errs({"t": "a", "x": 1}, sch), [])
+        self.assertEqual(errs({"t": "a"}, sch), [("", "required")])
+        self.assertEqual(validate({"t": "b"}, sch), [ValidationError("", "required", {"name": "y"})])
+        self.assertEqual(errs({"t": "b", "y": 1}, sch), [])
+
+    def test_if_without_branches_and_probe_errors_are_not_reported(self):
+        self.assertEqual(errs({"t": 1}, {"if": {"required": ["z"]}}), [])
+        self.assertEqual(errs({}, {"if": {"required": ["z"]}, "then": {"required": ["q"]}}), [])
+
+    def test_if_then_else_reports_the_nested_path(self):
+        sch = {"properties": {"o": {"if": {"properties": {"k": {"const": 1}}, "required": ["k"]},
+                                    "then": {"properties": {"v": {"type": "string"}}},
+                                    "else": {"properties": {"v": {"type": "integer"}}}}}}
+        self.assertEqual(errs({"o": {"k": 1, "v": 5}}, sch), [("/o/v", "type")])
+        self.assertEqual(errs({"o": {"k": 2, "v": "s"}}, sch), [("/o/v", "type")])
+        self.assertEqual(errs({"o": {"k": 2, "v": 5}}, sch), [])
+
+    def test_then_and_else_without_if_are_checked_but_ignored(self):
+        sch = {"then": {"required": ["a"]}, "else": False}
+        check_schema(sch)
+        self.assertEqual(errs({}, sch), [])
+        with self.assertRaisesRegex(SchemaError, r"#/then: unsupported keyword 'format'"):
+            check_schema({"then": {"format": "x"}})
+
+    def test_malformed_combinators_name_the_keyword(self):
+        cases = [({"allOf": {}}, "#/allOf: must be a non-empty list of schemas"),
+                 ({"allOf": []}, "#/allOf: must be a non-empty list of schemas"),
+                 ({"allOf": [{}, 3]}, "#/allOf/1: schema must be an object"),
+                 ({"if": 3}, "#/if: schema must be an object"),
+                 ({"else": "x"}, "#/else: schema must be an object"),
+                 ({"properties": {"a": {"allOf": [{"type": "nope"}]}}}, "#/properties/a/allOf/0: unknown type")]
+        for sch, msg in cases:
+            with self.subTest(sch=sch):
+                with self.assertRaisesRegex(SchemaError, msg):
+                    check_schema(sch)
+
+
+class PropertyCountAndDependencyTests(unittest.TestCase):
+    def test_max_properties(self):
+        sch = {"maxProperties": 1}
+        self.assertEqual(validate({"a": 1}, sch), [])
+        self.assertEqual(validate({}, sch), [])
+        self.assertEqual(validate({"a": 1, "b": 2}, sch), [ValidationError("", "maxProperties", {"limit": 1})])
+        self.assertEqual(validate([1, 2], sch), [])  # only objects count
+
+    def test_dependent_required(self):
+        sch = {"dependentRequired": {"b": ["a", "c"]}}
+        self.assertEqual(validate({}, sch), [])
+        self.assertEqual(validate({"a": 1}, sch), [])
+        self.assertEqual(validate({"a": 1, "b": 2, "c": 3}, sch), [])
+        self.assertEqual(
+            validate({"b": 2, "c": 3}, sch),
+            [ValidationError("", "dependentRequired", {"name": "a", "trigger": "b"})],
+        )
+        self.assertEqual(errs({"b": 1}, sch), [("", "dependentRequired")] * 2)
+        self.assertEqual(validate("b", sch), [])
+
+    def test_dependent_required_nested_path(self):
+        sch = {"properties": {"o": {"dependentRequired": {"x": ["y"]}}}}
+        self.assertEqual(errs({"o": {"x": 1}}, sch), [("/o", "dependentRequired")])
+
+    def test_malformed_values_name_the_keyword(self):
+        cases = [({"maxProperties": -1}, "#/maxProperties: must be a non-negative integer"),
+                 ({"maxProperties": "2"}, "#/maxProperties: must be a non-negative integer"),
+                 ({"maxProperties": True}, "#/maxProperties: must be a non-negative integer"),
+                 ({"dependentRequired": ["a"]}, "#/dependentRequired: must be an object mapping"),
+                 ({"dependentRequired": {"x": "y"}}, "#/dependentRequired: must be an object mapping"),
+                 ({"dependentRequired": {"x": [1]}}, "#/dependentRequired: must be an object mapping")]
+        for sch, msg in cases:
+            with self.subTest(sch=sch):
+                with self.assertRaisesRegex(SchemaError, msg):
+                    check_schema(sch)
+
+    def test_new_codes_are_listed(self):
+        self.assertIn("maxProperties", CODES)
+        self.assertIn("dependentRequired", CODES)
+
+
 class ArrayKeywordTests(unittest.TestCase):
     def test_items(self):
         sch = {"items": {"type": "integer"}}
@@ -252,7 +343,7 @@ class SchemaCheckTests(unittest.TestCase):
                 self.assertEqual(errs("x", sch), [("", "type")])
 
     def test_unknown_keyword_is_rejected_naming_it(self):
-        for key in ("allOf", "if", "format", "maxProperties", "dependentRequired", "oneOf"):
+        for key in ("format", "oneOf", "not", "anyOf"):
             with self.subTest(key=key):
                 with self.assertRaisesRegex(SchemaError, f"unsupported keyword '{key}'"):
                     check_schema({key: {}})
@@ -298,7 +389,7 @@ class SchemaCheckTests(unittest.TestCase):
             check_schema([])
 
     def test_keyword_sets(self):
-        self.assertEqual(len(VALIDATING), 18)
+        self.assertEqual(len(VALIDATING), 24)
         self.assertFalse(VALIDATING & ANNOTATIONS)
 
 

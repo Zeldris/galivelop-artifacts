@@ -1,5 +1,6 @@
 """Canon (gart-H9): fixed vectors, rejections, invariants 9 and 14, determinism."""
 
+import enum
 import hashlib
 import json
 import os
@@ -39,7 +40,75 @@ class VectorTests(unittest.TestCase):
                 with self.assertRaises(CanonError) as cm:
                     loads_strict(case["input"])
                 self.assertEqual(cm.exception.code, case["code"])
-                self.assertIn(reasons[case["code"]].lower(), str(cm.exception).lower())
+                self.assertIn(case.get("reason", reasons[case["code"]]).lower(), str(cm.exception).lower())
+
+    def test_depth_and_path(self):
+        with self.assertRaises(CanonError) as cm:
+            loads_strict("[" * 100000 + "]" * 100000)
+        self.assertEqual(cm.exception.code, "canon.depth")
+        self.assertIn("nested too deeply", str(cm.exception))
+        from gart.canon import MAX_DEPTH, canonical_bytes
+        deepest = "[" * MAX_DEPTH + "]" * MAX_DEPTH
+        self.assertEqual(canonical_bytes(loads_strict(deepest)), deepest.encode())
+        for depth in (MAX_DEPTH + 1, 2000):
+            with self.subTest(depth=depth):
+                with self.assertRaises(CanonError) as cm:
+                    loads_strict("[" * depth + "]" * depth)
+                self.assertEqual(cm.exception.code, "canon.depth")
+                self.assertIn("nested too deeply", str(cm.exception))
+                value: list = []
+                for _ in range(depth - 1):
+                    value = [value]
+                with self.assertRaises(CanonError) as cm:
+                    canonical_bytes(value)
+                self.assertEqual(cm.exception.code, "canon.depth")
+                self.assertIn("nested too deeply", str(cm.exception))
+        with self.assertRaises(CanonError) as cm:
+            loads_strict('{"a":[0,"\\ud800"]}')
+        self.assertEqual(cm.exception.code, "canon.type")
+        self.assertEqual(cm.exception.path, "/a/1")
+        self.assertIn("surrogate", str(cm.exception))
+        with self.assertRaises(CanonError) as cm:
+            loads_strict('{"a/b":{"\\udc00":1}}')
+        self.assertEqual(cm.exception.path, "/a~1b")
+
+    def test_depth_independent_of_stack(self):
+        from gart.canon import MAX_DEPTH
+
+        deepest = "[" * MAX_DEPTH + "]" * MAX_DEPTH
+        value = loads_strict(deepest)
+        limit = sys.getrecursionlimit()
+
+        def descend(n, fn):
+            return fn() if n == 0 else descend(n - 1, fn)
+
+        try:
+            sys.setrecursionlimit(1000)
+            self.assertEqual(descend(700, lambda: canonical_bytes(value)), deepest.encode())
+            self.assertEqual(descend(700, lambda: canonical_bytes(loads_strict(deepest))), deepest.encode())
+            sys.setrecursionlimit(200)
+            half = "[" * 150 + "]" * 150
+            self.assertEqual(loads_strict(half), eval(half))
+            self.assertEqual(sys.getrecursionlimit(), 200)
+        finally:
+            sys.setrecursionlimit(limit)
+
+    def test_depth_scan_skips_strings(self):
+        text = '["' + "[" * 1000 + '\\\"{",' + "[" * 10 + "]" * 10 + "]"
+        self.assertEqual(loads_strict(text)[1], [[[[[[[[[[]]]]]]]]]])
+
+    def test_depth_message_is_unified(self):
+        from gart.canon import MAX_DEPTH
+
+        cycle: list = []
+        cycle.append(cycle)
+        deep = "[" * (MAX_DEPTH + 1) + "]" * (MAX_DEPTH + 1)
+        for call in (lambda: canonical_bytes(cycle), lambda: loads_strict(deep)):
+            with self.assertRaises(CanonError) as cm:
+                call()
+            self.assertEqual(cm.exception.code, "canon.depth")
+            self.assertIn(f"value nested too deeply (more than {MAX_DEPTH} levels)", str(cm.exception))
+            self.assertNotIn("cyclic", str(cm.exception))
 
     def test_infinity_reason(self):
         for text in ("[Infinity]", "-Infinity", "1e400"):
@@ -64,6 +133,27 @@ class ValueTests(unittest.TestCase):
         self.check(2**53, "canon.int_range", "integer outside")
         self.check(-(2**53), "canon.int_range", "integer outside")
         self.assertEqual(canonical_bytes(2**53 - 1), b"9007199254740991")
+
+    def test_subclasses(self):
+        class Num(enum.IntEnum):
+            A = 7
+
+        class Flt(float):
+            def __repr__(self):
+                return "Flt!"
+
+        class Big(enum.IntEnum):
+            B = 2**60
+
+        self.assertEqual(canonical_bytes([Num.A, Flt(1.5), Flt(2.0)]), b"[7,1.5,2]")
+        self.check([Big.B], "canon.int_range", "integer outside")
+        self.check(Flt(1e20), "canon.int_range", "number outside")
+
+    def test_cyclic_is_depth(self):
+        cycle = []
+        cycle.append(cycle)
+        err = self.check(cycle, "canon.depth", "nested too deeply (more than 256 levels)")
+        self.assertEqual(err.path, "/0" * 256)
 
     def test_bool_is_bool(self):
         self.assertEqual(canonical_bytes([True, False, 1, 0]), b"[true,false,1,0]")

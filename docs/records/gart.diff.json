@@ -1,0 +1,240 @@
+{
+  "kind": "gart.diff/0",
+  "copies": {
+    "gimg": {
+      "repo": "galivelop-image-generator",
+      "commit": "9dfd9a5"
+    },
+    "gvoice": {
+      "repo": "galivelop-voice-generator",
+      "commit": "1207b3f"
+    },
+    "gdev": {
+      "repo": "galivelop-developer",
+      "commit": "ad325f1"
+    },
+    "oi": {
+      "repo": "galivelop-client-catcher",
+      "commit": "26f9f4b"
+    }
+  },
+  "rows": [
+    {
+      "id": "E1",
+      "topic": "Código de error fuera de CODES",
+      "copies": {
+        "gimg": "AssertionError",
+        "gvoice": "AssertionError",
+        "gdev": "AssertionError",
+        "oi": "no lo comprueba"
+      },
+      "gart": "AssertionError que nombra el código",
+      "resolution": "stricter",
+      "reason": "ADR 0005: gana la copia que comprueba.",
+      "test": "tests.test_diff.RowTests.test_e1_unknown_code"
+    },
+    {
+      "id": "E2",
+      "topic": "validate llama a check_schema",
+      "copies": {
+        "gimg": "no",
+        "gvoice": "no",
+        "gdev": "no",
+        "oi": "sí"
+      },
+      "gart": "sí: un esquema inválido da SchemaError",
+      "resolution": "stricter",
+      "reason": "Cubre también la clave desconocida rechazada dentro de validate (oi).",
+      "test": "tests.test_diff.RowTests.test_e2_validate_checks_schema"
+    },
+    {
+      "id": "E3",
+      "topic": "$ref cíclico",
+      "copies": {
+        "gimg": "recursa sin fin",
+        "gvoice": "SchemaError",
+        "gdev": "recursa sin fin",
+        "oi": "sin $ref"
+      },
+      "gart": "SchemaError 'cyclic reference'",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_e3_cyclic_ref"
+    },
+    {
+      "id": "E4",
+      "topic": "enum vacío",
+      "copies": {
+        "gimg": "no lo comprueba",
+        "gvoice": "lo admite",
+        "gdev": "no lo comprueba",
+        "oi": "lo rechaza"
+      },
+      "gart": "SchemaError: lista no vacía",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_e4_empty_enum"
+    },
+    {
+      "id": "E5",
+      "topic": "type: []",
+      "copies": {
+        "gimg": "lo admite",
+        "gvoice": "lo admite",
+        "gdev": "lo admite",
+        "oi": "lo rechaza"
+      },
+      "gart": "SchemaError",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_e5_empty_type"
+    },
+    {
+      "id": "E6",
+      "topic": "Forma de minimum, maximum, longitudes y cuentas",
+      "copies": {
+        "gimg": "no la comprueba",
+        "gvoice": "solo required y enum",
+        "gdev": "no la comprueba",
+        "oi": "la comprueba"
+      },
+      "gart": "SchemaError si no es número finito o entero no negativo",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_e6_keyword_shapes"
+    },
+    {
+      "id": "E7",
+      "topic": "properties o $defs que no son objeto",
+      "copies": {
+        "gimg": "AttributeError",
+        "gvoice": "SchemaError",
+        "gdev": "AttributeError",
+        "oi": "no aplica"
+      },
+      "gart": "SchemaError",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_e7_non_object_properties"
+    },
+    {
+      "id": "E8",
+      "topic": "$ref: \"#\" (raíz)",
+      "copies": {
+        "gimg": "lo rechaza (exige #/)",
+        "gvoice": "lo admite",
+        "gdev": "lo rechaza (exige #/)",
+        "oi": "sin $ref"
+      },
+      "gart": "lo admite: esquema recursivo desde la raíz",
+      "resolution": "exception",
+      "reason": "Q-19 b: ningún esquema real lo usa y un esquema recursivo desde la raíz es legítimo; gimg y gdev lo rechazan solo porque su resolutor exige #/.",
+      "test": "tests.test_diff.RowTests.test_e8_root_ref"
+    },
+    {
+      "id": "E9",
+      "topic": "Anotaciones y palabras clave de oi",
+      "copies": {
+        "gimg": "unión de anotaciones",
+        "gvoice": "unión de anotaciones",
+        "gdev": "unión de anotaciones",
+        "oi": "sin const, $ref, $defs, minProperties, propertyNames; rechaza default y examples"
+      },
+      "gart": "admite la unión de anotaciones y todas las palabras clave",
+      "resolution": "union",
+      "reason": "Inv. 8: las anotaciones no validan; lo que le falta a oi es un subconjunto de gart.",
+      "test": "tests.test_diff.RowTests.test_e9_annotations_union"
+    },
+    {
+      "id": "E10",
+      "topic": "Subesquemas booleanos",
+      "copies": {
+        "gimg": "true y false admitidos",
+        "gvoice": "true y false admitidos",
+        "gdev": "true y false admitidos",
+        "oi": "los rechaza"
+      },
+      "gart": "true acepta, false rechaza con código false",
+      "resolution": "exception",
+      "reason": "Q-20 b: JSON Schema estándar, fijado por tests de tres copias y sin uso en los 84 esquemas de oi.",
+      "test": "tests.test_diff.RowTests.test_e10_boolean_subschemas"
+    },
+    {
+      "id": "E11",
+      "topic": "Orden de los errores",
+      "copies": {
+        "gimg": "por ruta y código",
+        "gvoice": "por ruta y código",
+        "gdev": "por ruta y código",
+        "oi": "orden de recorrido"
+      },
+      "gart": "por (ruta, código)",
+      "resolution": "rule",
+      "reason": "Inv. 7: misma entrada, mismos errores en el mismo orden, por ruta y luego código.",
+      "test": "tests.test_diff.RowTests.test_e11_error_order"
+    },
+    {
+      "id": "N1",
+      "topic": "Números no finitos (inf, NaN)",
+      "copies": {
+        "gimg": "los rechaza",
+        "gvoice": "los rechaza",
+        "gdev": "los rechaza",
+        "oi": "los acepta"
+      },
+      "gart": "los rechaza como valor y como límite",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_n1_non_finite_numbers"
+    },
+    {
+      "id": "N2",
+      "topic": "pattern: re.ASCII y $ como \\Z",
+      "copies": {
+        "gimg": "sí",
+        "gvoice": "sí",
+        "gdev": "sí",
+        "oi": "sin re.ASCII, $ de Python"
+      },
+      "gart": "re.ASCII y $ solo al final del texto",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_n2_pattern_ascii_and_end"
+    },
+    {
+      "id": "N3",
+      "topic": "Formato de la ruta del error",
+      "copies": {
+        "gimg": "JSON Pointer",
+        "gvoice": "JSON Pointer",
+        "gdev": "JSON Pointer",
+        "oi": "$.a[1]"
+      },
+      "gart": "JSON Pointer (RFC 6901)",
+      "resolution": "rule",
+      "reason": "DDD, objeto de valor JsonPointer: las rutas son JSON Pointer; la ruta de oi se traduce al portar sus tests.",
+      "test": "tests.test_diff.RowTests.test_n3_pointer_paths"
+    },
+    {
+      "id": "A1",
+      "topic": "maxProperties y dependentRequired",
+      "copies": {
+        "gimg": "los tiene",
+        "gvoice": "no los tiene",
+        "gdev": "no los tiene",
+        "oi": "no los tiene"
+      },
+      "gart": "los tiene, con los códigos maxProperties y dependentRequired",
+      "resolution": "added",
+      "reason": "Q-18 a, ADR 0015.",
+      "test": "tests.test_diff.RowTests.test_a1_gimg_keywords"
+    },
+    {
+      "id": "A2",
+      "topic": "allOf, if/then/else",
+      "copies": {
+        "gimg": "no los tiene",
+        "gvoice": "los tiene",
+        "gdev": "no los tiene",
+        "oi": "no los tiene"
+      },
+      "gart": "los tiene; sus errores salen tal cual",
+      "resolution": "added",
+      "reason": "Q-18 a, ADR 0015.",
+      "test": "tests.test_diff.RowTests.test_a2_gvoice_keywords"
+    }
+  ]
+}

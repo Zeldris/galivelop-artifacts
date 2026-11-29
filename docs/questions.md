@@ -149,7 +149,225 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-17
 - Refs: gart-H3
-- Status: open
+- Status: answered
 - Asked: 2026-11-27
 - Question: License de gart-H10 (decidir antes de empezarlo): a) lista SPDX corta, sin expresiones, autor obligatorio; b) lista SPDX entera con expresiones; c) otra
 - Recommendation: a) MIT/Apache-2.0/BSD/ISC/CC-BY/CC0 como lista corta, sin expresiones OR/AND en /0, autor obligatorio; se amplía en un /1 si un consumidor lo pide
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-18
+- Refs: gart-H3
+- Status: answered
+- Asked: 2026-11-29
+- Question: Alcance de gart-H3: a) ampliar el DDD §6 con allOf, if/then/else, maxProperties y dependentRequired (los usan gimg y gvoice) y portarlas de sus copias; b) dejar el §6 como está: gimg y gvoice reescriben esos esquemas en H8 y las comprobaciones pasan a su código (como hizo gdev con oneOf); c) portar ahora solo los tests y saltar los de esas palabras, decidir en H8
+- Recommendation: a: gimg usa maxProperties (4) y dependentRequired (2) y gvoice allOf e if/then/else (order, effect-chain) en sus esquemas reales; sin ellas no migran en gart-H8 y la regla «gana la más estricta» (inv. 8) no puede aplicarse a lo que gart no valida. Son cuatro palabras clave pequeñas de la misma familia; oneOf/anyOf siguen fuera (gdev ya los evita)
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-19
+- Refs: gart-H3
+- Status: answered
+- Asked: 2026-11-29
+- Question: E8, $ref "#" (la raíz): gart lo admite, gimg y gdev lo rechazan (exigen "#/"). a) se rechaza (gana la más estricta, ADR 0005); b) se admite y se apunta como excepción en gart.diff/0
+- Recommendation: b: la regla de ADR 0005 apunta a rechazar, pero ningún esquema real usa $ref "#" y un esquema recursivo desde la raíz es legítimo; rechazarlo solo copia una limitación de gimg/gdev (exigen "#/" porque su resolver no trata la raíz), no una regla de validación. Se apunta en gart.diff/0 como excepción con su motivo
+- Answer: b
+- Answered: 2026-11-29
+
+## Q-20
+- Refs: gart-H3
+- Status: answered
+- Asked: 2026-11-29
+- Question: E10, subesquemas booleanos (true/false): gart, gimg, gvoice y gdev los admiten; oi los rechaza. a) se rechazan (gana la más estricta); b) se admiten y se apunta como excepción en gart.diff/0
+- Recommendation: b: los subesquemas booleanos son JSON Schema estándar y gimg, gvoice y gdev los fijan con tests (test_false_schema); oi los rechaza porque su check exige dict, y sus 84 esquemas no los usan, así que admitirlos no rompe a oi. Se apunta como excepción en gart.diff/0
+- Answer: b
+- Answered: 2026-11-29
+
+## Q-21
+- Refs: gart-H3
+- Status: answered
+- Asked: 2026-11-29
+- Question: Test de la inv. 8 (los esquemas actuales de cada copia pasan check_schema; hoy 113 de 120, los 7 de gvoice con $ref a archivo hermano esperan a H4): a) copiar los esquemas a tests/copies/schemas/ como datos fijos (~600 KB, 120 archivos) y probarlos en el CI; b) test que lee los clones locales y se salta sin ellos (el CI no los tiene), con la medida apuntada, y la prueba permanente pasa a cada consumidor en gart-H7/H8; c) otra
+- Recommendation: b: copiar 120 esquemas (~600 KB) como datos de test envejece en cuanto un consumidor cambia uno, y en gart-H7/H8 cada consumidor corre sus esquemas contra su copia de gart en su propio CI, que es la garantía buena; hasta entonces basta el test que salta sin los clones, la medida apuntada (113 de 120, los 7 restantes por H4) y una línea en el plan de H8
+- Answer: b
+- Answered: 2026-11-29
+
+## Q-22
+- Refs: gart-H4
+- Status: answered
+- Asked: 2026-11-29
+- Question: Cómo se nombra un esquema en el Registry: a) solo por KindId, con el archivo <ns>.<nombre>.<n>.schema.json (como gart.diff.0.schema.json); b) solo por el nombre del archivo sin .schema.json, como el load_schema de las copias; c) por el nombre del archivo y, si su $id es un KindId válido, también por KindId
+- Recommendation: c: los consumidores ya llaman load_schema("order") por el nombre del archivo (gimg, gvoice, gdev, oi) y renombrar sus archivos rompería H7/H8; el KindId en $id (como ya hace gdev con 12 esquemas) da get(KindId) y es lo único que lleva fingerprint y namespace; un $id que no es KindId (oi) o su ausencia (gimg, gvoice) deja el esquema solo por nombre
+- Answer: c
+- Answered: 2026-11-29
+
+## Q-23
+- Refs: gart-H4
+- Status: answered
+- Asked: 2026-11-29
+- Question: $ref a archivo hermano: a) la regla de gvoice tal cual: <kebab>.schema.json[#/puntero] en la misma carpeta, el # dentro del hermano se resuelve contra su propia raíz, se rechaza salir de la carpeta (../, /, \) y lo que no es *.schema.json; b) además subcarpetas; c) otra
+- Recommendation: a: es el único comportamiento probado (6 tests de gvoice y sus 7 esquemas reales) y cabe en una carpeta plana sin red (inv. 6); el registro pasa a ser el resolvedor de validate(instance, schema, registry=None), sin registro un $ref a archivo sigue dando «is not local»
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-24
+- Refs: gart-H4
+- Status: answered
+- Asked: 2026-11-29
+- Question: Fingerprint de un esquema estable (inv. 2): a) sha256 del JSON canónico de ese archivo solo; b) sha256 del cierre: el archivo y los hermanos que alcanza por $ref; los dos se guardan en schemas/fingerprints.json (KindId → sha256:...) junto a los esquemas y solo para /n≥1
+- Recommendation: b: un /1 estable que hace $ref a common.schema.json cambia de significado si cambia common; el fingerprint del cierre (el esquema y los archivos que alcanza, en JSON canónico) lo detecta, y los /0 no se fijan. Un /n≥1 sin entrada es error, así que publicar un estable obliga a fijarlo (la orden que escribe fingerprints.json llega con la CLI en H6; en H4, una función)
+- Answer: b
+- Answered: 2026-11-29
+
+## Q-25
+- Refs: gart-H4
+- Status: answered
+- Asked: 2026-11-29
+- Question: Namespace del dueño (inv. 12, Registry.load(path, owner=...)): a) se hace en H4 con el prefijo del KindId y copias ajenas marcadas; b) se deja entero para gart-H11, que trae gart/namespaces.json
+- Recommendation: b: la tabla gart/namespaces.json y la inv. 12 son de gart-H11 según el plan; en H4 Registry.load no toma owner, y añadirlo después no rompe a nadie porque ningún consumidor usa el registro hasta H7
+- Answer: b
+- Answered: 2026-11-29
+
+## Q-26
+- Refs: gart-H10
+- Status: answered
+- Asked: 2026-11-29
+- Question: Cómo apunta un esquema de otro repo a gart.common/0, si $ref solo llega a archivos hermanos (ADR 0016): a) el consumidor tiene una copia de gart.common.0.schema.json en su carpeta y la apunta como hermano; b) el Registry resuelve un prefijo reservado (p. ej. "gart.common/0#/$defs/X") contra el esquema que trae el paquete; c) otra
+- Recommendation: a) el kit de copia (gart-H11) deja gart.common.0.schema.json en la carpeta de esquemas del consumidor y se apunta como hermano (gart.common.0.schema.json#/$defs/ArtifactRef): no toca ADR 0016, entra en el fingerprint del /1 que lo use y gworld lo tiene ya con la copia de esquemas ajenos
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-27
+- Refs: gart-H10
+- Status: answered
+- Asked: 2026-11-29
+- Question: Forma de License y de ArtifactRef en gart.common/0: a) License {spdx, author} con la lista corta de 8 ids (MIT, Apache-2.0, BSD-2/3-Clause, ISC, CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0) o LicenseRef-*; ArtifactRef {kind, hash} cerrado; b) otros nombres de campo o lista; c) otra
+- Recommendation: a) License = {"spdx": "MIT" | ... | "LicenseRef-<id>", "author": "<texto no vacío>"}, additionalProperties false; lista corta MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0; ArtifactRef = {kind, hash} sin más campos
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-28
+- Refs: gart-H5
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H5: ¿cómo da un consumidor sus migraciones (son funciones Python, no JSON)?
+- Recommendation: a: un objeto Migrations en Python que el consumidor construye (Migrations({'ns.x/1': fn})) y pasa a migrate(artifact, to, registry, migrations); b: un Registry.add_migration(); c: un migrations.py en la carpeta de esquemas que gart importa. Recomiendo a: el Registry sigue siendo solo datos de carpeta, no se importa código de una carpeta (inv. 6, sin ejecutar nada ajeno) y el test del consumidor pasa su tabla
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-29
+- Refs: gart-H5
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H5: ¿quién pone el kind /n+1 en la salida de cada paso?
+- Recommendation: a: la función devuelve el artefacto con kind = /n+1 y migrate lo comprueba (código migrate.kind si no); b: migrate pone el kind solo. Recomiendo a: la función es dueña de toda la salida y el error se ve; migrate le pasa una copia profunda para que nunca mute la entrada
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-30
+- Refs: gart-H5
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H5: ¿cómo falla migrate?
+- Recommendation: a: migrate lanza MigrationError con .step (kind de origen), .code (migrate.input_invalid, migrate.output_invalid, migrate.missing, migrate.kind, migrate.backward, migrate.failed si la función lanza) y .errors (los ValidationError); b: devuelve (artefacto, errores). Recomiendo a: un paso inválido no tiene salida útil, y los códigos irán al catálogo en gart-H6
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-31
+- Refs: gart-H5
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H5: ¿cómo se comprueba la inv. 3 («cada /n+1 estable tiene su migración y su salida valida»)?
+- Recommendation: a: check_migrations(registry, migrations) comprueba la inv. 3: todo /n+1 (n+1>=1) del registro cuyo /n también está tiene su migración, toda migración apunta a kinds que existen, y cada examples del esquema /n migrado valida contra /n+1; también /0 -> /1. b: igual pero sin exigir la de /0 -> /1. Recomiendo a: la inv. 3 dice «cada /n+1 estable» y /1 lo es; los examples son la anotación que ya admitimos
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-32
+- Refs: gart-H6
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H6: ¿forma y claves del catálogo? a) JSON planos gart/locales/{es,en}.json con str.format y claves schema.<code>, <code> de las excepciones y cli.*; b) un dict en Python; c) otra
+- Recommendation: a: gart/locales/{es,en}.json planos con marcadores de str.format, como gimg/gvoice/gdev (mismos textos y {path}, {name}, {expected}: las copias de los consumidores no cambian de mensajes); clave schema.<code> para un ValidationError (también schema.ref.*), el .code tal cual para las excepciones (canon.*, kind_id.*, migrate.*) y cli.* para los textos de la CLI; un test comprueba la inv. 5 (mismas claves y marcadores) y que cada código de CODES, MIGRATE_CODES, canon y kind_id tiene su clave
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-33
+- Refs: gart-H6
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H6: ¿API y elección de idioma? a) gart/i18n.py: t() y format_error(err, lang=None); --lang > GART_LANG > locale > en; b) sin variables de entorno, solo parámetro; c) otra
+- Recommendation: a: gart/i18n.py con t(key, lang=None, **params) y format_error(err, lang=None) como las copias; idioma: parámetro, luego GART_LANG, luego LC_ALL/LC_MESSAGES/LANG (es* → es), por defecto en; clave que falta → la del en y si no la clave misma (la inv. 5 lo hace imposible en gart, pero no rompe a quien copie un catálogo viejo)
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-34
+- Refs: gart-H6
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H6: ¿qué errores se traducen? a) ValidationError, MigrationError, CanonError y KindIdError (los dos últimos ganan .params); SchemaError sigue en inglés sin código; b) también SchemaError, con códigos nuevos; c) otra
+- Recommendation: a: CanonError y KindIdError ganan .params (dict, por defecto {}; p. ej. {'key': ...} en canon.duplicate_key) para que el catálogo pueda decir lo mismo que el texto inglés actual sin romper la firma; SchemaError se queda sin código y en inglés (es un error del autor del esquema, no de los datos; la CLI lo imprime tal cual) y se apunta en pendientes por si un consumidor lo pide
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-35
+- Refs: gart-H6
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H6: ¿forma de la CLI? a) python3 -m gart, órdenes validate/migrate/list/show/hash/ref/fingerprints, --schemas, --lang con prescan, --json, salida 0/1/2; vendor en H11; b) otra lista u otros códigos de salida
+- Recommendation: a: python3 -m gart (gart/__main__.py y gart/cli.py con main(argv=None) -> int), sin pyproject todavía (los consumidores copian el paquete, H11); órdenes de este hito: validate, migrate, list, show, hash, ref y fingerprints [--write|--check] (la que pidió gart-H4 para fingerprints.json); vendor queda para gart-H11; --schemas DIR (por defecto la carpeta gart/schemas del paquete), --lang es|en con prescan para que la ayuda salga en ese idioma, --json para salida de máquina; salida 0 bien, 1 datos inválidos o comprobación fallida, 2 uso o SchemaError
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-36
+- Refs: gart-H6
+- Status: answered
+- Asked: 2026-11-29
+- Question: gart-H6: ¿cómo recibe gart migrate las migraciones, que son funciones Python? a) --migrations modulo:NOMBRE importa un Migrations nombrado por el usuario; b) sin gart migrate en la CLI por ahora; c) otra
+- Recommendation: a: gart migrate <archivo> --to <kind> --migrations paquete.modulo:NOMBRE importa un objeto Migrations que el usuario nombra a mano (código suyo, explícito: no se importa nada de la carpeta de esquemas, Q-28); sin --migrations, solo vale --to igual al kind actual y si no da migrate.missing; b) gart migrate fuera de la CLI hasta que un consumidor lo pida
+- Answer: a
+- Answered: 2026-11-29
+
+## Q-37
+- Refs:
+- Status: answered
+- Asked: 2026-11-29
+- Question: Retro H12-H6, T1: ¿pedir /clear tras el commit de la ficha con las respuestas, antes de implementar? (ahorro ~1,5-2M por tarea)
+- Recommendation: sí: una línea en AGENTS.md; la ficha ya guarda cada respuesta
+- Answer: sí
+- Answered: 2026-11-29
+
+## Q-38
+- Refs:
+- Status: answered
+- Asked: 2026-11-29
+- Question: Retro H12-H6, T2: ¿script del proyecto que imprime la API pública de gart/ (firmas, primera línea del docstring, CODES)?
+- Recommendation: sí: scripts/gart-api.py con su test, en esta rama
+- Answer: sí
+- Answered: 2026-11-29
+
+## Q-39
+- Refs:
+- Status: answered
+- Asked: 2026-11-29
+- Question: Retro H12-H6, T3: ¿rellenar «Reglas del proyecto» de AGENTS.md con la lectura del DDD por secciones y el mapa de T2?
+- Recommendation: sí: dos punteros en Reglas del proyecto de AGENTS.md
+- Answer: sí
+- Answered: 2026-11-29
+
+## Q-40
+- Refs:
+- Status: answered
+- Asked: 2026-11-29
+- Question: Retro H12-H6, candidato 1: ¿barrido de gart/schema.py como gart-H13 con sus seis leves?
+- Recommendation: sí, los seis, antes de gart-H7
+- Answer: sí
+- Answered: 2026-11-29
+
+## Q-41
+- Refs:
+- Status: answered
+- Asked: 2026-11-29
+- Question: Retro H12-H6, flujo: ¿dejar para Galivelop-workflow ci-status.py --wait y el aviso sobre las notas de gw-opt-tokens.md?
+- Recommendation: sí: queda en el archivo de la retro para gw-harvest
+- Answer: sí
+- Answered: 2026-11-29

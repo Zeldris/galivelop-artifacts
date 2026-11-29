@@ -49,7 +49,7 @@ contrato común entre los repos Galivelop. Cada repo define y publica sus esquem
 | `Meta` | Campo de sobre `meta`, de primer nivel, para datos volátiles (fecha, máquina). Nunca entra en el hash. |
 | `ContentHash` | `sha256:<hex>`. De un artefacto: sus bytes canónicos sin `meta`. De un archivo: sus bytes tal cual. |
 | `ArtifactRef` | `{kind, hash}`: un artefacto JSON que apunta a otro sin copiarlo (`gworld.check` a la narración, `gworld.state` al pack). Un archivo que no es un artefacto se apunta solo con su hash, sin `kind`. |
-| `Fingerprint` | sha256 del esquema canónico. Fija un esquema estable. |
+| `Fingerprint` | sha256 del JSON canónico del esquema y de los hermanos que alcanza por `$ref` (ADR 0016). Fija un esquema estable. |
 | `VendoredCopy` | Copia de solo lectura dentro de un consumidor, con su `VENDOR.json`: del paquete `gart/` o de los esquemas de otro repo. |
 | `gart.common/0` | `$defs` que trae el paquete gart y reutiliza cualquier esquema: `ContentHash`, `ArtifactRef`, `License`, `Timestamp`, `Meta`. |
 
@@ -91,16 +91,20 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
 
 ## 4. Modelo
 
-- **Raíz del agregado:** `Registry`. Todo alta de esquema o migración pasa por él y comprueba las invariantes.
+- **Raíz del agregado:** `Registry`. Todo alta de esquema pasa por él y comprueba las invariantes. Las migraciones no se registran en él: el
+  consumidor las da en una tabla `Migrations`, que se pasa a `migrate` y `check_migrations`.
 - **Entidad:** `ArtifactKind`, con `KindId`, `Schema`, `Fingerprint`, estado (`provisional` o `stable`) y su
-  `Migration` hacia `/n+1`, si existe.
+  `Migration` hacia `/n+1`, si existe (la da la tabla `Migrations`, no el `Registry`).
 - **Objetos de valor:** `KindId`, `Schema`, `ValidationError`, `JsonPointer`, `Migration`, `CanonicalJson`, `Meta`,
   `ContentHash`, `ArtifactRef`, `VendorManifest`.
 - **Servicios:**
   - `validate(artifact, registry) -> list[ValidationError]`
   - `check_schema(schema) -> None` (lanza `SchemaError`)
   - `Registry.load(path, owner=...)` para los esquemas propios; las copias ajenas se cargan marcadas como tales
-  - `migrate(artifact, to, registry)`
+  - `migrate(artifact, to, registry, migrations) -> dict` (cadena `/n` → `/m`; valida la entrada y cada paso;
+    lanza `MigrationError` con `code`, `step` y `errors`; nunca muta la entrada)
+  - `check_migrations(registry, migrations) -> None` (invariante 3; lanza `SchemaError`, un problema por línea)
+  - `Registry.kinds() -> list[str]` (los `KindId` del registro, ordenados)
   - `loads_strict(text) -> obj` (rechaza lo que el canon no admite)
   - `canonical_bytes(obj) -> bytes`
   - `content_hash(obj) -> ContentHash` (quita `meta`; no necesita el esquema)
@@ -139,7 +143,8 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
    - Test: cada fila de la tabla tiene su caso; los esquemas actuales de cada copia pasan `check_schema`.
 9. **JSON canónico único: RFC 8785 (JCS)**, claves en orden de unidades UTF-16 y números con el formato de
    ECMAScript, escrito solo con la biblioteca estándar. Restricciones de entrada propias: se rechazan los números
-   (enteros o no) fuera de ±(2^53−1), `NaN`, `±Inf`, `-0` y las claves duplicadas (estas, al leer con `loads_strict`).
+   (enteros o no) fuera de ±(2^53−1), `NaN`, `±Inf`, `-0`, las claves duplicadas (estas, al leer con `loads_strict`) y más de 256 niveles de anidación
+   (`canon.depth`, igual en todo intérprete).
    - Test: vectores fijos en un JSON, con los bytes esperados en hex y el hash; `.gitattributes` los marca `-text`.
      Cada restricción tiene su caso de rechazo con su motivo. El CI los corre en Linux; macOS, Windows y la Deck se
      comprueban en la máquina y quedan pendientes en el plan hasta entonces.
@@ -166,14 +171,17 @@ versión.
 **Dentro**
 - Palabras clave: `type`, `properties`, `required`, `additionalProperties`, `propertyNames`, `minProperties`,
   `items`, `minItems`, `maxItems`, `enum`, `const`, `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,
-  `$ref`, `$defs`.
+  `$ref`, `$defs`, y desde gart-H3 (Q-18) `allOf`, `if`/`then`/`else`, `maxProperties` y `dependentRequired`, que
+  usan los esquemas de gimg y gvoice.
 - Anotaciones: la unión de las de las cuatro copias; entre ellas `title`, `description`, `examples`, `$comment`,
   `$schema`, `$id` y `default`.
 - JSON canónico, `ContentHash`, `file_hash`, `ArtifactRef`, `gart.common/0`.
 - Kit de copia: `gart vendor <destino>`, `gart vendor --check` y la plantilla del test del consumidor, para el paquete
   y para los esquemas ajenos.
-- CLI: `gart validate <archivo>`, `gart migrate <archivo> --to <kind>`, `gart list`, `gart show <kind>`,
-  `gart hash <archivo>`, `gart ref <archivo>` (imprime el `ArtifactRef`) y `gart vendor [--check]`.
+- CLI (`python3 -m gart`, gart-H6): `validate <archivo>`, `migrate <archivo> --to <kind> [--migrations modulo:NOMBRE]`,
+  `list`, `show <kind>`, `hash <archivo> [--bytes]`, `ref <archivo>` (imprime el `ArtifactRef`) y
+  `fingerprints [--write|--check]`; `vendor [--check]` llega con gart-H11. Opciones `--lang es|en`, `--schemas DIR`,
+  `--json`; salida 0 bien, 1 datos inválidos o comprobación fallida, 2 uso o `SchemaError`.
 
 **Fuera**
 - JSON Schema completo y `format`.
@@ -201,8 +209,9 @@ Cada hito, con su commit y su test, es una tarea minable por GVE.
 | gart-H10 | varios pasos | `ArtifactRef`, `gart.common/0` y `License` | tests de las inv. 10 y 13 | lo pide gworld |
 | gart-H11 | varios pasos | Kit de copia (`vendor`, `--check`, test plantilla, copias ajenas), `gart/namespaces.json` y su página | tests de las inv. 11 y 12 | lo piden los nueve repos |
 | gart-H12 | un archivo, más los vectores | Barrido de `gart/canon.py`: los 5 leves de gart-H9 en `docs/records/pending.md` | tests de cada leve | retro 2026-11-27 |
+| gart-H13 | un archivo | Barrido de `gart/schema.py`: sus 6 leves de gart-H2 y gart-H3 en `docs/records/pending.md` | tests de cada leve | retro 2026-11-29 |
 
-**Orden:** gart-H1 → H2 → H9 → H12 → H3 → H4 → H10 → H5 → H6 → H11 → H7 → H8. El canon y las refs van antes que los
+**Orden:** gart-H1 → H2 → H9 → H12 → H3 → H4 → H10 → H5 → H6 → H11 → H13 → H7 → H8. El canon y las refs van antes que los
 consumidores porque gmod, grun, gforge y gworld nacen ya con ellos: ninguno de los repos nuevos escribe su propia
 función de hash.
 
@@ -220,9 +229,7 @@ sirven de tests de aceptación ocultos.
 
 ## 8. Preguntas abiertas
 
-Ninguna bloquea gart-H1. Quedan dos leves de la revisión, para antes del hito que las toca:
-- **gart-H10, `License`:** lista SPDX corta o entera, si se admiten expresiones (`MIT OR Apache-2.0`) y si el autor es
-  obligatorio.
+Ninguna bloquea gart-H1. Queda una leve de la revisión, para antes del hito que la toca:
 - **gart-H3, `gart.diff/0`:** es el producto de un solo hito; vale mientras se quede en `/0`.
 
 ## Decisiones de la F-1
