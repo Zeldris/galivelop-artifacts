@@ -11,8 +11,8 @@
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
 | **Fase / tarea** | gart-H6 hecho (catálogo es/en y CLI). Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H6): arreglos de la revisión del bloque` |
-| **Siguiente paso** | integrar los arreglos de la revisión de `scripts/gart_api.py` (3 medios y 2 leves, en un worker), luego `reviewed.sh` y el PR con la skill `pr` |
-| **Check** | verde: 447 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
+| **Siguiente paso** | PR de `claude/gart-H12` a `main` con la skill `pr` (marca de revisión puesta); después, gart-H11 |
+| **Check** | verde: 449 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
 
