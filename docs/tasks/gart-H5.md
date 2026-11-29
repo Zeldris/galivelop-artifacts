@@ -1,6 +1,6 @@
 # gart-H5: migraciones `/n` → `/n+1` encadenadas y validadas
 
-**Estado:** en curso (2026-11-29) · **Rama:** `claude/gart-H12` · **Plan:** DDD §3 (Migration), §4, §5 (inv. 3), §7 · **Decisiones:** Q-28 a, Q-29 a, Q-30 a, Q-31 a
+**Estado:** hecho (2026-11-29) · **Rama:** `claude/gart-H12` · **Plan:** DDD §3 (Migration), §4, §5 (inv. 3), §7 · **Decisiones:** Q-28 a, Q-29 a, Q-30 a, Q-31 a
 
 ## Objetivo
 
@@ -37,11 +37,11 @@ consumidor, y valida la entrada y la salida de cada paso contra el `Registry`. `
 
 ## Pasos
 
-1. [ ] `tests/test_migrate.py` en rojo y `gart/migrate.py`: cadena `/1` → `/3`, `to` igual, entrada sin mutar, cada
+1. [x] `tests/test_migrate.py` en rojo y `gart/migrate.py`: cadena `/1` → `/3`, `to` igual, entrada sin mutar, cada
    código con su caso (comprobando `.code` y `.step`), `ValueError` de la tabla, `check_migrations` (cada problema con
    su línea, `/0` → `/1` exigida, `examples` que no migran), orden estable. Esquemas de prueba en carpetas temporales.
-2. [ ] `Registry.kinds()` con su test; exportar en `gart/__init__.py`.
-3. [ ] DDD §4: `migrate(artifact, to, registry, migrations)` y `check_migrations`; GLOSSARY si cambia algo.
+2. [x] `Registry.kinds()` con su test; exportar en `gart/__init__.py`.
+3. [x] DDD §4: `migrate(artifact, to, registry, migrations)` y `check_migrations`; GLOSSARY si cambia algo.
 
 ## Fuera
 

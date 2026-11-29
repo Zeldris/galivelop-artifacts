@@ -100,7 +100,10 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
   - `validate(artifact, registry) -> list[ValidationError]`
   - `check_schema(schema) -> None` (lanza `SchemaError`)
   - `Registry.load(path, owner=...)` para los esquemas propios; las copias ajenas se cargan marcadas como tales
-  - `migrate(artifact, to, registry)`
+  - `migrate(artifact, to, registry, migrations) -> dict` (cadena `/n` → `/m`; valida la entrada y cada paso;
+    lanza `MigrationError` con `code`, `step` y `errors`; nunca muta la entrada)
+  - `check_migrations(registry, migrations) -> None` (invariante 3; lanza `SchemaError`, un problema por línea)
+  - `Registry.kinds() -> list[str]` (los `KindId` del registro, ordenados)
   - `loads_strict(text) -> obj` (rechaza lo que el canon no admite)
   - `canonical_bytes(obj) -> bytes`
   - `content_hash(obj) -> ContentHash` (quita `meta`; no necesita el esquema)

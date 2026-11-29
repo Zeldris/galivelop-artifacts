@@ -119,6 +119,10 @@ class Registry:
         """The names (file stems without `.schema.json`), sorted."""
         return sorted(self._files)
 
+    def kinds(self) -> list[str]:
+        """The `KindId` texts of the schemas of the folder, sorted."""
+        return sorted(self._kinds())
+
     def schema(self, key: str) -> dict:
         """A copy of the checked schema called `key` (a name or a `KindId` text)."""
         return copy.deepcopy(self._checked_raw(key))
