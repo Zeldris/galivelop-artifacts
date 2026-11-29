@@ -326,3 +326,38 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: gart migrate <archivo> --to <kind> --migrations paquete.modulo:NOMBRE importa un objeto Migrations que el usuario nombra a mano (código suyo, explícito: no se importa nada de la carpeta de esquemas, Q-28); sin --migrations, solo vale --to igual al kind actual y si no da migrate.missing; b) gart migrate fuera de la CLI hasta que un consumidor lo pida
 - Answer: a
 - Answered: 2026-11-29
+
+## Q-37
+- Refs:
+- Status: open
+- Asked: 2026-11-29
+- Question: Retro H12-H6, T1: ¿pedir /clear tras el commit de la ficha con las respuestas, antes de implementar? (ahorro ~1,5-2M por tarea)
+- Recommendation: sí: una línea en AGENTS.md; la ficha ya guarda cada respuesta
+
+## Q-38
+- Refs:
+- Status: open
+- Asked: 2026-11-29
+- Question: Retro H12-H6, T2: ¿script del proyecto que imprime la API pública de gart/ (firmas, primera línea del docstring, CODES)?
+- Recommendation: sí: scripts/gart-api.py con su test, en esta rama
+
+## Q-39
+- Refs:
+- Status: open
+- Asked: 2026-11-29
+- Question: Retro H12-H6, T3: ¿rellenar «Reglas del proyecto» de AGENTS.md con la lectura del DDD por secciones y el mapa de T2?
+- Recommendation: sí: dos punteros en Reglas del proyecto de AGENTS.md
+
+## Q-40
+- Refs:
+- Status: open
+- Asked: 2026-11-29
+- Question: Retro H12-H6, candidato 1: ¿barrido de gart/schema.py como gart-H13 con sus seis leves?
+- Recommendation: sí, los seis, antes de gart-H7
+
+## Q-41
+- Refs:
+- Status: open
+- Asked: 2026-11-29
+- Question: Retro H12-H6, flujo: ¿dejar para Galivelop-workflow ci-status.py --wait y el aviso sobre las notas de gw-opt-tokens.md?
+- Recommendation: sí: queda en el archivo de la retro para gw-harvest

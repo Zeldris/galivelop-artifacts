@@ -11,7 +11,7 @@
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
 | **Fase / tarea** | gart-H6 hecho (catálogo es/en y CLI). Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H6): arreglos de la revisión del bloque` |
-| **Siguiente paso** | fase 2 (gw-opt-tokens y retro) antes del PR de la rama, o gart-H11 |
+| **Siguiente paso** | respuestas a Q-37..Q-41 (retro y gasto); aplicar lo aprobado, Estado de la retro, reviewed.sh y PR |
 | **Check** | verde: 443 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
