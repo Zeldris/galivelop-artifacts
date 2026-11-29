@@ -1,7 +1,12 @@
 """Strict validator for the JSON Schema subset of gart (stdlib only).
 
-Ported from gvoice (`gvoice/schema.py` at galivelop-voice-generator@1990d92), itself a copy of gimg. Dropped:
-- `allOf`, `if`/`then`/`else`, `maxProperties`, `dependentRequired`: outside the DDD section 6 keyword set (gart-H3).
+Ported from gvoice (`gvoice/schema.py` at galivelop-voice-generator@1990d92), itself a copy of gimg. Also ported (gart-H3,
+decision Q-18 a, ADR 0015):
+- `allOf`, `if`/`then`/`else`: from gvoice (galivelop-voice-generator@1207b3f). They add no code of their own: the errors
+  of their subschemas come out as they are. `then`/`else` without `if` are checked as schemas and then ignored (as gvoice).
+- `maxProperties`, `dependentRequired`: from gimg (galivelop-image-generator@9dfd9a5), with codes `maxProperties` and
+  `dependentRequired` (params `name`: the missing property, `trigger`: the property that needs it).
+Dropped:
 - `$ref` to sibling files, `load_schema`, the schemas folder and its cache: they belong to the `Registry` (gart-H4).
 - i18n and `format_error`: messages come with the catalog (gart-H6); `code` and `params` are the stable contract.
 Added from opportunity_intel: `enum` must be a non-empty list, and errors come in a stable order (by path, then code).
@@ -22,15 +27,15 @@ ANNOTATIONS = frozenset(["$schema", "$id", "title", "description", "default", "e
 VALIDATING = frozenset(
     [
         "type", "properties", "required", "additionalProperties", "propertyNames",
-        "minProperties", "items", "minItems", "maxItems", "enum", "const", "pattern",
+        "minProperties", "maxProperties", "dependentRequired", "allOf", "if", "then", "else", "items", "minItems", "maxItems", "enum", "const", "pattern",
         "minLength", "maxLength", "minimum", "maximum", "$ref", "$defs",
     ]
 )
 # Every `code` a ValidationError can carry (the keys the catalog will translate).
 CODES = (
     "required", "type", "enum", "const", "pattern", "minimum", "maximum",
-    "minLength", "maxLength", "minItems", "maxItems", "minProperties",
-    "additionalProperties", "propertyNames", "false",
+    "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties",
+    "dependentRequired", "additionalProperties", "propertyNames", "false",
 )
 TYPES = ("object", "array", "string", "integer", "number", "boolean", "null")
 
@@ -100,8 +105,18 @@ def _check(schema: Any, root: Any, where: str, seen: set) -> None:
                 raise SchemaError(f"{here}: must be an object")
             for name, sub in value.items():
                 _check(sub, root, f"{here}/{name}", seen)
-        elif key in ("items", "propertyNames"):
+        elif key in ("items", "propertyNames", "if", "then", "else"):
             _check(value, root, here, seen)
+        elif key == "allOf":
+            if not isinstance(value, list) or not value:
+                raise SchemaError(f"{here}: must be a non-empty list of schemas")
+            for i, sub in enumerate(value):
+                _check(sub, root, f"{here}/{i}", seen)
+        elif key == "dependentRequired":
+            if not isinstance(value, dict) or not all(
+                isinstance(v, list) and all(isinstance(n, str) for n in v) for v in value.values()
+            ):
+                raise SchemaError(f"{here}: must be an object mapping names to lists of strings")
         elif key == "additionalProperties":
             _check(value, root, here, seen)
         elif key == "enum":
@@ -124,7 +139,7 @@ def _check(schema: Any, root: Any, where: str, seen: set) -> None:
                 _compile(value)
             except (re.error, TypeError) as exc:
                 raise SchemaError(f"{where}: invalid pattern {value!r}: {exc}") from exc
-        elif key in ("minLength", "maxLength", "minItems", "maxItems", "minProperties"):
+        elif key in ("minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties"):
             if not _is_int(value) or value < 0:
                 raise SchemaError(f"{here}: must be a non-negative integer")
         elif key in ("minimum", "maximum"):
@@ -236,6 +251,14 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
         if ref in seen:
             raise SchemaError(f"cyclic reference {ref!r}")
         _validate(value, _resolve(root, ref), root, path, out, seen | {ref})
+    for sub in schema.get("allOf", []):
+        _validate(value, sub, root, path, out, seen)
+    if "if" in schema:
+        probe: list = []
+        _validate(value, schema["if"], root, path, probe, seen)
+        branch = schema.get("else" if probe else "then")
+        if branch is not None:
+            _validate(value, branch, root, path, out, seen)
     if "type" in schema:
         names = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not any(_is_type(value, n) for n in names):
@@ -274,8 +297,15 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
         for name in schema.get("required", []):
             if name not in value:
                 add("required", name=name)
+        for name, needed in schema.get("dependentRequired", {}).items():
+            if name in value:
+                for other in needed:
+                    if other not in value:
+                        add("dependentRequired", name=other, trigger=name)
         if "minProperties" in schema and len(value) < schema["minProperties"]:
             add("minProperties", limit=schema["minProperties"])
+        if "maxProperties" in schema and len(value) > schema["maxProperties"]:
+            add("maxProperties", limit=schema["maxProperties"])
         # Sorted by name, so the error list does not depend on insertion order.
         keys = sorted(value)
         if "propertyNames" in schema:
