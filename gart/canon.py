@@ -26,15 +26,16 @@ class CanonError(ValueError):
     their location and carry `path` "". Bad strings and keys found after parsing do carry it.
     """
 
-    def __init__(self, code: str, reason: str, path: str = "") -> None:
+    def __init__(self, code: str, reason: str, path: str = "", *, params: dict | None = None) -> None:
         super().__init__(f"{reason} at {path!r}" if path else reason)
         self.code = code
         self.path = path
+        self.params = dict(params or {})  # the values the catalog text needs (gart.i18n)
 
 
 def _check_int(value: int, path: str = "") -> int:
     if abs(value) > MAX_SAFE_INT:
-        raise CanonError("canon.int_range", f"integer outside +-(2^53-1): {value}", path)
+        raise CanonError("canon.int_range", f"integer outside +-(2^53-1): {value}", path, params={"value": str(value)})
     return value
 
 
@@ -46,13 +47,13 @@ def _check_float(value: float, path: str = "") -> float:
     if value == 0 and math.copysign(1.0, value) < 0:
         raise CanonError("canon.negative_zero", "negative zero is not allowed", path)
     if abs(value) > MAX_SAFE_INT:
-        raise CanonError("canon.int_range", f"number outside +-(2^53-1): {value!r}", path)
+        raise CanonError("canon.int_range", f"number outside +-(2^53-1): {value!r}", path, params={"value": repr(value)})
     return value
 
 
 def _parse_int(text: str) -> int:
     if len(text.lstrip("-")) > 16:
-        raise CanonError("canon.int_range", f"integer outside +-(2^53-1): {text[:20]}...")
+        raise CanonError("canon.int_range", f"integer outside +-(2^53-1): {text[:20]}...", params={"value": text[:20] + "..."})
     value = int(text)
     if value == 0 and text.startswith("-"):
         raise CanonError("canon.negative_zero", "negative zero is not allowed: -0")
@@ -65,14 +66,14 @@ def _parse_float(text: str) -> float:
 
 def _parse_constant(name: str) -> Any:
     code = "canon.nan" if name == "NaN" else "canon.infinity"
-    raise CanonError(code, f"{name} is not allowed")
+    raise CanonError(code, f"{name} is not allowed", params={"name": name})
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
-            raise CanonError("canon.duplicate_key", f"duplicate object key {key!r}")
+            raise CanonError("canon.duplicate_key", f"duplicate object key {key!r}", params={"key": key})
         result[key] = value
     return result
 
@@ -100,7 +101,8 @@ def loads_strict(text: str) -> Any:
     are); lone surrogates in strings and keys carry the JSON Pointer of the offender.
     """
     if not isinstance(text, str):
-        raise CanonError("canon.type", f"text is not a string: {type(text).__name__}")
+        raise CanonError("canon.type", f"text is not a string: {type(text).__name__}",
+                         params={"detail": f"text is not a string: {type(text).__name__}"})
     _check_text_depth(text)  # json.loads (C scanner, 3.12+) then nests at most MAX_DEPTH
     try:
         value = json.loads(
@@ -113,7 +115,8 @@ def loads_strict(text: str) -> Any:
         _check_strings(value)
         return value
     except json.JSONDecodeError as exc:
-        raise CanonError("canon.syntax", f"invalid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})") from None
+        raise CanonError("canon.syntax", f"invalid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})",
+                         params={"msg": exc.msg, "line": exc.lineno, "column": exc.colno}) from None
 
 
 def _number(value: float) -> str:
@@ -148,7 +151,8 @@ def _check_utf8(text: str, path: str) -> None:
     try:
         text.encode("utf-8")
     except UnicodeEncodeError:
-        raise CanonError("canon.type", "string has a lone surrogate (not valid UTF-8)", path) from None
+        raise CanonError("canon.type", "string has a lone surrogate (not valid UTF-8)", path,
+                         params={"detail": "string has a lone surrogate (not valid UTF-8)"}) from None
 
 
 def _pointer(path: str, key: str) -> str:
@@ -156,7 +160,7 @@ def _pointer(path: str, key: str) -> str:
 
 
 def _depth_error(path: str) -> CanonError:
-    return CanonError("canon.depth", f"value nested too deeply (more than {MAX_DEPTH} levels)", path)
+    return CanonError("canon.depth", f"value nested too deeply (more than {MAX_DEPTH} levels)", path, params={"limit": MAX_DEPTH})
 
 
 def _check_strings(value: Any) -> None:
@@ -221,7 +225,8 @@ def _emit(root: Any) -> str:
             if isinstance(value, dict):
                 for key in value:
                     if not isinstance(key, str):
-                        raise CanonError("canon.type", f"object key is not a string: {key!r}", path)
+                        raise CanonError("canon.type", f"object key is not a string: {key!r}", path,
+                                     params={"detail": f"object key is not a string: {key!r}"})
                 for i, key in enumerate(sorted(value, key=lambda k: k.encode("utf-16-be", "surrogatepass"))):
                     if i:
                         pending.append(("t", ","))
@@ -239,7 +244,8 @@ def _emit(root: Any) -> str:
             stack.append(("t", closer))
             stack.extend(reversed(pending))
         else:
-            raise CanonError("canon.type", f"not a JSON type: {type(value).__name__}", path)
+            raise CanonError("canon.type", f"not a JSON type: {type(value).__name__}", path,
+                             params={"detail": f"not a JSON type: {type(value).__name__}"})
     return "".join(out)
 
 

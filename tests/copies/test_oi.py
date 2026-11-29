@@ -6,6 +6,7 @@ Changed assertions carry `# gart: <what changed>`; skips name the milestone (or 
 
 import unittest
 
+from gart.i18n import format_error, t
 from gart.schema import SchemaError, check_schema, validate
 from tests.copies import clone_registry
 
@@ -147,13 +148,18 @@ class Failures(unittest.TestCase):
         self.assertEqual(validate({"a": 1}, {"required": ["a"]}), [])
         failures = validate({}, {"required": ["a", "b"]})
         self.assertEqual([f.params["name"] for f in failures], ["a", "b"])  # gart: param `name`
-        # gart-H6: format_error
+        self.assertEqual(format_error(failures[0], "en"), '/: missing required property "a"')  # gart-H6
 
     def test_message_in_each_language(self):
-        self.skipTest("gart-H6: format_error")
+        err = validate({}, {"required": ["a"]})[0]
+        self.assertEqual(format_error(err, "en"), '/: missing required property "a"')
+        self.assertEqual(format_error(err, "es"), "/: falta la propiedad obligatoria «a»")
 
     def test_every_keyword_has_a_text_in_every_language(self):
-        self.skipTest("gart-H6: format_error")
+        from gart.schema import CODES
+        for lang in ("es", "en"):
+            for code in CODES:
+                self.assertNotEqual(t("schema." + code, lang), "schema." + code, (lang, code))
 
 
 class SchemaChecks(unittest.TestCase):

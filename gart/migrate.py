@@ -29,12 +29,14 @@ class MigrationError(Exception):
     step or `None`; `errors` holds the validation errors when the cause is a schema mismatch."""
 
     def __init__(
-        self, code: str, message: str, step: str | None = None, errors: list[ValidationError] | None = None
+        self, code: str, message: str, step: str | None = None, errors: list[ValidationError] | None = None,
+        *, params: dict | None = None,
     ) -> None:
         super().__init__(f"{code}: {message}")
         self.code = code
         self.step = step
         self.errors = list(errors or [])
+        self.params = dict(params or {})  # `kind`, `to`, `error`, `expected`: what the catalog text needs
 
 
 class Migrations:
@@ -66,39 +68,46 @@ def migrate(artifact: Any, to: str | KindId, registry: Any, migrations: Migratio
     """
     kind_text = artifact.get("kind") if isinstance(artifact, dict) else None
     if not KindId.is_valid(kind_text):
-        raise MigrationError("migrate.input_invalid", "the artifact has no valid `kind`")
+        raise MigrationError("migrate.input_invalid", "the artifact has no valid `kind`", params={"kind": str(kind_text)})
     errors = registry.validate(artifact, kind_text)
     if errors:
         raise MigrationError(
-            "migrate.input_invalid", f"the artifact does not validate against {kind_text!r}", errors=errors
+            "migrate.input_invalid", f"the artifact does not validate against {kind_text!r}", errors=errors,
+            params={"kind": kind_text},
         )
     if isinstance(to, KindId):
         to = str(to)
     if not KindId.is_valid(to):
-        raise MigrationError("migrate.target", f"target {to!r} is not a valid KindId")
+        raise MigrationError("migrate.target", f"target {to!r} is not a valid KindId",
+                             params={"kind": kind_text, "to": str(to)})
     current, target = KindId.parse(kind_text), KindId.parse(to)
     if (current.namespace, current.name) != (target.namespace, target.name):
-        raise MigrationError("migrate.target", f"target {to!r} is a different kind than {kind_text!r}")
+        raise MigrationError("migrate.target", f"target {to!r} is a different kind than {kind_text!r}",
+                             params={"kind": kind_text, "to": to})
     if target.version < current.version:
-        raise MigrationError("migrate.backward", f"cannot migrate {kind_text!r} back to {to!r}")
+        raise MigrationError("migrate.backward", f"cannot migrate {kind_text!r} back to {to!r}", params={"kind": kind_text, "to": to})
     result = copy.deepcopy(artifact)
     while current.version < target.version:
         step = str(current)
         nxt = current.next()
         fn = migrations.get(current)
         if fn is None:
-            raise MigrationError("migrate.missing", f"no migration for {step!r}", step=step)
+            raise MigrationError("migrate.missing", f"no migration for {step!r}", step=step,
+                                 params={"kind": kind_text, "to": to})
         try:
             result = fn(copy.deepcopy(result))
         except Exception as exc:
-            raise MigrationError("migrate.failed", f"the migration of {step!r} raised {exc!r}", step=step) from exc
+            raise MigrationError("migrate.failed", f"the migration of {step!r} raised {exc!r}", step=step,
+                                 params={"kind": kind_text, "to": to, "error": repr(exc)}) from exc
         if not isinstance(result, dict) or result.get("kind") != str(nxt):
-            raise MigrationError("migrate.kind", f"the migration of {step!r} did not return kind {str(nxt)!r}", step=step)
+            raise MigrationError("migrate.kind", f"the migration of {step!r} did not return kind {str(nxt)!r}", step=step,
+                                 params={"kind": kind_text, "to": to, "expected": str(nxt)})
         errors = registry.validate(result, str(nxt))
         if errors:
             raise MigrationError(
                 "migrate.output_invalid", f"the result of {step!r} does not validate against {str(nxt)!r}",
                 step=step, errors=errors,
+                params={"kind": kind_text, "to": str(nxt)},
             )
         current = nxt
     return result

@@ -6,6 +6,7 @@ Skips name the milestone that owns what they test; `# gart-H6` marks dropped for
 import unittest
 
 from gart import schema as S
+from gart.i18n import format_error
 from tests.copies import load_clone_schema  # gart: shared loader of the local clones
 
 
@@ -59,7 +60,7 @@ class KeywordTests(unittest.TestCase):
         errs = S.validate({"b": 2, "c": 3}, sch)
         self.assertEqual([(e.path, e.code, e.params["trigger"], e.params["name"]) for e in errs],
                          [("", "dependentRequired", "b", "a")])
-        # gart-H6: format_error
+        self.assertEqual(format_error(errs[0], "en"), '/: "b" needs "a"')  # gart-H6
 
     def test_dependent_required_path_of_nested_object(self):
         sch = {"properties": {"o": {"dependentRequired": {"x": ["y"]}}}}
@@ -119,7 +120,7 @@ class KeywordTests(unittest.TestCase):
         self.assertEqual(codes(1, {"properties": {"a": False}, "required": []}), [])
         self.assertEqual(codes({"a": 1}, {"properties": {"a": False}}), [("/a", "false")])
         err = S.validate({"a": 1}, {"properties": {"a": False}})[0]
-        # gart-H6: format_error (the message "/a" is the catalog's business)
+        self.assertEqual(format_error(err, "en"), "/a: no value is allowed here")  # gart-H6
 
     def test_unlisted_code_is_an_internal_error(self):
         with self.assertRaises(AssertionError):
@@ -208,7 +209,9 @@ class SchemaCheckTests(unittest.TestCase):
         S.check_schema({"$defs": {"a": {"type": "string"}}, "$ref": "#/$defs/a"})
 
     def test_format_error(self):
-        self.skipTest("gart-H6: format_error")
+        err = S.validate({"a": 1}, {"properties": {"a": {"type": "string"}}})[0]
+        self.assertEqual(format_error(err, "en"), "/a: must be of type string")
+        self.assertEqual(format_error(err, "es"), "/a: debe ser de tipo string")
 
 
 PROFILE = {"width": 1280, "height": 640}

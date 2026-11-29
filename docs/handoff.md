@@ -9,10 +9,10 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H6 (catálogo es/en y CLI): ficha con Q-32 a Q-36 a; paso 1 (catálogo) repartido. Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit `fix(gart-H5): arreglos de la revisión del bloque` |
-| **Siguiente paso** | paso 1 de `docs/tasks/gart-H6.md` (catálogo), luego paso 2 (CLI) |
-| **Check** | verde: 395 tests (7 saltados con los clones), doctor sin FAIL, ci-local válido |
+| **Fase / tarea** | gart-H6 (catálogo es/en y CLI): ficha con Q-32 a Q-36 a; paso 1 (catálogo) hecho, falta el paso 2 (CLI). Presupuesto de compactaciones: 1 |
+| **Último punto estable** | el commit `feat(gart-H6): catálogo es/en y format_error` |
+| **Siguiente paso** | paso 2 de `docs/tasks/gart-H6.md` (la CLI: `tests/test_cli.py` en rojo, `gart/cli.py`, `gart/__main__.py`), luego paso 3 |
+| **Check** | verde: 410 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
 

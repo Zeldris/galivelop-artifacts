@@ -49,7 +49,7 @@ comprobación fallida, 2 uso, `SchemaError` o fallo al importar las migraciones.
 
 ## Pasos
 
-1. [ ] Catálogo: `tests/test_i18n.py` en rojo, `gart/i18n.py`, `gart/locales/*.json`, `.params` en las excepciones;
+1. [x] Catálogo: `tests/test_i18n.py` en rojo, `gart/i18n.py`, `gart/locales/*.json`, `.params` en las excepciones;
    los `format_error` saltados de `tests/copies/` (`# gart-H6`) pasan contra `gart.i18n.format_error` donde el texto
    coincide.
 2. [ ] CLI: `tests/test_cli.py` en rojo (`main([...])` de cada orden en es y en, códigos de salida, `--json`, ayuda

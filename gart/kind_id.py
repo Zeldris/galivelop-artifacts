@@ -16,10 +16,11 @@ _REGEX = re.compile(PATTERN)
 class KindIdError(ValueError):
     """A text that is not a valid `KindId`. `code` is the catalog key, `text` the rejected input."""
 
-    def __init__(self, code: str, text: object, reason: str) -> None:
+    def __init__(self, code: str, text: object, reason: str, *, params: dict | None = None) -> None:
         super().__init__(f"{reason}: {text!r}")
         self.code = code
         self.text = text
+        self.params = dict(params or {})
 
 
 @dataclass(frozen=True, order=True)
@@ -46,7 +47,7 @@ class KindId:
         # fullmatch, not `$`: `$` would accept a trailing newline.
         match = _REGEX.fullmatch(text)
         if match is None:
-            raise KindIdError("kind_id.format", text, f"kind id does not match {PATTERN}")
+            raise KindIdError("kind_id.format", text, f"kind id does not match {PATTERN}", params={"pattern": PATTERN})
         head, _, digits = text.rpartition("/")
         namespace, _, name = head.partition(".")
         try:

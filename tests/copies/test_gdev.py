@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 from gart import schema as S
+from gart.i18n import format_error
 from gart.registry import Registry  # gart: load_schema is Registry.schema
 from tests.copies import BASE, clone_registry
 
@@ -101,7 +102,7 @@ class KeywordTests(unittest.TestCase):
         self.assertEqual(codes(1, {"properties": {"a": False}, "required": []}), [])
         self.assertEqual(codes({"a": 1}, {"properties": {"a": False}}), [("/a", "false")])
         err = S.validate({"a": 1}, {"properties": {"a": False}})[0]
-        # gart-H6: format_error (the message "/a" is the catalog's business)
+        self.assertEqual(format_error(err, "en"), "/a: no value is allowed here")  # gart-H6
 
     def test_unlisted_code_is_an_internal_error(self):
         with self.assertRaises(AssertionError):
@@ -190,7 +191,9 @@ class SchemaCheckTests(unittest.TestCase):
         S.check_schema({"$defs": {"a": {"type": "string"}}, "$ref": "#/$defs/a"})
 
     def test_format_error(self):
-        self.skipTest("gart-H6: format_error")
+        err = S.validate({"a": 1}, {"properties": {"a": {"type": "string"}}})[0]
+        self.assertEqual(format_error(err, "en"), "/a: must be of type string")
+        self.assertEqual(format_error(err, "es"), "/a: debe ser de tipo string")
 
 
 class LoadSchemaTests(unittest.TestCase):
