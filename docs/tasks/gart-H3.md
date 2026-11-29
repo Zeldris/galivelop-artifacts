@@ -1,6 +1,6 @@
 # gart-H3: unificar las cuatro copias del validador
 
-**Estado:** en curso · **Rama:** `claude/gart-H12` · **Plan:** DDD §7 · **Decisiones:** Q-14, Q-18, ADR 0005, ADR 0015
+**Estado:** hecho (2026-11-29) · **Rama:** `claude/gart-H12` · **Plan:** DDD §7 · **Decisiones:** Q-14, Q-18, ADR 0005, ADR 0015
 
 ## Objetivo
 
