@@ -222,9 +222,7 @@ sirven de tests de aceptación ocultos.
 
 ## 8. Preguntas abiertas
 
-Ninguna bloquea gart-H1. Quedan dos leves de la revisión, para antes del hito que las toca:
-- **gart-H10, `License`:** lista SPDX corta o entera, si se admiten expresiones (`MIT OR Apache-2.0`) y si el autor es
-  obligatorio.
+Ninguna bloquea gart-H1. Queda una leve de la revisión, para antes del hito que la toca:
 - **gart-H3, `gart.diff/0`:** es el producto de un solo hito; vale mientras se quede en `/0`.
 
 ## Decisiones de la F-1

@@ -37,6 +37,7 @@ CODES = (
     "required", "type", "enum", "const", "pattern", "minimum", "maximum",
     "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties",
     "dependentRequired", "additionalProperties", "propertyNames", "false",
+    "ref.malformed", "ref.artifact_kind", "ref.kind_mismatch", "ref.hash_mismatch",
 )
 TYPES = ("object", "array", "string", "integer", "number", "boolean", "null")
 

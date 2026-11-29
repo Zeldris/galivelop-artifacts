@@ -230,14 +230,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-26
 - Refs: gart-H10
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: Cómo apunta un esquema de otro repo a gart.common/0, si $ref solo llega a archivos hermanos (ADR 0016): a) el consumidor tiene una copia de gart.common.0.schema.json en su carpeta y la apunta como hermano; b) el Registry resuelve un prefijo reservado (p. ej. "gart.common/0#/$defs/X") contra el esquema que trae el paquete; c) otra
 - Recommendation: a) el kit de copia (gart-H11) deja gart.common.0.schema.json en la carpeta de esquemas del consumidor y se apunta como hermano (gart.common.0.schema.json#/$defs/ArtifactRef): no toca ADR 0016, entra en el fingerprint del /1 que lo use y gworld lo tiene ya con la copia de esquemas ajenos
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-27
 - Refs: gart-H10
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: Forma de License y de ArtifactRef en gart.common/0: a) License {spdx, author} con la lista corta de 8 ids (MIT, Apache-2.0, BSD-2/3-Clause, ISC, CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0) o LicenseRef-*; ArtifactRef {kind, hash} cerrado; b) otros nombres de campo o lista; c) otra
 - Recommendation: a) License = {"spdx": "MIT" | ... | "LicenseRef-<id>", "author": "<texto no vacío>"}, additionalProperties false; lista corta MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0; ArtifactRef = {kind, hash} sin más campos
+- Answer: a
+- Answered: 2026-11-29
