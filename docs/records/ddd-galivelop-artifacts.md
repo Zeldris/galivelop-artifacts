@@ -167,7 +167,8 @@ versión.
 **Dentro**
 - Palabras clave: `type`, `properties`, `required`, `additionalProperties`, `propertyNames`, `minProperties`,
   `items`, `minItems`, `maxItems`, `enum`, `const`, `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,
-  `$ref`, `$defs`.
+  `$ref`, `$defs`, y desde gart-H3 (Q-18) `allOf`, `if`/`then`/`else`, `maxProperties` y `dependentRequired`, que
+  usan los esquemas de gimg y gvoice.
 - Anotaciones: la unión de las de las cuatro copias; entre ellas `title`, `description`, `examples`, `$comment`,
   `$schema`, `$id` y `default`.
 - JSON canónico, `ContentHash`, `file_hash`, `ArtifactRef`, `gart.common/0`.

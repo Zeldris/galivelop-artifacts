@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H12 hecho (commit 8eb91af): subclases en `_emit`, `canon.depth`, rutas en `loads_strict`, vectores de rechazo con motivo y vector RFC 8785 §3.2.2; `MAX_DEPTH = 256` fijo tras un rojo del CI (la profundidad dependía del intérprete). PR #1 (gart-H1, H2, H9) fusionado en `main`. Revisión del bloque hecha: `_emit` iterativo, pre-escaneo de profundidad en `loads_strict`, un solo mensaje `canon.depth` (3 aceptados, 2 leves a pendientes). Presupuesto de compactaciones: 0 |
+| **Fase / tarea** | gart-H3 en curso ([`docs/tasks/gart-H3.md`](tasks/gart-H3.md)): Q-18 a, el §6 admite `allOf`, `if/then/else`, `maxProperties` y `dependentRequired` (ADR 0015). Paso 1 (inventario de tests de las copias) por hacer. gart-H12 hecho y revisado. Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H12): _emit iterativo y profundidad medida antes de parsear` |
-| **Siguiente paso** | gart-H3 (Q-17 abierta antes de gart-H10) |
+| **Siguiente paso** | gart-H3 paso 1: inventario de los tests de las cuatro copias (subagente) |
 | **Check** | verde: 95 tests, doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación

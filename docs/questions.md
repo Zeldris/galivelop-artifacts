@@ -156,7 +156,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-18
 - Refs: gart-H3
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: Alcance de gart-H3: a) ampliar el DDD §6 con allOf, if/then/else, maxProperties y dependentRequired (los usan gimg y gvoice) y portarlas de sus copias; b) dejar el §6 como está: gimg y gvoice reescriben esos esquemas en H8 y las comprobaciones pasan a su código (como hizo gdev con oneOf); c) portar ahora solo los tests y saltar los de esas palabras, decidir en H8
 - Recommendation: a: gimg usa maxProperties (4) y dependentRequired (2) y gvoice allOf e if/then/else (order, effect-chain) en sus esquemas reales; sin ellas no migran en gart-H8 y la regla «gana la más estricta» (inv. 8) no puede aplicarse a lo que gart no valida. Son cuatro palabras clave pequeñas de la misma familia; oneOf/anyOf siguen fuera (gdev ya los evita)
+- Answer: a
+- Answered: 2026-11-29
