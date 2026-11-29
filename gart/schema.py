@@ -77,6 +77,13 @@ def _compile(pattern: str) -> re.Pattern:
     return re.compile(_ecma_pattern(pattern), re.ASCII)
 
 
+def _error(path: str, code: str, params: dict) -> ValidationError:
+    """Build an error; a `code` outside `CODES` is a bug of gart (as in the copies), not a data error (gart.diff E1)."""
+    if code not in CODES:
+        raise AssertionError(f"internal error: code {code!r} is not in CODES")
+    return ValidationError(path, code, params)
+
+
 def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
@@ -240,11 +247,11 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
     if schema is True:
         return
     if schema is False:
-        out.append(ValidationError(_render(path), "false", {}))
+        out.append(_error(_render(path), "false", {}))
         return
 
     def add(code: str, **params: Any) -> None:
-        out.append(ValidationError(_render(path), code, params))
+        out.append(_error(_render(path), code, params))
 
     if "$ref" in schema:
         ref = schema["$ref"]
@@ -314,7 +321,7 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
                 _validate(key, schema["propertyNames"], root, path, sub)
                 if sub:
                     out.append(
-                        ValidationError(
+                        _error(
                             _render(_pointer(path, key)), "propertyNames",
                             {"name": key, "reason": sub[0].code, "detail": sub[0].params},
                         )
@@ -324,7 +331,7 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
             if key in props:
                 _validate(value[key], props[key], root, _pointer(path, key), out)
             elif extra is False:
-                out.append(ValidationError(_render(_pointer(path, key)), "additionalProperties", {"name": key}))
+                out.append(_error(_render(_pointer(path, key)), "additionalProperties", {"name": key}))
             elif extra is not True:
                 _validate(value[key], extra, root, _pointer(path, key), out)
 
