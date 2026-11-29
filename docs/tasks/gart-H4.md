@@ -1,6 +1,6 @@
 # gart-H4: Registry (carpetas locales, `$ref` entre esquemas y fingerprints)
 
-**Estado:** en curso · **Rama:** `claude/gart-H12` · **Plan:** DDD §7 · **Decisiones:** Q-22 c, Q-23 a, Q-24 b, Q-25 b, ADR 0016
+**Estado:** hecho (2026-11-29) · **Rama:** `claude/gart-H12` · **Plan:** DDD §7 · **Decisiones:** Q-22 c, Q-23 a, Q-24 b, Q-25 b, ADR 0016
 
 ## Objetivo
 

@@ -79,6 +79,18 @@ class LookupTest(Base):
         self.assertEqual(r.schema("y")["type"], "object")
         self.assertEqual(r.fingerprints(), {})
 
+    def test_unreadable_file_does_not_break_lookup_by_kind(self):
+        self.put("order.schema.json", {"$id": "shop.order/0", "type": "object"})
+        self.put("junk.schema.json", None, raw="{nope")
+        reg = self.reg()
+        self.assertEqual(reg.schema("shop.order/0")["type"], "object")
+        with self.assertRaisesRegex(SchemaError, r"unknown schema: 'shop.other/0' \(unreadable: junk.schema.json\)"):
+            reg.schema("shop.other/0")
+        with self.assertRaisesRegex(SchemaError, "junk.schema.json: cannot read the schema"):
+            reg.schema("junk")
+        with self.assertRaisesRegex(SchemaError, "junk.schema.json: cannot read the schema"):
+            reg.check()
+
     def test_duplicate_kind_id(self):
         self.put("a.schema.json", {"$id": "shop.order/1"})
         self.put("b.schema.json", {"$id": "shop.order/1"})

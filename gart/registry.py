@@ -42,6 +42,7 @@ class Registry:
         self._raw: dict[str, Any] = {}  # file name -> the one parsed object
         self._checked: set[str] = set()
         self._index: dict[str, str] | None = None  # KindId text -> file name
+        self._unreadable: list[str] = []  # files `_kinds()` could not read
 
     # -- reading ------------------------------------------------------------------------------------------------
 
@@ -63,8 +64,14 @@ class Registry:
     def _kinds(self) -> dict[str, str]:
         if self._index is None:
             index: dict[str, str] = {}
+            self._unreadable = []
             for filename in sorted(self._files.values()):
-                raw = self._load(filename)
+                try:
+                    raw = self._load(filename)
+                except SchemaError:
+                    # One broken file must not break every lookup by kind: it fails when asked for, and in `check()`.
+                    self._unreadable.append(filename)
+                    continue
                 ident = raw.get("$id") if isinstance(raw, dict) else None
                 if not KindId.is_valid(ident):
                     continue
@@ -73,6 +80,10 @@ class Registry:
                 index[ident] = filename
             self._index = index
         return self._index
+
+    def _unreadable_note(self) -> str:
+        # The kind may be in a file that could not be read: say so, or "unknown" would hide the real cause.
+        return f" (unreadable: {', '.join(self._unreadable)})" if self._unreadable else ""
 
     def _filename(self, key: Any) -> str:
         if isinstance(key, str) and "/" in key:
@@ -83,7 +94,7 @@ class Registry:
             else:
                 filename = self._kinds().get(key)
                 if filename is None:
-                    raise SchemaError(f"unknown schema: {key!r}")
+                    raise SchemaError(f"unknown schema: {key!r}{self._unreadable_note()}")
                 return filename
         if not isinstance(key, str) or not _NAME.match(key):
             raise SchemaError(f"invalid schema name {key!r}")
@@ -139,7 +150,7 @@ class Registry:
         text = str(kind)
         filename = self._kinds().get(text)
         if filename is None:
-            raise SchemaError(f"unknown schema: {text!r}")
+            raise SchemaError(f"unknown schema: {text!r}{self._unreadable_note()}")
         return "sha256:" + hashlib.sha256(canonical_bytes(self._closure(filename))).hexdigest()
 
     def fingerprints(self) -> dict[str, str]:
