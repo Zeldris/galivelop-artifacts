@@ -10,9 +10,9 @@
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
 | **Fase / tarea** | gart-H6 hecho (catálogo es/en y CLI). Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit `feat(gart-H6): CLI python3 -m gart` |
-| **Siguiente paso** | revisión del bloque gart-H5+H6: diff desde el último commit con trailer `Findings:` (762a9f9 y lo posterior) |
-| **Check** | verde: 439 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
+| **Último punto estable** | el commit `fix(gart-H6): arreglos de la revisión del bloque` |
+| **Siguiente paso** | fase 2 (gw-opt-tokens y retro) antes del PR de la rama, o gart-H11 |
+| **Check** | verde: 443 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
 
@@ -20,11 +20,11 @@ gart-H12 y gart-H3 (y lo que siga en esta rama), por pull request.
 
 ## Hecho (5 últimas)
 
-1. 2026-11-29 — gart-H6: catálogo es/en (`gart/i18n.py`, `format_error`) y CLI `python3 -m gart` (validate, migrate, list, show, hash, ref, fingerprints).
-2. 2026-11-29 — Revisión del bloque gart-H10: 1 medio arreglado (verify_ref solo captura CanonError), 4 leves arreglados, 1 a pendientes.
-3. 2026-11-29 — gart-H10: `gart.common/0` (`ContentHash`, `ArtifactRef`, `License`, `Timestamp`, `Meta`) y `verify_ref`/`artifact_ref` (códigos `ref.*`).
-4. 2026-11-29 — gart-H4: `Registry` (nombres y KindId, `$ref` a hermanos, fingerprints del cierre) y revisión del bloque (1 medio arreglado, 5 leves).
-5. 2026-11-29 — gart-H3: copias unificadas (`gart.diff/0`, cuatro palabras clave, 174 tests portados) y revisión del bloque (1 medio arreglado, 5 leves).
+1. 2026-11-29 — Revisión del bloque gart-H6: 3 medios arreglados (kind_id.format sin pattern, hash --bytes de binarios, fingerprints --write sin permiso), 5 leves y 1 a decidir a pendientes.
+2. 2026-11-29 — gart-H6: catálogo es/en (`gart/i18n.py`, `format_error`) y CLI `python3 -m gart` (validate, migrate, list, show, hash, ref, fingerprints).
+3. 2026-11-29 — Revisión del bloque gart-H10: 1 medio arreglado (verify_ref solo captura CanonError), 4 leves arreglados, 1 a pendientes.
+4. 2026-11-29 — gart-H10: `gart.common/0` (`ContentHash`, `ArtifactRef`, `License`, `Timestamp`, `Meta`) y `verify_ref`/`artifact_ref` (códigos `ref.*`).
+5. 2026-11-29 — gart-H4: `Registry` (nombres y KindId, `$ref` a hermanos, fingerprints del cierre) y revisión del bloque (1 medio arreglado, 5 leves).
 
 ## Pendiente
 

@@ -63,3 +63,5 @@ comprobación fallida, 2 uso, `SchemaError` o fallo al importar las migraciones.
 ## Comprobar
 
 El check del proyecto; cada test nuevo de un arreglo falla sin él (`red-without-fix.sh`).
+
+Revisión del bloque (2026-11-29): 3 medios arreglados (`kind_id.format` sin `pattern`, `hash --bytes` de binarios, `fingerprints --write` sin permiso; clave `cli.write_failed`), 5 leves y 1 a decidir en `docs/records/pending.md`.

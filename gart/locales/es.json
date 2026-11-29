@@ -59,6 +59,7 @@
   "cli.valid": "válido",
   "cli.no_kind": "el artefacto no tiene «kind»",
   "cli.read_failed": "no se puede leer {path}: {error}",
+  "cli.write_failed": "no se puede escribir {path}: {error}",
   "cli.migrations_spec": "uso: --migrations debe ser módulo:NOMBRE, no {spec}",
   "cli.migrations_import": "no se puede importar el módulo de migraciones de {spec}: {error}",
   "cli.migrations_attr": "el módulo {module} no tiene el atributo {name}",

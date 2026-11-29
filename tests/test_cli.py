@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from gart.canon import content_hash, file_hash
@@ -220,6 +221,18 @@ class SimpleCommandsTest(Base):
         self.assertEqual(code, 1)
         self.assertIn("invalid JSON", err)
 
+    def test_hash_bytes_of_a_binary(self):
+        import hashlib
+        path = self.dir / "bin.dat"
+        path.write_bytes(b"\xff\xfe\x00")
+        want = "sha256:" + hashlib.sha256(b"\xff\xfe\x00").hexdigest()
+        self.assertEqual(self.run_cli("hash", "--bytes", str(path)), (0, want + "\n", ""))
+
+    def test_hash_bytes_missing_file_is_2(self):
+        code, out, err = self.run_cli("--lang", "en", "hash", "--bytes", str(self.dir / "nope"))
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("cannot read", err)
+
     def test_ref(self):
         art = {"kind": V1, "name": "x"}
         path = self.put("a.json", art)
@@ -249,6 +262,15 @@ class FingerprintsTest(Base):
         code, out, err = self.run_cli("fingerprints", "--check")
         self.assertEqual((code, out), (1, ""))
         self.assertIn("fingerprint mismatch", err)
+
+    def test_write_without_permission_is_2(self):
+        with mock.patch.object(Path, "write_text", side_effect=PermissionError("denied")):
+            code, out, err = self.run_cli("--lang", "en", "fingerprints", "--write")
+        target = str(self.schemas / FINGERPRINTS)
+        self.assertEqual((code, out), (2, ""))
+        self.assertEqual(err.strip(), t("cli.write_failed", "en", path=target, error=PermissionError("denied")))
+        self.assertIn("cannot write", err)
+        self.assertNotIn("{", err)
 
     def test_check_without_file_fails(self):
         code, _, err = self.run_cli("fingerprints", "--check")

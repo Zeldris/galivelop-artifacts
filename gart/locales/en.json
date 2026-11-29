@@ -59,6 +59,7 @@
   "cli.valid": "valid",
   "cli.no_kind": "the artifact has no \"kind\"",
   "cli.read_failed": "cannot read {path}: {error}",
+  "cli.write_failed": "cannot write {path}: {error}",
   "cli.migrations_spec": "usage: --migrations must be module:NAME, not {spec}",
   "cli.migrations_import": "cannot import the migrations module of {spec}: {error}",
   "cli.migrations_attr": "module {module} has no attribute {name}",

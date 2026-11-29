@@ -20,6 +20,13 @@ LANGS = ("es", "en")
 _DIR = Path(__file__).parent / "locales"
 
 
+class _Missing(dict):
+    """`format_map` source: a marker with no param stays as `{name}`."""
+
+    def __missing__(self, key: str) -> str:
+        return "{" + key + "}"
+
+
 @lru_cache(maxsize=None)
 def _catalog(lang: str) -> dict[str, str]:
     return json.loads((_DIR / f"{lang}.json").read_text(encoding="utf-8"))
@@ -41,7 +48,7 @@ def t(key: str, /, lang: str | None = None, **params: Any) -> str:
     """The text of `key` in `lang` (default `default_lang()`), formatted with `params`.
 
     A key missing in `lang` falls back to `en`; missing there too, the key itself is the text. Params that do not
-    fit the markers never raise: the text comes back unformatted.
+    fit the markers never raise: markers without a param stay as `{name}`.
     """
     lang = lang if lang in LANGS else default_lang()
     template = _catalog(lang).get(key)
@@ -50,8 +57,8 @@ def t(key: str, /, lang: str | None = None, **params: Any) -> str:
     if template is None:
         return key
     try:
-        return template.format(**params)
-    except (KeyError, IndexError, ValueError):
+        return template.format_map(_Missing(params))
+    except (IndexError, ValueError, AttributeError, TypeError):
         return template
 
 

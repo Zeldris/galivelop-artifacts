@@ -205,7 +205,11 @@ def _fingerprints(args: Any, registry: Registry, lang: str) -> int:
             registry.schema(name)
         prints = registry.fingerprints()
         target = folder / FINGERPRINTS
-        target.write_text(json.dumps(prints, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+        try:
+            target.write_text(json.dumps(prints, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+        except OSError as exc:
+            _err(t("cli.write_failed", lang, path=str(target), error=exc))
+            return 2
         print(t("cli.fingerprints.written", lang, count=len(prints), path=str(target)))
         return 0
     print(_dump(registry.fingerprints()))
@@ -216,8 +220,12 @@ def _run(args: Any, lang: str, as_json: bool) -> int:
     command = args.command
     if command == "hash":
         if args.bytes:
-            _read(args.file, lang)  # a clear message if it cannot be read
-            print(file_hash(args.file))
+            try:
+                digest = file_hash(args.file)
+            except OSError as exc:
+                _err(t("cli.read_failed", lang, path=args.file, error=exc))
+                return 2
+            print(digest)
         else:
             print(content_hash(_artifact(args.file, lang)))
         return 0

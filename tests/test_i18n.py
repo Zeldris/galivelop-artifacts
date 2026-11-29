@@ -10,7 +10,7 @@ import gart
 from gart import i18n
 from gart.canon import CanonError, loads_strict
 from gart.i18n import default_lang, format_error, t
-from gart.kind_id import KindId, KindIdError
+from gart.kind_id import PATTERN, KindId, KindIdError
 from gart.migrate import MIGRATE_CODES, Migrations, MigrationError, migrate
 from gart.registry import Registry
 from gart.schema import CODES, validate
@@ -71,7 +71,23 @@ class FormatErrorTest(unittest.TestCase):
         self.assertEqual(format_error(err, "en"), 'no migration for ""')
         bad = CanonError("canon.duplicate_key", "x")  # no `key` param: the template comes back as it is
         self.assertEqual(format_error(bad, "en"), 'duplicate object key "{key}"')
-        self.assertEqual(t("schema.required", "en", path="/"), '{path}: missing required property "{name}"')
+        self.assertEqual(t("schema.required", "en", path="/"), '/: missing required property "{name}"')
+
+    def test_kind_id_format_fills_every_marker(self):
+        cases = {
+            "version": lambda: KindId("a.b", "c", True),
+            "round-trip": lambda: KindId("a.b", "c", 1),
+            "digits": lambda: KindId.parse("a.b/" + "1" * 5000),
+        }
+        for name, build in cases.items():
+            for lang in ("es", "en"):
+                with self.subTest(case=name, lang=lang):
+                    with self.assertRaises(KindIdError) as cm:
+                        build()
+                    self.assertEqual(cm.exception.params, {"pattern": PATTERN})
+                    text = format_error(cm.exception, lang)
+                    self.assertNotIn("{", text)
+                    self.assertIn(PATTERN, text)
 
     def test_params_default_is_a_new_dict(self):
         a, b = CanonError("canon.nan", "x"), CanonError("canon.nan", "x")
