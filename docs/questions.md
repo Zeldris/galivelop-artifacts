@@ -162,3 +162,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: gimg usa maxProperties (4) y dependentRequired (2) y gvoice allOf e if/then/else (order, effect-chain) en sus esquemas reales; sin ellas no migran en gart-H8 y la regla «gana la más estricta» (inv. 8) no puede aplicarse a lo que gart no valida. Son cuatro palabras clave pequeñas de la misma familia; oneOf/anyOf siguen fuera (gdev ya los evita)
 - Answer: a
 - Answered: 2026-11-29
+
+## Q-19
+- Refs: gart-H3
+- Status: open
+- Asked: 2026-11-29
+- Question: E8, $ref "#" (la raíz): gart lo admite, gimg y gdev lo rechazan (exigen "#/"). a) se rechaza (gana la más estricta, ADR 0005); b) se admite y se apunta como excepción en gart.diff/0
+- Recommendation: b: la regla de ADR 0005 apunta a rechazar, pero ningún esquema real usa $ref "#" y un esquema recursivo desde la raíz es legítimo; rechazarlo solo copia una limitación de gimg/gdev (exigen "#/" porque su resolver no trata la raíz), no una regla de validación. Se apunta en gart.diff/0 como excepción con su motivo
+
+## Q-20
+- Refs: gart-H3
+- Status: open
+- Asked: 2026-11-29
+- Question: E10, subesquemas booleanos (true/false): gart, gimg, gvoice y gdev los admiten; oi los rechaza. a) se rechazan (gana la más estricta); b) se admiten y se apunta como excepción en gart.diff/0
+- Recommendation: b: los subesquemas booleanos son JSON Schema estándar y gimg, gvoice y gdev los fijan con tests (test_false_schema); oi los rechaza porque su check exige dict, y sus 84 esquemas no los usan, así que admitirlos no rompe a oi. Se apunta como excepción en gart.diff/0
