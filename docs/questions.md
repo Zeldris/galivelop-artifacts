@@ -192,28 +192,36 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-22
 - Refs: gart-H4
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: Cómo se nombra un esquema en el Registry: a) solo por KindId, con el archivo <ns>.<nombre>.<n>.schema.json (como gart.diff.0.schema.json); b) solo por el nombre del archivo sin .schema.json, como el load_schema de las copias; c) por el nombre del archivo y, si su $id es un KindId válido, también por KindId
 - Recommendation: c: los consumidores ya llaman load_schema("order") por el nombre del archivo (gimg, gvoice, gdev, oi) y renombrar sus archivos rompería H7/H8; el KindId en $id (como ya hace gdev con 12 esquemas) da get(KindId) y es lo único que lleva fingerprint y namespace; un $id que no es KindId (oi) o su ausencia (gimg, gvoice) deja el esquema solo por nombre
+- Answer: c
+- Answered: 2026-11-29
 
 ## Q-23
 - Refs: gart-H4
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: $ref a archivo hermano: a) la regla de gvoice tal cual: <kebab>.schema.json[#/puntero] en la misma carpeta, el # dentro del hermano se resuelve contra su propia raíz, se rechaza salir de la carpeta (../, /, \) y lo que no es *.schema.json; b) además subcarpetas; c) otra
 - Recommendation: a: es el único comportamiento probado (6 tests de gvoice y sus 7 esquemas reales) y cabe en una carpeta plana sin red (inv. 6); el registro pasa a ser el resolvedor de validate(instance, schema, registry=None), sin registro un $ref a archivo sigue dando «is not local»
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-24
 - Refs: gart-H4
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: Fingerprint de un esquema estable (inv. 2): a) sha256 del JSON canónico de ese archivo solo; b) sha256 del cierre: el archivo y los hermanos que alcanza por $ref; los dos se guardan en schemas/fingerprints.json (KindId → sha256:...) junto a los esquemas y solo para /n≥1
 - Recommendation: b: un /1 estable que hace $ref a common.schema.json cambia de significado si cambia common; el fingerprint del cierre (el esquema y los archivos que alcanza, en JSON canónico) lo detecta, y los /0 no se fijan. Un /n≥1 sin entrada es error, así que publicar un estable obliga a fijarlo (la orden que escribe fingerprints.json llega con la CLI en H6; en H4, una función)
+- Answer: b
+- Answered: 2026-11-29
 
 ## Q-25
 - Refs: gart-H4
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: Namespace del dueño (inv. 12, Registry.load(path, owner=...)): a) se hace en H4 con el prefijo del KindId y copias ajenas marcadas; b) se deja entero para gart-H11, que trae gart/namespaces.json
 - Recommendation: b: la tabla gart/namespaces.json y la inv. 12 son de gart-H11 según el plan; en H4 Registry.load no toma owner, y añadirlo después no rompe a nadie porque ningún consumidor usa el registro hasta H7
+- Answer: b
+- Answered: 2026-11-29

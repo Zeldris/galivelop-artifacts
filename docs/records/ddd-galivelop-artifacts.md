@@ -49,7 +49,7 @@ contrato común entre los repos Galivelop. Cada repo define y publica sus esquem
 | `Meta` | Campo de sobre `meta`, de primer nivel, para datos volátiles (fecha, máquina). Nunca entra en el hash. |
 | `ContentHash` | `sha256:<hex>`. De un artefacto: sus bytes canónicos sin `meta`. De un archivo: sus bytes tal cual. |
 | `ArtifactRef` | `{kind, hash}`: un artefacto JSON que apunta a otro sin copiarlo (`gworld.check` a la narración, `gworld.state` al pack). Un archivo que no es un artefacto se apunta solo con su hash, sin `kind`. |
-| `Fingerprint` | sha256 del esquema canónico. Fija un esquema estable. |
+| `Fingerprint` | sha256 del JSON canónico del esquema y de los hermanos que alcanza por `$ref` (ADR 0016). Fija un esquema estable. |
 | `VendoredCopy` | Copia de solo lectura dentro de un consumidor, con su `VENDOR.json`: del paquete `gart/` o de los esquemas de otro repo. |
 | `gart.common/0` | `$defs` que trae el paquete gart y reutiliza cualquier esquema: `ContentHash`, `ArtifactRef`, `License`, `Timestamp`, `Meta`. |
 
