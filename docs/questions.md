@@ -153,3 +153,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2026-11-27
 - Question: License de gart-H10 (decidir antes de empezarlo): a) lista SPDX corta, sin expresiones, autor obligatorio; b) lista SPDX entera con expresiones; c) otra
 - Recommendation: a) MIT/Apache-2.0/BSD/ISC/CC-BY/CC0 como lista corta, sin expresiones OR/AND en /0, autor obligatorio; se amplía en un /1 si un consumidor lo pide
+
+## Q-18
+- Refs: gart-H3
+- Status: open
+- Asked: 2026-11-29
+- Question: Alcance de gart-H3: a) ampliar el DDD §6 con allOf, if/then/else, maxProperties y dependentRequired (los usan gimg y gvoice) y portarlas de sus copias; b) dejar el §6 como está: gimg y gvoice reescriben esos esquemas en H8 y las comprobaciones pasan a su código (como hizo gdev con oneOf); c) portar ahora solo los tests y saltar los de esas palabras, decidir en H8
+- Recommendation: a: gimg usa maxProperties (4) y dependentRequired (2) y gvoice allOf e if/then/else (order, effect-chain) en sus esquemas reales; sin ellas no migran en gart-H8 y la regla «gana la más estricta» (inv. 8) no puede aplicarse a lo que gart no valida. Son cuatro palabras clave pequeñas de la misma familia; oneOf/anyOf siguen fuera (gdev ya los evita)
