@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from gart.canon import content_hash
+from gart.canon import CanonError, content_hash
 from gart.kind_id import KindId
 from gart.schema import ValidationError, _error
 
@@ -21,6 +21,8 @@ def verify_ref(ref: Any, artifact: Any) -> list[ValidationError]:
 
     Codes: `ref.malformed` (not exactly `{kind, hash}` with a valid KindId and ContentHash), `ref.artifact_kind`
     (the artifact has no valid `kind`), `ref.kind_mismatch` and `ref.hash_mismatch` (params `expected`, `actual`).
+    Returns at most one error: the first check that applies, since each depends on the previous. On a non-canonical
+    artifact `ref.hash_mismatch` carries `actual: None`.
     """
     if not (
         isinstance(ref, dict)
@@ -36,7 +38,7 @@ def verify_ref(ref: Any, artifact: Any) -> list[ValidationError]:
         return [_error("/kind", "ref.kind_mismatch", {"expected": ref["kind"], "actual": artifact["kind"]})]
     try:
         actual = content_hash(artifact)
-    except Exception:  # not canonicalizable (CanonError): it cannot be what the ref hashes
+    except CanonError:  # not canonicalizable: it cannot be what the ref hashes
         return [_error("/hash", "ref.hash_mismatch", {"expected": ref["hash"], "actual": None})]
     if actual != ref["hash"]:
         return [_error("/hash", "ref.hash_mismatch", {"expected": ref["hash"], "actual": actual})]

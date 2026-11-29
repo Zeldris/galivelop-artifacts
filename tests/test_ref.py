@@ -1,8 +1,10 @@
 """verify_ref and artifact_ref (gart-H10, invariant 10): each code is checked, not just non-emptiness."""
 
 import unittest
+from unittest import mock
 
 import gart
+from gart.canon import CanonError
 from gart import artifact_ref, content_hash, verify_ref
 from gart.schema import CODES
 
@@ -48,12 +50,26 @@ class VerifyRefTest(unittest.TestCase):
 
     def test_uncanonical_artifact_is_hash_mismatch_not_raise(self):
         ref = {"kind": "gworld.pack/1", "hash": "sha256:" + "0" * 64}
-        self.assertEqual(codes(ref, {**ART, "n": float("nan")}), ["ref.hash_mismatch"])
+        got = verify_ref(ref, {**ART, "n": float("nan")})
+        self.assertEqual([e.code for e in got], ["ref.hash_mismatch"])
+        self.assertIsNone(got[0].params["actual"])
+
+    def test_real_bugs_are_not_swallowed(self):
+        ref = artifact_ref(ART)
+        with mock.patch("gart.ref.content_hash", side_effect=TypeError("bug")):
+            with self.assertRaises(TypeError):
+                verify_ref(ref, ART)
 
     def test_codes_distinct_and_registered(self):
-        all_codes = {"ref.malformed", "ref.artifact_kind", "ref.kind_mismatch", "ref.hash_mismatch"}
-        self.assertEqual(len(all_codes), 4)
-        self.assertTrue(all_codes <= set(CODES))
+        ref = artifact_ref(ART)
+        produced = [
+            codes(None, ART)[0],
+            codes(ref, {})[0],
+            codes(ref, {**ART, "kind": "gworld.pack/2"})[0],
+            codes(ref, {**ART, "name": "y"})[0],
+        ]
+        self.assertEqual(len(set(produced)), 4)
+        self.assertTrue(set(produced) <= set(CODES))
 
     def test_exported(self):
         self.assertIn("verify_ref", gart.__all__)
@@ -68,6 +84,11 @@ class ArtifactRefTest(unittest.TestCase):
         for bad in (None, [], {}, {"kind": "nope"}, {"kind": 1}):
             with self.assertRaisesRegex(ValueError, "no valid `kind`"):
                 artifact_ref(bad)
+
+    def test_nan_raises_canon_error(self):
+        with self.assertRaises(CanonError) as cm:
+            artifact_ref({**ART, "n": float("nan")})
+        self.assertEqual(cm.exception.code, "canon.nan")
 
 
 if __name__ == "__main__":

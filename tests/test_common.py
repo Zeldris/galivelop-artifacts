@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import gart
+from gart.kind_id import PATTERN
 from gart.registry import Registry
 from gart.schema import check_schema, validate
 
@@ -45,6 +46,11 @@ class CommonTest(unittest.TestCase):
         self.assertEqual(self.codes("ArtifactRef", {"kind": "gart.diff/01", "hash": H}), ["pattern"])
         self.assertEqual(self.codes("ArtifactRef", {"kind": "gart.diff/0", "hash": "sha256:zz"}), ["pattern"])
         self.assertEqual(self.codes("ArtifactRef", []), ["type"])
+
+    def test_kind_pattern_matches_kind_id(self):
+        schema = self.reg.schema("gart.common.0")
+        pattern = schema["$defs"]["ArtifactRef"]["properties"]["kind"]["pattern"]
+        self.assertEqual(pattern, PATTERN)
 
     def test_license_valid(self):
         for spdx in ("MIT", "Apache-2.0", "CC-BY-SA-4.0", "LicenseRef-Studio.1-a"):
