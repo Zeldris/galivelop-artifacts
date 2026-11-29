@@ -72,6 +72,44 @@ class VectorTests(unittest.TestCase):
             loads_strict('{"a/b":{"\\udc00":1}}')
         self.assertEqual(cm.exception.path, "/a~1b")
 
+    def test_depth_independent_of_stack(self):
+        from gart.canon import MAX_DEPTH
+
+        deepest = "[" * MAX_DEPTH + "]" * MAX_DEPTH
+        value = loads_strict(deepest)
+        limit = sys.getrecursionlimit()
+
+        def descend(n, fn):
+            return fn() if n == 0 else descend(n - 1, fn)
+
+        try:
+            sys.setrecursionlimit(1000)
+            self.assertEqual(descend(700, lambda: canonical_bytes(value)), deepest.encode())
+            self.assertEqual(descend(700, lambda: canonical_bytes(loads_strict(deepest))), deepest.encode())
+            sys.setrecursionlimit(200)
+            half = "[" * 150 + "]" * 150
+            self.assertEqual(loads_strict(half), eval(half))
+            self.assertEqual(sys.getrecursionlimit(), 200)
+        finally:
+            sys.setrecursionlimit(limit)
+
+    def test_depth_scan_skips_strings(self):
+        text = '["' + "[" * 1000 + '\\\"{",' + "[" * 10 + "]" * 10 + "]"
+        self.assertEqual(loads_strict(text)[1], [[[[[[[[[[]]]]]]]]]])
+
+    def test_depth_message_is_unified(self):
+        from gart.canon import MAX_DEPTH
+
+        cycle: list = []
+        cycle.append(cycle)
+        deep = "[" * (MAX_DEPTH + 1) + "]" * (MAX_DEPTH + 1)
+        for call in (lambda: canonical_bytes(cycle), lambda: loads_strict(deep)):
+            with self.assertRaises(CanonError) as cm:
+                call()
+            self.assertEqual(cm.exception.code, "canon.depth")
+            self.assertIn(f"value nested too deeply (more than {MAX_DEPTH} levels)", str(cm.exception))
+            self.assertNotIn("cyclic", str(cm.exception))
+
     def test_infinity_reason(self):
         for text in ("[Infinity]", "-Infinity", "1e400"):
             with self.assertRaises(CanonError) as cm:
@@ -114,7 +152,7 @@ class ValueTests(unittest.TestCase):
     def test_cyclic_is_depth(self):
         cycle = []
         cycle.append(cycle)
-        err = self.check(cycle, "canon.depth", "cyclic")
+        err = self.check(cycle, "canon.depth", "nested too deeply (more than 256 levels)")
         self.assertEqual(err.path, "/0" * 256)
 
     def test_bool_is_bool(self):

@@ -11,6 +11,8 @@ import hashlib
 import json
 import math
 import os
+import re
+import sys
 from typing import Any
 
 MAX_SAFE_INT = 2**53 - 1
@@ -76,6 +78,22 @@ def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+_BRACKETS = re.compile(r'"(?:[^"\\]|\\.)*"|[\[\]{}]', re.DOTALL)
+
+
+def _check_text_depth(text: str) -> None:
+    """Reject text with more than MAX_DEPTH nested arrays/objects, skipping the content of strings."""
+    depth = 0
+    for match in _BRACKETS.finditer(text):
+        token = match.group()
+        if token in "[{":
+            depth += 1
+            if depth > MAX_DEPTH:
+                raise _depth_error("")
+        elif token in "]}":
+            depth -= 1
+
+
 def loads_strict(text: str) -> Any:
     """Parse JSON `text`, rejecting duplicate keys, NaN/Infinity, -0 and out-of-range numbers.
 
@@ -84,7 +102,16 @@ def loads_strict(text: str) -> Any:
     """
     if not isinstance(text, str):
         raise CanonError("canon.type", f"text is not a string: {type(text).__name__}")
+    _check_text_depth(text)  # json.loads then never nests deeper than MAX_DEPTH, whatever the interpreter's stack
+    limit = sys.getrecursionlimit()
+    frame, used = sys._getframe(), 0
+    while frame is not None:
+        used += 1
+        frame = frame.f_back
+    needed = used + MAX_DEPTH + 64  # bounded: the stack already in use plus what MAX_DEPTH levels can take
     try:
+        if needed > limit:
+            sys.setrecursionlimit(needed)
         value = json.loads(
             text,
             object_pairs_hook=_pairs,
@@ -96,8 +123,9 @@ def loads_strict(text: str) -> Any:
         return value
     except json.JSONDecodeError as exc:
         raise CanonError("canon.syntax", f"invalid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})") from None
-    except RecursionError:
-        raise CanonError("canon.depth", "JSON nested too deeply") from None
+    finally:
+        if needed > limit:
+            sys.setrecursionlimit(limit)
 
 
 def _number(value: float) -> str:
@@ -139,8 +167,8 @@ def _pointer(path: str, key: str) -> str:
     return f"{path}/{key.replace('~', '~0').replace('/', '~1')}"
 
 
-def _depth_error(path: str, what: str = "JSON") -> CanonError:
-    return CanonError("canon.depth", f"{what} nested too deeply (more than {MAX_DEPTH} levels)", path)
+def _depth_error(path: str) -> CanonError:
+    return CanonError("canon.depth", f"value nested too deeply (more than {MAX_DEPTH} levels)", path)
 
 
 def _check_strings(value: Any) -> None:
@@ -172,40 +200,64 @@ def _string(text: str, path: str) -> str:
     return '"' + "".join(out) + '"'
 
 
-def _emit(value: Any, path: str, depth: int = 0) -> str:
-    if value is None:
-        return "null"
-    if value is True:
-        return "true"
-    if value is False:
-        return "false"
-    if isinstance(value, int):
-        return str(_check_int(int(value), path))
-    if isinstance(value, float):
-        return _number(_check_float(float(value), path))
-    if isinstance(value, str):
-        return _string(value, path)
-    if isinstance(value, (list, tuple, dict)) and depth >= MAX_DEPTH:
-        raise _depth_error(path, "value (or cyclic)")
-    if isinstance(value, (list, tuple)):
-        return "[" + ",".join(_emit(item, f"{path}/{i}", depth + 1) for i, item in enumerate(value)) + "]"
-    if isinstance(value, dict):
-        for key in value:
-            if not isinstance(key, str):
-                raise CanonError("canon.type", f"object key is not a string: {key!r}", path)
-        parts = []
-        for key in sorted(value, key=lambda k: k.encode("utf-16-be", "surrogatepass")):
-            parts.append(_string(key, path) + ":" + _emit(value[key], _pointer(path, key), depth + 1))
-        return "{" + ",".join(parts) + "}"
-    raise CanonError("canon.type", f"not a JSON type: {type(value).__name__}", path)
+def _emit(root: Any) -> str:
+    """Canonical text of `root`. Iterative with an explicit stack: only MAX_DEPTH decides, never the Python stack."""
+    out: list[str] = []
+    # Tasks: ("v", value, path, depth) emit a value; ("k", key, path) emit an object key; ("t", text) literal text.
+    stack: list[tuple] = [("v", root, "", 0)]
+    while stack:
+        task = stack.pop()
+        if task[0] == "t":
+            out.append(task[1])
+            continue
+        if task[0] == "k":
+            out.append(_string(task[1], task[2]))
+            continue
+        _, value, path, depth = task
+        if value is None:
+            out.append("null")
+        elif value is True:
+            out.append("true")
+        elif value is False:
+            out.append("false")
+        elif isinstance(value, int):
+            out.append(str(_check_int(int(value), path)))
+        elif isinstance(value, float):
+            out.append(_number(_check_float(float(value), path)))
+        elif isinstance(value, str):
+            out.append(_string(value, path))
+        elif isinstance(value, (list, tuple, dict)):
+            if depth >= MAX_DEPTH:
+                raise _depth_error(path)
+            pending: list[tuple] = []  # in emission order, pushed reversed
+            if isinstance(value, dict):
+                for key in value:
+                    if not isinstance(key, str):
+                        raise CanonError("canon.type", f"object key is not a string: {key!r}", path)
+                for i, key in enumerate(sorted(value, key=lambda k: k.encode("utf-16-be", "surrogatepass"))):
+                    if i:
+                        pending.append(("t", ","))
+                    pending.append(("k", key, path))
+                    pending.append(("t", ":"))
+                    pending.append(("v", value[key], _pointer(path, key), depth + 1))
+                opener, closer = "{", "}"
+            else:
+                for i, item in enumerate(value):
+                    if i:
+                        pending.append(("t", ","))
+                    pending.append(("v", item, f"{path}/{i}", depth + 1))
+                opener, closer = "[", "]"
+            out.append(opener)
+            stack.append(("t", closer))
+            stack.extend(reversed(pending))
+        else:
+            raise CanonError("canon.type", f"not a JSON type: {type(value).__name__}", path)
+    return "".join(out)
 
 
 def canonical_bytes(obj: Any) -> bytes:
     """The RFC 8785 (JCS) UTF-8 bytes of `obj`, or `CanonError` saying why it is not canonicalizable."""
-    try:
-        return _emit(obj, "").encode("utf-8")
-    except RecursionError:
-        raise CanonError("canon.depth", "value nested too deeply or cyclic") from None
+    return _emit(obj).encode("utf-8")
 
 
 def content_hash(obj: Any) -> str:
