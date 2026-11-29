@@ -64,7 +64,9 @@ def format_error(err: Any, lang: str | None = None) -> str:
     if isinstance(err, KindIdError):
         params.setdefault("text", repr(err.text))
         return t(err.code, lang, **params)
-    params["path"] = err.path or "/"
     if isinstance(err, CanonError):
-        return t(err.code, lang, **params)
+        # Parse errors have no location (`path` ""): "/" would name the root key "", so no prefix then.
+        text = t(err.code, lang, **params)
+        return f"{err.path}: {text}" if err.path else text
+    params["path"] = err.path or "/"
     return t("schema." + err.code, lang, **params)

@@ -37,8 +37,8 @@ class FormatErrorTest(unittest.TestCase):
         with self.assertRaises(CanonError) as cm:
             loads_strict('{"a": 1, "a": 2}')
         self.assertEqual(cm.exception.params, {"key": "a"})
-        self.assertEqual(format_error(cm.exception, "en"), '/: duplicate object key "a"')
-        self.assertEqual(format_error(cm.exception, "es"), "/: clave de objeto duplicada «a»")
+        self.assertEqual(format_error(cm.exception, "en"), 'duplicate object key "a"')
+        self.assertEqual(format_error(cm.exception, "es"), "clave de objeto duplicada «a»")
 
     def test_canon_with_path(self):
         with self.assertRaises(CanonError) as cm:
@@ -70,7 +70,7 @@ class FormatErrorTest(unittest.TestCase):
         err = MigrationError("migrate.missing", "x", step=None)  # step becomes ""
         self.assertEqual(format_error(err, "en"), 'no migration for ""')
         bad = CanonError("canon.duplicate_key", "x")  # no `key` param: the template comes back as it is
-        self.assertEqual(format_error(bad, "en"), '{path}: duplicate object key "{key}"')
+        self.assertEqual(format_error(bad, "en"), 'duplicate object key "{key}"')
         self.assertEqual(t("schema.required", "en", path="/"), '{path}: missing required property "{name}"')
 
     def test_params_default_is_a_new_dict(self):
@@ -92,7 +92,7 @@ class LangTest(unittest.TestCase):
 
     def test_t_uses_default_lang(self):
         with mock.patch.dict("os.environ", {"GART_LANG": "es"}, clear=True):
-            self.assertEqual(t("canon.nan", path="/"), "/: NaN no está permitido")
+            self.assertEqual(t("canon.nan"), "NaN no está permitido")
 
     def test_unknown_key_is_the_key(self):
         self.assertEqual(t("no.such.key", "es"), "no.such.key")
@@ -100,7 +100,7 @@ class LangTest(unittest.TestCase):
     def test_key_missing_in_lang_falls_back_to_en(self):
         with mock.patch.dict(i18n._catalog("es"), clear=False) as es:
             del es["canon.nan"]
-            self.assertEqual(t("canon.nan", "es", path="/"), "/: NaN is not allowed")
+            self.assertEqual(t("canon.nan", "es"), "NaN is not allowed")
 
 
 class CatalogInvariantTest(unittest.TestCase):  # DDD invariant 5
