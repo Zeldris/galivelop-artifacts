@@ -1,5 +1,6 @@
 """Canon (gart-H9): fixed vectors, rejections, invariants 9 and 14, determinism."""
 
+import enum
 import hashlib
 import json
 import os
@@ -39,7 +40,21 @@ class VectorTests(unittest.TestCase):
                 with self.assertRaises(CanonError) as cm:
                     loads_strict(case["input"])
                 self.assertEqual(cm.exception.code, case["code"])
-                self.assertIn(reasons[case["code"]].lower(), str(cm.exception).lower())
+                self.assertIn(case.get("reason", reasons[case["code"]]).lower(), str(cm.exception).lower())
+
+    def test_depth_and_path(self):
+        with self.assertRaises(CanonError) as cm:
+            loads_strict("[" * 100000 + "]" * 100000)
+        self.assertEqual(cm.exception.code, "canon.depth")
+        self.assertIn("nested too deeply", str(cm.exception))
+        with self.assertRaises(CanonError) as cm:
+            loads_strict('{"a":[0,"\\ud800"]}')
+        self.assertEqual(cm.exception.code, "canon.type")
+        self.assertEqual(cm.exception.path, "/a/1")
+        self.assertIn("surrogate", str(cm.exception))
+        with self.assertRaises(CanonError) as cm:
+            loads_strict('{"a/b":{"\\udc00":1}}')
+        self.assertEqual(cm.exception.path, "/a~1b")
 
     def test_infinity_reason(self):
         for text in ("[Infinity]", "-Infinity", "1e400"):
@@ -64,6 +79,27 @@ class ValueTests(unittest.TestCase):
         self.check(2**53, "canon.int_range", "integer outside")
         self.check(-(2**53), "canon.int_range", "integer outside")
         self.assertEqual(canonical_bytes(2**53 - 1), b"9007199254740991")
+
+    def test_subclasses(self):
+        class Num(enum.IntEnum):
+            A = 7
+
+        class Flt(float):
+            def __repr__(self):
+                return "Flt!"
+
+        class Big(enum.IntEnum):
+            B = 2**60
+
+        self.assertEqual(canonical_bytes([Num.A, Flt(1.5), Flt(2.0)]), b"[7,1.5,2]")
+        self.check([Big.B], "canon.int_range", "integer outside")
+        self.check(Flt(1e20), "canon.int_range", "number outside")
+
+    def test_cyclic_is_depth(self):
+        cycle = []
+        cycle.append(cycle)
+        err = self.check(cycle, "canon.depth", "cyclic")
+        self.assertEqual(err.path, "")
 
     def test_bool_is_bool(self):
         self.assertEqual(canonical_bytes([True, False, 1, 0]), b"[true,false,1,0]")

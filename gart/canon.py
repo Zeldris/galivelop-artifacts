@@ -18,7 +18,11 @@ _ESCAPES = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\t": "\\t", "\n": "\\n", "\f
 
 
 class CanonError(ValueError):
-    """A value or text the canon rejects. `code` is the stable catalog key; `path` is a JSON Pointer or ""."""
+    """A value or text the canon rejects. `code` is the stable catalog key; `path` is a JSON Pointer or "".
+
+    Errors raised while parsing in `loads_strict` by the parse hooks (duplicate key, numbers, constants) cannot know
+    their location and carry `path` "". Bad strings and keys found after parsing do carry it.
+    """
 
     def __init__(self, code: str, reason: str, path: str = "") -> None:
         super().__init__(f"{reason} at {path!r}" if path else reason)
@@ -72,7 +76,11 @@ def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def loads_strict(text: str) -> Any:
-    """Parse JSON `text`, rejecting duplicate keys, NaN/Infinity, -0 and out-of-range numbers."""
+    """Parse JSON `text`, rejecting duplicate keys, NaN/Infinity, -0 and out-of-range numbers.
+
+    Errors from the parse hooks (duplicate key, numbers, constants) carry `path` "" (the hooks do not know where they
+    are); lone surrogates in strings and keys carry the JSON Pointer of the offender.
+    """
     if not isinstance(text, str):
         raise CanonError("canon.type", f"text is not a string: {type(text).__name__}")
     try:
@@ -88,7 +96,7 @@ def loads_strict(text: str) -> Any:
     except json.JSONDecodeError as exc:
         raise CanonError("canon.syntax", f"invalid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})") from None
     except RecursionError:
-        raise CanonError("canon.syntax", "JSON nested too deeply") from None
+        raise CanonError("canon.depth", "JSON nested too deeply") from None
 
 
 def _number(value: float) -> str:
@@ -126,18 +134,22 @@ def _check_utf8(text: str, path: str) -> None:
         raise CanonError("canon.type", "string has a lone surrogate (not valid UTF-8)", path) from None
 
 
+def _pointer(path: str, key: str) -> str:
+    return f"{path}/{key.replace('~', '~0').replace('/', '~1')}"
+
+
 def _check_strings(value: Any) -> None:
-    stack = [value]
+    stack = [(value, "")]
     while stack:
-        item = stack.pop()
+        item, path = stack.pop()
         if isinstance(item, str):
-            _check_utf8(item, "")
+            _check_utf8(item, path)
         elif isinstance(item, list):
-            stack.extend(item)
+            stack.extend((child, f"{path}/{i}") for i, child in enumerate(item))
         elif isinstance(item, dict):
             for key, child in item.items():
-                _check_utf8(key, "")
-                stack.append(child)
+                _check_utf8(key, path)
+                stack.append((child, _pointer(path, key)))
 
 
 def _string(text: str, path: str) -> str:
@@ -161,9 +173,9 @@ def _emit(value: Any, path: str) -> str:
     if value is False:
         return "false"
     if isinstance(value, int):
-        return str(_check_int(value, path))
+        return str(_check_int(int(value), path))
     if isinstance(value, float):
-        return _number(_check_float(value, path))
+        return _number(_check_float(float(value), path))
     if isinstance(value, str):
         return _string(value, path)
     if isinstance(value, (list, tuple)):
@@ -174,8 +186,7 @@ def _emit(value: Any, path: str) -> str:
                 raise CanonError("canon.type", f"object key is not a string: {key!r}", path)
         parts = []
         for key in sorted(value, key=lambda k: k.encode("utf-16-be", "surrogatepass")):
-            escaped = key.replace("~", "~0").replace("/", "~1")
-            parts.append(_string(key, path) + ":" + _emit(value[key], f"{path}/{escaped}"))
+            parts.append(_string(key, path) + ":" + _emit(value[key], _pointer(path, key)))
         return "{" + ",".join(parts) + "}"
     raise CanonError("canon.type", f"not a JSON type: {type(value).__name__}", path)
 
@@ -185,7 +196,7 @@ def canonical_bytes(obj: Any) -> bytes:
     try:
         return _emit(obj, "").encode("utf-8")
     except RecursionError:
-        raise CanonError("canon.type", "value nested too deeply (or cyclic)") from None
+        raise CanonError("canon.depth", "value nested too deeply or cyclic") from None
 
 
 def content_hash(obj: Any) -> str:
