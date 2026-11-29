@@ -147,4 +147,9 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
      Breve; una regla comprobable se convierte en un script. -->
 
 - Instalar: `git config core.hooksPath .githooks`.
-- _(por rellenar)_
+- **Una tarea con preguntas:** tras el commit de la ficha (`docs/tasks/<id>.md`) con las respuestas, se pide un
+  `/clear` antes de implementar; la sesión nueva lee la ficha entera. La ficha guarda cada respuesta con su porqué.
+- **Leer el DDD** (`docs/records/ddd-galivelop-artifacts.md`) por secciones: `grep -n '^## \|^### '` y `sed -n` de la
+  que toque (la fila del hito está en §7); nunca rangos de cien líneas o más.
+- **La API de `gart/`:** `python3 scripts/gart_api.py [módulo...]` da firmas, docstrings y códigos de error; para
+  orientarse. La función entera se lee antes de tocarla.
