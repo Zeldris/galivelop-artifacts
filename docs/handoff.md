@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H3 en curso ([`docs/tasks/gart-H3.md`](tasks/gart-H3.md)): Q-18 a, el §6 admite `allOf`, `if/then/else`, `maxProperties` y `dependentRequired` (ADR 0015). Paso 1 (inventario de tests de las copias) por hacer. gart-H12 hecho y revisado. Presupuesto de compactaciones: 1 |
+| **Fase / tarea** | gart-H3 en curso ([`docs/tasks/gart-H3.md`](tasks/gart-H3.md)): Q-18 a, el §6 admite `allOf`, `if/then/else`, `maxProperties` y `dependentRequired` (ADR 0015). Paso 1 hecho ([`docs/records/gart-H3-inventario.md`](records/gart-H3-inventario.md)); paso 3 (cuatro palabras clave en `gart/schema.py`) en un subagente, sin commit aún; Q-19 y Q-20 abiertas (E8 `$ref "#"`, E10 subesquemas booleanos). gart-H12 hecho y revisado. Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H12): _emit iterativo y profundidad medida antes de parsear` |
-| **Siguiente paso** | gart-H3 paso 1: inventario de los tests de las cuatro copias (subagente) |
+| **Siguiente paso** | revisar el commit del paso 3; con Q-19 y Q-20, paso 2 (`gart.diff/0`) |
 | **Check** | verde: 95 tests, doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación

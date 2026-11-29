@@ -18,7 +18,8 @@ cada diferencia entre copias está en `gart.diff/0` con su caso de test (inv. 8:
 
 ## Pasos
 
-1. [ ] Inventario de los tests de las cuatro copias: qué palabra clave o regla prueba cada uno y en qué difiere de gart.
+1. [x] Inventario de los tests de las cuatro copias: qué palabra clave o regla prueba cada uno y en qué difiere de gart
+   ([`docs/records/gart-H3-inventario.md`](../records/gart-H3-inventario.md)).
 2. [ ] `gart.diff/0`: esquema `gart/schemas/gart.diff.0.schema.json`, tabla `docs/records/gart.diff.json` y un test
    que la valida y comprueba que cada fila nombra un test existente.
 3. [ ] `allOf`, `if`/`then`/`else` (de gvoice), `maxProperties`, `dependentRequired` (de gimg) en `gart/schema.py`,
