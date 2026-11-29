@@ -1,6 +1,6 @@
 # gart-H6: catálogo es/en y CLI
 
-**Estado:** en curso (2026-11-29) · **Rama:** `claude/gart-H12` · **Plan:** DDD §3 (Presentation), §5 (inv. 5), §6 (CLI) · **Decisiones:** Q-32 a, Q-33 a, Q-34 a, Q-35 a, Q-36 a
+**Estado:** hecho (2026-11-29) · **Rama:** `claude/gart-H12` · **Plan:** DDD §3 (Presentation), §5 (inv. 5), §6 (CLI) · **Decisiones:** Q-32 a, Q-33 a, Q-34 a, Q-35 a, Q-36 a
 
 ## Objetivo
 
@@ -52,9 +52,9 @@ comprobación fallida, 2 uso, `SchemaError` o fallo al importar las migraciones.
 1. [x] Catálogo: `tests/test_i18n.py` en rojo, `gart/i18n.py`, `gart/locales/*.json`, `.params` en las excepciones;
    los `format_error` saltados de `tests/copies/` (`# gart-H6`) pasan contra `gart.i18n.format_error` donde el texto
    coincide.
-2. [ ] CLI: `tests/test_cli.py` en rojo (`main([...])` de cada orden en es y en, códigos de salida, `--json`, ayuda
+2. [x] CLI: `tests/test_cli.py` en rojo (`main([...])` de cada orden en es y en, códigos de salida, `--json`, ayuda
    en los dos idiomas), `gart/cli.py`, `gart/__main__.py`.
-3. [ ] DDD §6 y GLOSSARY si cambia algo; README o docstring de `gart/cli.py` con las órdenes.
+3. [x] DDD §6 y GLOSSARY si cambia algo; README o docstring de `gart/cli.py` con las órdenes.
 
 ## Fuera
 

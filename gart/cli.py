@@ -67,7 +67,7 @@ def _parser(lang: str) -> argparse.ArgumentParser:
         return t(key, lang)
 
     # Options are in a parent parser with `SUPPRESS` defaults, so one given after the command does not
-    # overwrite one given before it (and the other way round); `main` fills in what is missing.
+    # overwrite one given before the command (and the other way round); `main` fills in what is missing.
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--lang", choices=LANGS, default=argparse.SUPPRESS, help=h("cli.help.lang"))
     common.add_argument("--schemas", metavar="DIR", default=argparse.SUPPRESS, help=h("cli.help.schemas"))

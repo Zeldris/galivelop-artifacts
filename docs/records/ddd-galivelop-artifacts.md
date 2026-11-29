@@ -178,8 +178,10 @@ versión.
 - JSON canónico, `ContentHash`, `file_hash`, `ArtifactRef`, `gart.common/0`.
 - Kit de copia: `gart vendor <destino>`, `gart vendor --check` y la plantilla del test del consumidor, para el paquete
   y para los esquemas ajenos.
-- CLI: `gart validate <archivo>`, `gart migrate <archivo> --to <kind>`, `gart list`, `gart show <kind>`,
-  `gart hash <archivo>`, `gart ref <archivo>` (imprime el `ArtifactRef`) y `gart vendor [--check]`.
+- CLI (`python3 -m gart`, gart-H6): `validate <archivo>`, `migrate <archivo> --to <kind> [--migrations modulo:NOMBRE]`,
+  `list`, `show <kind>`, `hash <archivo> [--bytes]`, `ref <archivo>` (imprime el `ArtifactRef`) y
+  `fingerprints [--write|--check]`; `vendor [--check]` llega con gart-H11. Opciones `--lang es|en`, `--schemas DIR`,
+  `--json`; salida 0 bien, 1 datos inválidos o comprobación fallida, 2 uso o `SchemaError`.
 
 **Fuera**
 - JSON Schema completo y `format`.
