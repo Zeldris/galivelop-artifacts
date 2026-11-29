@@ -6,13 +6,12 @@ docs/records/gart-H3-inventario.md (paso 5).
 """
 
 import json
-import os
 import unittest
 from pathlib import Path
 
 from gart.schema import SchemaError, check_schema
+from tests.copies import BASE  # gart: one place for the clone path
 
-BASE = Path(os.environ.get("GART_COPIES", Path(__file__).resolve().parents[3]))
 COPIES = {
     "gimg": "galivelop-image-generator/gimg/schemas",
     "gvoice": "galivelop-voice-generator/gvoice/schemas",

@@ -6,6 +6,11 @@ Skips name the milestone that owns what they test; `# gart-H6` marks dropped for
 import unittest
 
 from gart import schema as S
+from tests.copies import load_clone_schema  # gart: shared loader of the local clones
+
+
+def gimg_schema(case, name):  # gart: replaces S.load_schema for the real schemas of gimg
+    return load_clone_schema(case, "galivelop-image-generator", "gimg/schemas", name)
 
 
 def codes(instance, sch):
@@ -217,99 +222,167 @@ def project(**profile):
 class BrandConfigTests(unittest.TestCase):
     """`brand.palette` of the project (F2.10 E1)."""
 
+    def schema(self, name):  # gart: local loader, gimg schemas have no sibling $ref
+        return gimg_schema(self, name)
+
     def found(self, brand):
         cfg = dict(project(), brand=brand)
-        return sorted((e.path, e.code) for e in S.validate(cfg, S.load_schema("project-config")))
+        return sorted((e.path, e.code) for e in S.validate(cfg, self.schema("project-config")))
 
     def test_palette_is_optional_and_valid(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(S.validate(project(), self.schema("project-config")), [])
+        self.assertEqual(self.found({}), [])
+        self.assertEqual(self.found({"palette": ["#06121c", "#E0703A"]}), [])
+        self.assertEqual(self.found({"palette": ["#000000"] * 16}), [])
 
     def test_palette_rejects_bad_colours_and_more_than_16(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        for bad in ("06121c", "#fff", "#06121cc", "#gg0000", "rojo", 5):
+            code = "type" if bad == 5 else "pattern"
+            self.assertEqual(self.found({"palette": [bad]}), [("/brand/palette/0", code)], bad)
+        self.assertEqual(self.found({"palette": ["#000000"] * 17}), [("/brand/palette", "maxItems")])
 
     def test_brand_takes_nothing_else(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found({"colors": []}), [("/brand/colors", "additionalProperties")])
 
 
 class ComposeConfigTests(unittest.TestCase):
     """`compose`, `targetWidth` and `targetHeight` of a profile (F2.8, D28)."""
 
+    def schema(self, name):  # gart: local loader, gimg schemas have no sibling $ref
+        return gimg_schema(self, name)
+
     def found(self, **profile):
-        return sorted((e.path, e.code) for e in S.validate(project(**profile), S.load_schema("project-config")))
+        return sorted((e.path, e.code) for e in S.validate(project(**profile), self.schema("project-config")))
 
     def test_a_full_composition_is_valid(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found(
+            targetWidth=1200, targetHeight=630,
+            compose={"template": "brand/og.svg", "logo": "brand/logo.svg", "fields": ["title", "subtitle2"],
+                     "fonts": ["Sora", "Cormorant Garamond"], "fit": "contain"}), [])
+        self.assertEqual(self.found(compose={"template": "og.svg"}), [])
+        self.assertEqual(self.found(targetWidth=16, targetHeight=4096), [])
 
     def test_target_needs_both_sides(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        base = "/profiles/og"
+        self.assertEqual(self.found(targetWidth=1200), [(base, "dependentRequired")])
+        self.assertEqual(self.found(targetHeight=630), [(base, "dependentRequired")])
+        errs = S.validate(project(targetHeight=630), self.schema("project-config"))
+        self.assertEqual((errs[0].params["trigger"], errs[0].params["name"]), ("targetHeight", "targetWidth"))
 
     def test_target_limits_and_type(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        for bad, code in ((15, "minimum"), (4097, "maximum"), ("1200", "type"), (1200.5, "type"), (True, "type")):
+            self.assertEqual(self.found(targetWidth=bad, targetHeight=630), [("/profiles/og/targetWidth", code)], bad)
 
     def test_compose_needs_a_template(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found(compose={}), [("/profiles/og/compose", "required")])
+        self.assertEqual(self.found(compose={"logo": "l.svg"}), [("/profiles/og/compose", "required")])
 
     def test_compose_rejects_unknown_keys_and_lut(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found(compose={"template": "t.svg", "lut": "x.cube"}),
+                         [("/profiles/og/compose/lut", "additionalProperties")])
 
     def test_template_and_logo_are_relative_svg_paths(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        for field in ("template", "logo"):
+            for bad in ("t.png", "t.svg.png", "../t.svg", "/t/t.svg", "~/t.svg", "a/../t.svg", "t\\x.svg", "t\n.svg",
+                        "t\x00.svg", "", "t.svg\n", "svg"):
+                cfg = {"template": "t.svg"}
+                cfg[field] = bad
+                errors = self.found(compose=cfg)
+                self.assertTrue(errors, (field, bad))
+                self.assertTrue(all(p == "/profiles/og/compose/" + field for p, _ in errors), (field, bad, errors))
+            self.assertEqual(self.found(compose={"template": "t.svg", field: "a/b/c.svg"}), [])
 
     def test_fit_is_cover_or_contain(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found(compose={"template": "t.svg", "fit": "stretch"}),
+                         [("/profiles/og/compose/fit", "enum")])
+        self.assertEqual(self.found(compose={"template": "t.svg", "fit": "cover"}), [])
 
     def test_field_names(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        base = "/profiles/og/compose/fields/0"
+        for bad in ("logo", "Title", "1a", "a-b", "a_b", "a b", "", "x" * 41, "título", "a\n"):
+            self.assertTrue([e for e in self.found(compose={"template": "t.svg", "fields": [bad]}) if e[0] == base],
+                            bad)
+        for good in ("title", "title2", "subTitle", "x" * 40, "logos", "logo2"):
+            self.assertEqual(self.found(compose={"template": "t.svg", "fields": [good]}), [], good)
 
     def test_logo_is_reserved_with_the_reason_a_pattern(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found(compose={"template": "t.svg", "fields": ["logo"]}),
+                         [("/profiles/og/compose/fields/0", "pattern")])
 
     def test_at_most_ten_fields_and_ten_fonts(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        names = ["f%d" % i for i in range(11)]
+        self.assertEqual(self.found(compose={"template": "t.svg", "fields": names}),
+                         [("/profiles/og/compose/fields", "maxItems")])
+        self.assertEqual(self.found(compose={"template": "t.svg", "fields": names[:10]}), [])
+        self.assertEqual(self.found(compose={"template": "t.svg", "fonts": names}),
+                         [("/profiles/og/compose/fonts", "maxItems")])
 
     def test_fonts_are_short_strings_without_controls(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        base = "/profiles/og/compose/fonts/0"
+        self.assertEqual(self.found(compose={"template": "t.svg", "fonts": [""]}), [(base, "minLength")])
+        self.assertEqual(self.found(compose={"template": "t.svg", "fonts": ["x" * 101]}), [(base, "maxLength")])
+        self.assertEqual(self.found(compose={"template": "t.svg", "fonts": ["So\nra"]}), [(base, "pattern")])
+        self.assertEqual(self.found(compose={"template": "t.svg", "fonts": [3]}), [(base, "type")])
 
 
 class OrderNegativeTests(unittest.TestCase):
     ORDER = {"key": "a", "profile": "og", "prompt": "x"}
 
+    def schema(self, name):  # gart: local loader, gimg schemas have no sibling $ref
+        return gimg_schema(self, name)
+
     def found(self, negative):
-        return sorted((e.path, e.code) for e in S.validate(dict(self.ORDER, negative=negative), S.load_schema("order")))
+        return sorted((e.path, e.code) for e in S.validate(dict(self.ORDER, negative=negative), self.schema("order")))
 
     def test_negative_is_optional_and_may_be_empty(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found("blurry, text, watermark"), [])
+        self.assertEqual(self.found(""), [])
+        self.assertEqual(self.found("x" * 4000), [])
 
     def test_negative_longer_than_prompt_limit(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found("x" * 4001), [("/negative", "maxLength")])
 
     def test_negative_is_a_string(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        for bad in (3, None, ["a"], {"a": 1}):
+            self.assertEqual(self.found(bad), [("/negative", "type")], repr(bad))
 
 
 class OrderTextTests(unittest.TestCase):
     ORDER = {"key": "a", "profile": "og", "prompt": "x"}
 
+    def schema(self, name):  # gart: local loader, gimg schemas have no sibling $ref
+        return gimg_schema(self, name)
+
     def found(self, text):
-        return sorted((e.path, e.code) for e in S.validate(dict(self.ORDER, text=text), S.load_schema("order")))
+        return sorted((e.path, e.code) for e in S.validate(dict(self.ORDER, text=text), self.schema("order")))
 
     def test_text_by_field_name(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found({"title": "Hola", "subtitle": "x" * 200, "t2": ""}), [])
+        self.assertEqual(S.validate(self.ORDER, self.schema("order")), [])
 
     def test_text_longer_than_200(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found({"title": "x" * 201}), [("/text/title", "maxLength")])
 
     def test_text_with_control_characters(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        for bad in ("a\nb", "a\x00b", "a\tb", "a\x7fb", "a\x1fb"):
+            self.assertEqual(self.found({"title": bad}), [("/text/title", "pattern")], repr(bad))
+        for bad in ("a\ud800b", "\udfff", "a\udc00"):  # a lone surrogate cannot be encoded as UTF-8
+            self.assertEqual(self.found({"title": bad}), [("/text/title", "pattern")], repr(bad))
+        self.assertEqual(self.found({"title": "😀"}), [])  # a real pair (one code point) is fine
+        self.assertEqual(self.found({"title": "ñ é \u2028 猫 <&>"}), [])  # printable and markup are the template's business
 
     def test_text_values_are_strings(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found({"title": 3}), [("/text/title", "type")])
+        self.assertEqual(self.found({"title": None}), [("/text/title", "type")])
 
     def test_text_is_an_object(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        self.assertEqual(self.found(["a"]), [("/text", "type")])
+        self.assertEqual(self.found("a"), [("/text", "type")])
 
     def test_text_keys_are_field_names_and_logo_is_reserved(self):
-        self.skipTest("gart-H4: load_schema (the project-config and order schemas of gimg)")
+        for bad in ("logo", "Title", "a-b", "1a", "", "x" * 41, "a\nb"):
+            self.assertEqual(self.found({bad: "v"}), [("/text/" + bad, "propertyNames")], repr(bad))
+        self.assertEqual(S.validate(dict(self.ORDER, text={"logo": "v"}), self.schema("order"))[0].params["name"], "logo")
 
 
 if __name__ == "__main__":
