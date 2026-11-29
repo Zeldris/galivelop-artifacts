@@ -9,10 +9,10 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H4 en curso ([`docs/tasks/gart-H4.md`](tasks/gart-H4.md)): Q-22 c, Q-23 a, Q-24 b, Q-25 b, ADR 0016; paso 1 repartido a un gw-worker. Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit `docs(gart-H4): ficha de la tarea y ADR 0016` |
-| **Siguiente paso** | paso 1 de gart-H4 (`gart/registry.py` y resolvedor en `gart/schema.py`); Q-17 sigue abierta para gart-H10 |
-| **Check** | verde: 307 tests (19 saltados con los clones), doctor sin FAIL, ci-local válido |
+| **Fase / tarea** | gart-H4 en curso ([`docs/tasks/gart-H4.md`](tasks/gart-H4.md)): Q-22 c, Q-23 a, Q-24 b, Q-25 b, ADR 0016; paso 1 hecho (Registry y resolvedor de `$ref` hermano). Presupuesto de compactaciones: 1 |
+| **Último punto estable** | el commit `feat(gart-H4): Registry y ref a hermanos` (paso 1 de gart-H4) |
+| **Siguiente paso** | paso 2 de gart-H4 (tests de las copias con Registry); Q-17 sigue abierta para gart-H10 |
+| **Check** | verde: 337 tests (19 saltados con los clones), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
 

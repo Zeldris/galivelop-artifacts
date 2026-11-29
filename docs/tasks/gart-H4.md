@@ -10,7 +10,7 @@ resuelve `$ref` a archivo hermano y comprueba los fingerprints de los estables (
 
 ## Pasos
 
-1. [ ] `gart/registry.py` y el resolvedor en `gart/schema.py` (`check_schema(schema, registry=None)`,
+1. [x] `gart/registry.py` y el resolvedor en `gart/schema.py` (`check_schema(schema, registry=None)`,
    `validate(instance, schema, registry=None)`), con `tests/test_registry.py` sobre carpetas temporales:
    - nombres `^[a-z0-9]+([.-][a-z0-9]+)*$` (admite `order`, `company.list.input`, `gart.diff.0`); uno inválido o
      desconocido es `SchemaError` que lo nombra;
