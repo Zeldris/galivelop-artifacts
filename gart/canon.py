@@ -12,7 +12,6 @@ import json
 import math
 import os
 import re
-import sys
 from typing import Any
 
 MAX_SAFE_INT = 2**53 - 1
@@ -102,16 +101,8 @@ def loads_strict(text: str) -> Any:
     """
     if not isinstance(text, str):
         raise CanonError("canon.type", f"text is not a string: {type(text).__name__}")
-    _check_text_depth(text)  # json.loads then never nests deeper than MAX_DEPTH, whatever the interpreter's stack
-    limit = sys.getrecursionlimit()
-    frame, used = sys._getframe(), 0
-    while frame is not None:
-        used += 1
-        frame = frame.f_back
-    needed = used + MAX_DEPTH + 64  # bounded: the stack already in use plus what MAX_DEPTH levels can take
+    _check_text_depth(text)  # json.loads (C scanner, 3.12+) then nests at most MAX_DEPTH
     try:
-        if needed > limit:
-            sys.setrecursionlimit(needed)
         value = json.loads(
             text,
             object_pairs_hook=_pairs,
@@ -123,9 +114,6 @@ def loads_strict(text: str) -> Any:
         return value
     except json.JSONDecodeError as exc:
         raise CanonError("canon.syntax", f"invalid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})") from None
-    finally:
-        if needed > limit:
-            sys.setrecursionlimit(limit)
 
 
 def _number(value: float) -> str:
