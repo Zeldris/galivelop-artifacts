@@ -23,3 +23,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H4 revisión (leve): la regla del nombre de archivo está dos veces (`_FILE_NAME` en `gart/schema.py:223`, `_NAME`+`SUFFIX` en `gart/registry.py`); definirla en un sitio
 - gart-H4 revisión (leve): `tests/copies/test_gdev.py:208` compara `reg._folder` con la misma expresión con que se construyó; comprobar un esquema conocido de gdev en `reg.names()`
 - gart-H10 revisión (leve): `Timestamp` de gart.common/0 solo comprueba la forma (`2026-13-45T25:61:99Z` pasa); acotar mes, día, hora, minuto y segundo o decirlo en su `$comment`
+- gart-H5, leve: `migrate` no comprueba que la salida de cada paso sea JSON canónico (un `datetime` o claves int pasan donde el esquema deja abierto y fallan luego en `content_hash`); y devuelve el objeto de la función sin copiarlo

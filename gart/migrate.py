@@ -58,7 +58,7 @@ class Migrations:
         return sorted(self._table)
 
 
-def migrate(artifact: Any, to: str, registry: Any, migrations: Migrations) -> dict:
+def migrate(artifact: Any, to: str | KindId, registry: Any, migrations: Migrations) -> dict:
     """A copy of `artifact` migrated to the kind `to`, step by step; `MigrationError` if a step fails.
 
     The input is never changed: every function gets its own deep copy. A schema missing from `registry` raises
@@ -72,6 +72,8 @@ def migrate(artifact: Any, to: str, registry: Any, migrations: Migrations) -> di
         raise MigrationError(
             "migrate.input_invalid", f"the artifact does not validate against {kind_text!r}", errors=errors
         )
+    if isinstance(to, KindId):
+        to = str(to)
     if not KindId.is_valid(to):
         raise MigrationError("migrate.target", f"target {to!r} is not a valid KindId")
     current, target = KindId.parse(kind_text), KindId.parse(to)
@@ -106,13 +108,19 @@ def check_migrations(registry: Any, migrations: Migrations) -> None:
     """Invariant 3: `SchemaError` with one problem per line (sorted) if a migration is missing or dangling, or a
     schema `examples` item does not migrate to the next version."""
     kinds = set(registry.kinds())
-    problems: list[str] = []
+    problems: list[str] = [f"{name}: cannot read the schema" for name in registry.unreadable()]
     for text in kinds:
         kind = KindId.parse(text)
         if kind.version >= 1:
             prev = KindId(kind.namespace, kind.name, kind.version - 1)
-            if str(prev) in kinds and migrations.get(prev) is None:
-                problems.append(f"{prev}: no migration to {text}")
+            if str(prev) in kinds:
+                if migrations.get(prev) is None:
+                    problems.append(f"{prev}: no migration to {text}")
+            elif any(
+                (k.namespace, k.name) == (kind.namespace, kind.name) and k.version < kind.version
+                for k in map(KindId.parse, kinds)
+            ):
+                problems.append(f"{text}: no {prev} in the registry")
     for origin in migrations.kinds():
         nxt = str(KindId.parse(origin).next())
         if origin not in kinds:
@@ -134,10 +142,18 @@ def _example_problems(registry: Any, migrations: Migrations, origin: str, nxt: s
         return []
     out = []
     for i, example in enumerate(examples):
+        if not isinstance(example, dict) or example.get("kind") != origin:
+            kind = example.get("kind") if isinstance(example, dict) else None
+            out.append(f"{origin}: examples/{i} has kind {kind!r}, not {origin}")
+            continue
         try:
             migrate(example, nxt, registry, migrations)
         except MigrationError as exc:
-            out.append(f"{origin}: examples/{i} does not migrate to {nxt}: {exc.code} (step {exc.step})")
+            detail = ""
+            if exc.errors:
+                first = exc.errors[0]
+                detail = f" at {first.path!r}: {first.code}"
+            out.append(f"{origin}: examples/{i} does not migrate to {nxt}: {exc.code} (step {exc.step}){detail}")
         except SchemaError as exc:
             out.append(f"{origin}: examples/{i} does not migrate to {nxt}: {exc}")
     return out

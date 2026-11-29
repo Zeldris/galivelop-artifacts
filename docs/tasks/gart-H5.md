@@ -29,10 +29,15 @@ consumidor, y valida la entrada y la salida de cada paso contra el `Registry`. `
 - **`check_migrations(registry, migrations) -> None`** (Q-31 a): `SchemaError` con un problema por línea, en orden
   estable, si:
   - un kind `/n+1` del registro (n+1 ≥ 1, también `/1` desde `/0`) cuyo `/n` está en el registro no tiene migración;
+  - un kind `/n` (n ≥ 1) no tiene `/n-1` en el registro pero sí alguna versión menor del mismo `ns.nombre`: hueco
+    (`<kind>: no <ns.nombre/n-1> in the registry`); una historia que empieza más arriba no es hueco;
+  - un archivo de esquema ilegible (`Registry.unreadable()`): `<archivo>: cannot read the schema`;
   - una migración sale de un kind que no está en el registro o su `/n+1` no está;
   - un elemento de `examples` (anotación de primer nivel) del esquema `/n` no migra a `/n+1` (el código y el paso del
     `MigrationError` en la línea).
 - **`Registry.kinds()`**: los textos `KindId` del registro, ordenados (lo usa `check_migrations`).
+- **`Registry.unreadable()`**: los archivos de la carpeta que no se pudieron leer, ordenados.
+- `migrate` acepta `to` como texto o como `KindId`; un `example` de otro kind que el de origen es un problema.
 - Exportados en `gart/__init__.py`: `Migrations`, `MigrationError`, `migrate`, `check_migrations`.
 
 ## Pasos

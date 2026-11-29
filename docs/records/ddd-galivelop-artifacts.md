@@ -91,9 +91,10 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
 
 ## 4. Modelo
 
-- **Raíz del agregado:** `Registry`. Todo alta de esquema o migración pasa por él y comprueba las invariantes.
+- **Raíz del agregado:** `Registry`. Todo alta de esquema pasa por él y comprueba las invariantes. Las migraciones no se registran en él: el
+  consumidor las da en una tabla `Migrations`, que se pasa a `migrate` y `check_migrations`.
 - **Entidad:** `ArtifactKind`, con `KindId`, `Schema`, `Fingerprint`, estado (`provisional` o `stable`) y su
-  `Migration` hacia `/n+1`, si existe.
+  `Migration` hacia `/n+1`, si existe (la da la tabla `Migrations`, no el `Registry`).
 - **Objetos de valor:** `KindId`, `Schema`, `ValidationError`, `JsonPointer`, `Migration`, `CanonicalJson`, `Meta`,
   `ContentHash`, `ArtifactRef`, `VendorManifest`.
 - **Servicios:**

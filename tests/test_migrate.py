@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from gart import MigrationError, Migrations, SchemaError, check_migrations, migrate
+from gart.kind_id import KindId
 from gart.migrate import MIGRATE_CODES
 from gart.registry import Registry
 
@@ -167,6 +168,11 @@ class MigrateTest(Base):
         )
         self.assertTrue(e.errors)
 
+    def test_target_as_kind_id(self):
+        r = self.chain()
+        out = migrate({"kind": "shop.order/1", "price": 5}, KindId.parse("shop.order/2"), r, Migrations({"shop.order/1": up1}))
+        self.assertEqual(out["kind"], "shop.order/2")
+
     def test_missing_schema_is_schema_error(self):
         r = self.chain()
         with self.assertRaisesRegex(SchemaError, "unknown schema: 'shop.order/9'"):
@@ -228,8 +234,56 @@ class CheckMigrationsTest(Base):
         self.put("order2", order(2, ["total"]))
         self.assertEqual(
             self.problems(Registry(self.dir), {"shop.order/1": up1}),
-            ["shop.order/1: examples/0 does not migrate to shop.order/2: migrate.input_invalid (step None)"],
+            ["shop.order/1: examples/0 does not migrate to shop.order/2: migrate.input_invalid (step None) at '': required"],
         )
+
+    def test_example_with_other_kind(self):
+        self.put("order1", order(1, ["price"], [{"kind": "shop.order/2"}, "text"]))
+        self.put("order2", order(2, ["total"]))
+
+        def boom(a):
+            raise ValueError("no")
+
+        self.assertEqual(
+            self.problems(Registry(self.dir), {"shop.order/1": boom}),
+            [
+                "shop.order/1: examples/0 has kind 'shop.order/2', not shop.order/1",
+                "shop.order/1: examples/1 has kind None, not shop.order/1",
+            ],
+        )
+
+    def test_output_invalid_line_has_first_error(self):
+        self.put("order1", order(1, ["price"], [{"kind": "shop.order/1", "price": 1}]))
+        self.put("order2", order(2, ["total"]))
+
+        def bad(a):
+            a["kind"] = "shop.order/2"
+            return a
+
+        self.assertEqual(
+            self.problems(Registry(self.dir), {"shop.order/1": bad}),
+            ["shop.order/1: examples/0 does not migrate to shop.order/2: migrate.output_invalid "
+             "(step shop.order/1) at '': required"],
+        )
+
+    def test_unreadable_schema_is_reported(self):
+        self.put("order1", order(1, []))
+        (self.dir / "broken.schema.json").write_text("{nope", encoding="utf-8")
+        self.assertEqual(
+            self.problems(Registry(self.dir), {}), ["broken.schema.json: cannot read the schema"]
+        )
+
+    def test_version_gap(self):
+        self.put("a", order(1, []))
+        self.put("c", order(3, []))
+        self.assertEqual(
+            self.problems(Registry(self.dir), {}), ["shop.order/3: no shop.order/2 in the registry"]
+        )
+
+    def test_history_starting_higher_is_not_a_gap(self):
+        self.put("b", order(2, []))
+        self.put("c", order(3, []))
+        check_migrations(Registry(self.dir), Migrations({"shop.order/2": up2}))
 
     def test_order_is_stable(self):
         self.put("a", order(1, []))
@@ -253,3 +307,12 @@ class RegistryKindsTest(Base):
         self.put("b", order(2, []))
         self.put("a", order(10, []))
         self.assertEqual(Registry(self.dir).kinds(), ["shop.order/10", "shop.order/2"])
+
+
+class RegistryUnreadableTest(Base):
+    def test_unreadable_sorted(self):
+        self.put("a", order(1, []))
+        (self.dir / "z.schema.json").write_text("{", encoding="utf-8")
+        (self.dir / "b.schema.json").write_text("[1,", encoding="utf-8")
+        self.assertEqual(Registry(self.dir).unreadable(), ["b.schema.json", "z.schema.json"])
+        self.assertEqual(Registry(self.dir).kinds(), ["shop.order/1"])

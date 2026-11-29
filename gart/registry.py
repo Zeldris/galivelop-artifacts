@@ -123,6 +123,11 @@ class Registry:
         """The `KindId` texts of the schemas of the folder, sorted."""
         return sorted(self._kinds())
 
+    def unreadable(self) -> list[str]:
+        """The file names of the folder that could not be read as schemas, sorted."""
+        self._kinds()
+        return sorted(self._unreadable)
+
     def schema(self, key: str) -> dict:
         """A copy of the checked schema called `key` (a name or a `KindId` text)."""
         return copy.deepcopy(self._checked_raw(key))
