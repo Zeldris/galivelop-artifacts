@@ -180,3 +180,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: b: los subesquemas booleanos son JSON Schema estándar y gimg, gvoice y gdev los fijan con tests (test_false_schema); oi los rechaza porque su check exige dict, y sus 84 esquemas no los usan, así que admitirlos no rompe a oi. Se apunta como excepción en gart.diff/0
 - Answer: b
 - Answered: 2026-11-29
+
+## Q-21
+- Refs: gart-H3
+- Status: open
+- Asked: 2026-11-29
+- Question: Test de la inv. 8 (los esquemas actuales de cada copia pasan check_schema; hoy 113 de 120, los 7 de gvoice con $ref a archivo hermano esperan a H4): a) copiar los esquemas a tests/copies/schemas/ como datos fijos (~600 KB, 120 archivos) y probarlos en el CI; b) test que lee los clones locales y se salta sin ellos (el CI no los tiene), con la medida apuntada, y la prueba permanente pasa a cada consumidor en gart-H7/H8; c) otra
+- Recommendation: b: copiar 120 esquemas (~600 KB) como datos de test envejece en cuanto un consumidor cambia uno, y en gart-H7/H8 cada consumidor corre sus esquemas contra su copia de gart en su propio CI, que es la garantía buena; hasta entonces basta el test que salta sin los clones, la medida apuntada (113 de 120, los 7 restantes por H4) y una línea en el plan de H8

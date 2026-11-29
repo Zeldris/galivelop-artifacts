@@ -30,3 +30,14 @@ mecánico, C palabra clave que se añade (paso 3), D de otro hito, E diferencia 
 
 gimg 6 (`maxProperties`, `dependentRequired`), gvoice 9 (`allOf`, `if/then/else`; 6 con `$ref` a archivo hermano: H4),
 gdev 21 y oi 84 sin nada fuera del subconjunto.
+
+## Paso 5: esquemas reales contra `check_schema` (2026-11-29, gart en c62176b)
+
+| Copia | Esquemas | Pasan | No pasan |
+|---|---:|---:|---|
+| gimg | 6 | 6 | — |
+| gvoice | 9 | 2 | 7: `$ref` a `common.schema.json` (archivo hermano, gart-H4) |
+| gdev | 21 | 21 | — |
+| oi | 84 | 84 | — |
+
+Medido en local sobre los clones (commits de `gart.diff/0`); el CI no tiene los repos.
