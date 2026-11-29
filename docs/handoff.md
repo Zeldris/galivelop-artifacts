@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H3 hecho ([`docs/tasks/gart-H3.md`](tasks/gart-H3.md)): §6 ampliado (Q-18 a, ADR 0015), `gart.diff/0` con 16 filas (Q-19 b, Q-20 b), los 174 tests de las cuatro copias en `tests/copies/` contra gart (sin fallos esperados; saltados solo los de H4, H6 y los propios de oi), esquemas reales 113 de 120 (Q-21 b). Revisión del bloque cerrada (e313b7d, `Findings: 1`; 5 leves a pendientes). Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit `docs(gart-H3): gart-H3 cerrado` |
-| **Siguiente paso** | gart-H4 (`Registry`: carpetas locales, `$ref` entre esquemas y fingerprints); Q-17 sigue abierta para gart-H10 |
+| **Fase / tarea** | gart-H4 empezado (`Registry`): leídas las cuatro copias (solo gvoice resuelve `$ref` a archivo hermano; ninguna tiene fingerprints ni registro de tipos); Q-22 a Q-25 abiertas (nombre en el registro, `$ref` hermano, cierre del fingerprint, namespace). gart-H3 hecho ([`docs/tasks/gart-H3.md`](tasks/gart-H3.md)). Presupuesto de compactaciones: 1 |
+| **Último punto estable** | el commit `docs(gart-H4): preguntas Q-22 a Q-25 del Registry` |
+| **Siguiente paso** | con las respuestas a Q-22..Q-25, escribir `docs/tasks/gart-H4.md` y repartir los pasos; Q-17 sigue abierta para gart-H10 |
 | **Check** | verde: 307 tests (19 saltados con los clones), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
