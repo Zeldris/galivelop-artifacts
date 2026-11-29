@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H5 (migraciones) hecho: `gart/migrate.py` y `Registry.kinds()`, 27 tests nuevos. gart-H10 hecho. Presupuesto de compactaciones: 1 |
+| **Fase / tarea** | gart-H6 (catálogo es/en y CLI): preguntas Q-32 a Q-36 abiertas antes de empezar. Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H5): arreglos de la revisión del bloque` |
-| **Siguiente paso** | fase 2 del bloque gart-H5 (gw-opt-tokens y retro) o gart-H6 |
+| **Siguiente paso** | respuestas a Q-32 a Q-36, luego ficha `docs/tasks/gart-H6.md` y reparto |
 | **Check** | verde: 395 tests (7 saltados con los clones), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
