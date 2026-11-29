@@ -27,6 +27,9 @@ class CommonTest(unittest.TestCase):
         check_schema(self.reg.schema("gart.common.0"), registry=self.reg)
         self.reg.check()
 
+    def test_found_by_kind_id(self):
+        self.assertEqual(self.reg.schema("gart.common/0"), self.reg.schema("gart.common.0"))
+
     def test_content_hash(self):
         self.assertEqual(self.errors("ContentHash", H), [])
         for bad in ("sha256:" + "A" * 64, "sha256:" + "a" * 63, "sha256:" + "a" * 64 + "\n", "md5:" + "a" * 64, 5):
