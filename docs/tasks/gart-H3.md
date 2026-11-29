@@ -27,8 +27,9 @@ cada diferencia entre copias está en `gart.diff/0` con su caso de test (inv. 8:
 4. [x] Tests de las copias portados a `tests/copies/test_<copia>.py`, contra `gart.schema`. Lo que es de otro hito
    (`$ref` a archivo hermano y `load_schema`: H4; mensajes y `format_error`: H6; API propia de oi) se salta con
    `skipTest` que nombra la fila de `gart.diff/0` y el hito.
-5. [ ] Los esquemas actuales de cada copia pasan `check_schema` (inv. 8), salvo los que usan `$ref` a archivo hermano
-   (H4), apuntados.
+5. [x] Los esquemas actuales de cada copia pasan `check_schema` (inv. 8), salvo los que usan `$ref` a archivo hermano
+   (H4), apuntados. Test `tests/copies/test_real_schemas.py`: lee los clones locales y se salta sin ellos (Q-21 b); la prueba
+   permanente pasa al CI de cada consumidor en gart-H7/H8 (113 de 120 hoy).
 
 ## Fuera
 

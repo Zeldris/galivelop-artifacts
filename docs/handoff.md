@@ -9,10 +9,10 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
-| **Fase / tarea** | gart-H3 en curso ([`docs/tasks/gart-H3.md`](tasks/gart-H3.md)): Q-18 a, el §6 admite `allOf`, `if/then/else`, `maxProperties` y `dependentRequired` (ADR 0015). Paso 1 hecho ([`docs/records/gart-H3-inventario.md`](records/gart-H3-inventario.md)); paso 3 hecho (28a72c3); paso 2 hecho (fd108dd: `gart.diff/0`, 16 filas, guarda E1); paso 4 hecho (1b941c4: 174 tests en `tests/copies/`, 42 saltados por hito, 0 fallos esperados); Q-19 b y Q-20 b: `$ref "#"` y subesquemas booleanos se admiten como excepciones en `gart.diff/0`. gart-H12 hecho y revisado. Presupuesto de compactaciones: 1 |
+| **Fase / tarea** | gart-H3 en curso ([`docs/tasks/gart-H3.md`](tasks/gart-H3.md)): Q-18 a, el §6 admite `allOf`, `if/then/else`, `maxProperties` y `dependentRequired` (ADR 0015). Paso 1 hecho ([`docs/records/gart-H3-inventario.md`](records/gart-H3-inventario.md)); paso 3 hecho (28a72c3); paso 2 hecho (fd108dd: `gart.diff/0`, 16 filas, guarda E1); paso 4 hecho (1b941c4: 174 tests en `tests/copies/`, 42 saltados por hito, 0 fallos esperados); paso 5 hecho (Q-21 b: 113 de 120 esquemas reales pasan, los 7 de gvoice esperan a H4); falta la revisión del bloque, en un subagente; Q-19 b y Q-20 b: `$ref "#"` y subesquemas booleanos se admiten como excepciones en `gart.diff/0`. gart-H12 hecho y revisado. Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H12): _emit iterativo y profundidad medida antes de parsear` |
-| **Siguiente paso** | gart-H3 paso 5 (esquemas de cada copia contra `check_schema`) y revisión del bloque (1802 líneas desde el último `Findings:`) |
-| **Check** | verde: 305 tests (42 saltados), doctor sin FAIL, ci-local válido |
+| **Siguiente paso** | revisión del bloque desde e6473b9 (en curso) y sus arreglos, con `Findings:`; luego cerrar gart-H3 |
+| **Check** | verde: 307 tests (42 saltados; 4 más sin los clones), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
 
