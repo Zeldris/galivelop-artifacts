@@ -165,14 +165,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-19
 - Refs: gart-H3
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: E8, $ref "#" (la raíz): gart lo admite, gimg y gdev lo rechazan (exigen "#/"). a) se rechaza (gana la más estricta, ADR 0005); b) se admite y se apunta como excepción en gart.diff/0
 - Recommendation: b: la regla de ADR 0005 apunta a rechazar, pero ningún esquema real usa $ref "#" y un esquema recursivo desde la raíz es legítimo; rechazarlo solo copia una limitación de gimg/gdev (exigen "#/" porque su resolver no trata la raíz), no una regla de validación. Se apunta en gart.diff/0 como excepción con su motivo
+- Answer: b
+- Answered: 2026-11-29
 
 ## Q-20
 - Refs: gart-H3
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: E10, subesquemas booleanos (true/false): gart, gimg, gvoice y gdev los admiten; oi los rechaza. a) se rechazan (gana la más estricta); b) se admiten y se apunta como excepción en gart.diff/0
 - Recommendation: b: los subesquemas booleanos son JSON Schema estándar y gimg, gvoice y gdev los fijan con tests (test_false_schema); oi los rechaza porque su check exige dict, y sus 84 esquemas no los usan, así que admitirlos no rompe a oi. Se apunta como excepción en gart.diff/0
+- Answer: b
+- Answered: 2026-11-29

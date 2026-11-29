@@ -22,7 +22,7 @@ cada diferencia entre copias está en `gart.diff/0` con su caso de test (inv. 8:
    ([`docs/records/gart-H3-inventario.md`](../records/gart-H3-inventario.md)).
 2. [ ] `gart.diff/0`: esquema `gart/schemas/gart.diff.0.schema.json`, tabla `docs/records/gart.diff.json` y un test
    que la valida y comprueba que cada fila nombra un test existente.
-3. [ ] `allOf`, `if`/`then`/`else` (de gvoice), `maxProperties`, `dependentRequired` (de gimg) en `gart/schema.py`,
+3. [x] `allOf`, `if`/`then`/`else` (de gvoice), `maxProperties`, `dependentRequired` (de gimg) en `gart/schema.py`,
    con sus tests.
 4. [ ] Tests de las copias portados a `tests/copies/test_<copia>.py`, contra `gart.schema`. Lo que es de otro hito
    (`$ref` a archivo hermano y `load_schema`: H4; mensajes y `format_error`: H6; API propia de oi) se salta con
