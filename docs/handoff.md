@@ -11,7 +11,7 @@
 | **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
 | **Fase / tarea** | gart-H4 hecho ([`docs/tasks/gart-H4.md`](tasks/gart-H4.md)): `gart/registry.py`, `$ref` a hermanos, fingerprints del cierre (ADR 0016); los tests de las copias de H4 corren (7 saltados de 338: H6 y API de oi); 120 esquemas reales pasan el `Registry`. Revisión del bloque cerrada (`Findings: 1`; 5 leves a pendientes). Presupuesto de compactaciones: 1 |
 | **Último punto estable** | el commit `fix(gart-H4): un esquema ilegible no rompe la búsqueda por KindId` |
-| **Siguiente paso** | gart-H10 (`ArtifactRef`, `gart.common/0` y `License`); antes, Q-17 (sigue abierta) |
+| **Siguiente paso** | gart-H10 (`ArtifactRef`, `gart.common/0` y `License`): Q-17 a (lista SPDX corta, sin expresiones, autor obligatorio) |
 | **Check** | verde: 338 tests (7 saltados con los clones), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
