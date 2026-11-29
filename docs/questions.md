@@ -284,35 +284,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-32
 - Refs: gart-H6
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H6: ¿forma y claves del catálogo? a) JSON planos gart/locales/{es,en}.json con str.format y claves schema.<code>, <code> de las excepciones y cli.*; b) un dict en Python; c) otra
 - Recommendation: a: gart/locales/{es,en}.json planos con marcadores de str.format, como gimg/gvoice/gdev (mismos textos y {path}, {name}, {expected}: las copias de los consumidores no cambian de mensajes); clave schema.<code> para un ValidationError (también schema.ref.*), el .code tal cual para las excepciones (canon.*, kind_id.*, migrate.*) y cli.* para los textos de la CLI; un test comprueba la inv. 5 (mismas claves y marcadores) y que cada código de CODES, MIGRATE_CODES, canon y kind_id tiene su clave
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-33
 - Refs: gart-H6
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H6: ¿API y elección de idioma? a) gart/i18n.py: t() y format_error(err, lang=None); --lang > GART_LANG > locale > en; b) sin variables de entorno, solo parámetro; c) otra
 - Recommendation: a: gart/i18n.py con t(key, lang=None, **params) y format_error(err, lang=None) como las copias; idioma: parámetro, luego GART_LANG, luego LC_ALL/LC_MESSAGES/LANG (es* → es), por defecto en; clave que falta → la del en y si no la clave misma (la inv. 5 lo hace imposible en gart, pero no rompe a quien copie un catálogo viejo)
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-34
 - Refs: gart-H6
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H6: ¿qué errores se traducen? a) ValidationError, MigrationError, CanonError y KindIdError (los dos últimos ganan .params); SchemaError sigue en inglés sin código; b) también SchemaError, con códigos nuevos; c) otra
 - Recommendation: a: CanonError y KindIdError ganan .params (dict, por defecto {}; p. ej. {'key': ...} en canon.duplicate_key) para que el catálogo pueda decir lo mismo que el texto inglés actual sin romper la firma; SchemaError se queda sin código y en inglés (es un error del autor del esquema, no de los datos; la CLI lo imprime tal cual) y se apunta en pendientes por si un consumidor lo pide
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-35
 - Refs: gart-H6
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H6: ¿forma de la CLI? a) python3 -m gart, órdenes validate/migrate/list/show/hash/ref/fingerprints, --schemas, --lang con prescan, --json, salida 0/1/2; vendor en H11; b) otra lista u otros códigos de salida
 - Recommendation: a: python3 -m gart (gart/__main__.py y gart/cli.py con main(argv=None) -> int), sin pyproject todavía (los consumidores copian el paquete, H11); órdenes de este hito: validate, migrate, list, show, hash, ref y fingerprints [--write|--check] (la que pidió gart-H4 para fingerprints.json); vendor queda para gart-H11; --schemas DIR (por defecto la carpeta gart/schemas del paquete), --lang es|en con prescan para que la ayuda salga en ese idioma, --json para salida de máquina; salida 0 bien, 1 datos inválidos o comprobación fallida, 2 uso o SchemaError
+- Answer: a
+- Answered: 2026-11-29
 
 ## Q-36
 - Refs: gart-H6
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H6: ¿cómo recibe gart migrate las migraciones, que son funciones Python? a) --migrations modulo:NOMBRE importa un Migrations nombrado por el usuario; b) sin gart migrate en la CLI por ahora; c) otra
 - Recommendation: a: gart migrate <archivo> --to <kind> --migrations paquete.modulo:NOMBRE importa un objeto Migrations que el usuario nombra a mano (código suyo, explícito: no se importa nada de la carpeta de esquemas, Q-28); sin --migrations, solo vale --to igual al kind actual y si no da migrate.missing; b) gart migrate fuera de la CLI hasta que un consumidor lo pida
+- Answer: a
+- Answered: 2026-11-29
