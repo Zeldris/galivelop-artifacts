@@ -31,3 +31,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H6 revisión (leve): `verify_ref` pone `actual: None` cuando el artefacto no es canónico y `schema.ref.hash_mismatch` dice «hashes to "None"»; texto o código propio para ese caso
 - gart-H6 revisión (leve, anterior al bloque): `_check_int` hace `str(value)` de un entero de más de 4300 cifras y sale un `ValueError` normal en vez de `CanonError`; describir el valor por su longitud en bits o recortado (`gart/canon.py`)
 - gart-H6 revisión (a decidir): `format_error` de un `ValidationError` imprime `/` tanto para la raíz como para la clave `""` de la raíz (`err.path or "/"`, como pidió la ficha)
+- gart_api revisión (leve): no muestra `__all__` ni las reexportaciones de `gart/__init__.py` (la superficie del `import gart`)
+- gart_api revisión (leve): la forma `A_CODES, B_CODES = (...), (...)` no se imprime y los valores no texto de un `*CODES` se descartan sin aviso
+- gart_api revisión (leve): `./gart/schema.py`, una ruta absoluta o `gart\schema.py` dan «unknown module»; `schema schema` imprime dos veces (normalizar con `Path(a).stem` y `dict.fromkeys`)
+- gart_api revisión (leve): sin test de la rama `frozenset(...)` (hoy muerta) y un `SyntaxError` en un módulo de gart sale como traza; capturarlo con `gart_api: cannot parse ...` y salida 1
