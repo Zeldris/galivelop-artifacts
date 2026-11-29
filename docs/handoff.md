@@ -8,23 +8,23 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `ccr-c6c4e060-0l41l0` (sesión en la nube; sale de `claude/arranque`) |
-| **Fase / tarea** | gart-H9 cerrado y bloque revisado (3 hallazgos aplicados, 4 leves en `docs/records/pending.md`); Q-15 a aplicada (floats ≥ 2^53 rechazados). Antes: bloque gart-H1/H2 revisado (10 hallazgos aplicados, 4 leves en `docs/records/pending.md`). Presupuesto de compactaciones: 0 |
-| **Último punto estable** | el commit `feat(gart-H9)` |
-| **Siguiente paso** | PR #1 (https://github.com/Zeldris/galivelop-artifacts/pull/1) abierto con la marca de 39bb1bb: fusionar con el CI en verde; luego gart-H12 (barrido de `gart/canon.py`) y gart-H3 |
-| **Check** | verde tras los arreglos de la revisión (unittest, doctor sin FAIL, ci-local) |
+| **Rama** | `claude/gart-H12` (sale de `main` tras fusionar el PR #1) |
+| **Fase / tarea** | gart-H12 hecho (commit 8eb91af): subclases en `_emit`, `canon.depth`, rutas en `loads_strict`, vectores de rechazo con motivo y vector RFC 8785 §3.2.2. PR #1 (gart-H1, H2, H9) fusionado en `main`. Presupuesto de compactaciones: 0 |
+| **Último punto estable** | el commit `fix(gart-H12)` 8eb91af |
+| **Siguiente paso** | revisar el bloque gart-H12 (diff contra `origin/main`, trivial o no según `review-scope.py --trivial`); luego gart-H3 (Q-17 abierta antes de gart-H10) |
+| **Check** | verde: 92 tests, doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
 
-gart-H1, H2 y H9 con sus revisiones y la retro 2026-11-27, por pull request (Q-16 a, confirmado por la persona el 2026-11-27).
+gart-H12 (y lo que siga en esta rama), por pull request.
 
 ## Hecho (5 últimas)
 
-1. 2026-11-27 — Fase 1 hacia `main` (diff desde 3326968): sin graves ni medios, 2 leves a pendientes; docs de la inv. 9 y ADR 0007 al día (floats ≥ 2^53).
-2. 2026-11-27 — Revisión del bloque gart-H9: entero enorme y sustitutos sueltos rechazados por `loads_strict` como CanonError, motivos de test no vacíos; 4 leves apuntados.
-3. 2026-11-27 — gart-H9: `gart/canon.py` (`CanonError`, `loads_strict`, `canonical_bytes` JCS, `content_hash`, `file_hash`), vectores en `tests/vectors/canon.json` y 16 tests.
-4. 2026-11-27 — Revisión del bloque gart-H1/H2: 10 arreglos (KindId ida y vuelta y versión enorme, `$ref` a no-esquema, raíz `""`, orden por (ruta, código), propertyNames con causa, números enormes); 4 leves apuntados.
-5. 2026-11-27 — gart-H2: `gart/schema.py` (`SchemaError`, `ValidationError`, `check_schema`, `validate`), portado de gvoice; 56 tests.
+1. 2026-11-29 — gart-H12: barrido de `gart/canon.py` (5 leves de gart-H9 cerrados, 3 tests nuevos y vectores).
+2. 2026-11-27 — Fase 1 hacia `main` (diff desde 3326968): sin graves ni medios, 2 leves a pendientes; docs de la inv. 9 y ADR 0007 al día (floats ≥ 2^53).
+3. 2026-11-27 — Revisión del bloque gart-H9: entero enorme y sustitutos sueltos rechazados por `loads_strict` como CanonError, motivos de test no vacíos; 4 leves apuntados.
+4. 2026-11-27 — gart-H9: `gart/canon.py` (`CanonError`, `loads_strict`, `canonical_bytes` JCS, `content_hash`, `file_hash`), vectores en `tests/vectors/canon.json` y 16 tests.
+5. 2026-11-27 — Revisión del bloque gart-H1/H2: 10 arreglos (KindId ida y vuelta y versión enorme, `$ref` a no-esquema, raíz `""`, orden por (ruta, código), propertyNames con causa, números enormes); 4 leves apuntados.
 
 ## Pendiente
 
