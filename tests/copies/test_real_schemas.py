@@ -1,15 +1,15 @@
-"""Inv. 8: the current schemas of each copy pass `gart.schema.check_schema` (gart-H3, Q-21 b).
+"""Inv. 8: the current schemas of each copy pass `Registry` (gart-H3, gart-H4, Q-21 b).
 
 Reads the local clones next to this repo (or under `GART_COPIES`) and skips a copy whose clone is missing, so the CI
 (which has no clones) skips it. The lasting check moves to each consumer's own CI in gart-H7/H8. Measured result:
 docs/records/gart-H3-inventario.md (paso 5).
 """
 
-import json
 import unittest
 from pathlib import Path
 
-from gart.schema import SchemaError, check_schema
+from gart.registry import Registry
+from gart.schema import SchemaError
 from tests.copies import BASE  # gart: one place for the clone path
 
 COPIES = {
@@ -18,39 +18,38 @@ COPIES = {
     "gdev": "galivelop-developer/gdev/schemas",
     "oi": "galivelop-client-catcher/opportunity_intel/schemas",
 }
-# What gart cannot check yet, by milestone: a `$ref` to a sibling file is the Registry's (gart-H4).
-LATER = {"gart-H4": "is not local"}
 
 
 def failures(folder: Path) -> dict:
+    """{file name: error} of every schema the Registry of `folder` rejects."""
     out = {}
-    for path in sorted(folder.rglob("*.json")):
+    reg = Registry(folder)
+    for name in reg.names():
         try:
-            check_schema(json.loads(path.read_text(encoding="utf-8")))
+            reg.schema(name)
         except SchemaError as exc:
-            out[path.name] = str(exc)
+            out[f"{name}.schema.json"] = str(exc)
     return out
 
 
+def unreachable(folder: Path) -> list:
+    """Schema files the Registry does not list (subfolders, names it does not accept)."""
+    listed = {f"{n}.schema.json" for n in Registry(folder).names()}
+    return sorted(str(p.relative_to(folder)) for p in folder.rglob("*.schema.json")
+                  if str(p.relative_to(folder)) not in listed)
+
+
 class RealSchemaTests(unittest.TestCase):
-    def test_each_copy_passes_check_schema(self):
+    def test_each_copy_passes_the_registry(self):
         for copy, rel in COPIES.items():
             with self.subTest(copy=copy):
                 folder = BASE / rel
                 if not folder.is_dir():
                     self.skipTest(f"no local clone of {copy} at {folder}")
-                self.assertTrue(any(folder.rglob("*.json")), f"{folder} has no schemas")
-                unexpected = {
-                    name: msg for name, msg in failures(folder).items()
-                    if not any(mark in msg for mark in LATER.values())
-                }
-                self.assertEqual(unexpected, {}, f"{copy}: schemas gart rejects")
-
-    def test_later_marks_match_the_real_error(self):
-        # The skip mark must be the reason gart gives, or the test above would excuse any failure.
-        with self.assertRaises(SchemaError) as cm:
-            check_schema({"$ref": "common.schema.json#/$defs/name"})
-        self.assertIn(LATER["gart-H4"], str(cm.exception))
+                self.assertTrue(Registry(folder).names(), f"{folder} has no schemas")
+                self.assertEqual(unreachable(folder), [], f"{copy}: schemas the Registry does not see")
+                self.assertEqual(failures(folder), {}, f"{copy}: schemas gart rejects")
+                # gart: no `check()`: the copies have no fingerprints.json yet (gdev has the stable `gdev.event/1`); gart-H8
 
 
 if __name__ == "__main__":

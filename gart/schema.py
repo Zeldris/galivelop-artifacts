@@ -7,7 +7,7 @@ decision Q-18 a, ADR 0015):
 - `maxProperties`, `dependentRequired`: from gimg (galivelop-image-generator@9dfd9a5), with codes `maxProperties` and
   `dependentRequired` (params `name`: the missing property, `trigger`: the property that needs it).
 Dropped:
-- `load_schema`, the schemas folder and its cache: they belong to the `Registry` (gart-H4). `$ref` to a sibling file is resolved through
+- `load_schema`, the schemas folder and its cache: they live in `gart.registry.Registry` (`Registry(folder).schema(name)`, gart-H4). `$ref` to a sibling file is resolved through
   a `registry` (`check_schema(schema, registry)`, `validate(..., registry)`); without one it is "not local".
 - i18n and `format_error`: messages come with the catalog (gart-H6); `code` and `params` are the stable contract.
 Added from opportunity_intel: `enum` must be a non-empty list, and errors come in a stable order (by path, then code).

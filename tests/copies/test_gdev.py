@@ -3,9 +3,14 @@
 Source: galivelop-developer/tests/test_schema.py at ad325f1 (read-only copy).
 Skips name the milestone that owns what they test; `# gart-H6` marks dropped format_error lines.
 """
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from gart import schema as S
+from gart.registry import Registry  # gart: load_schema is Registry.schema
+from tests.copies import BASE, clone_registry
 
 
 def codes(instance, sch):
@@ -190,10 +195,19 @@ class SchemaCheckTests(unittest.TestCase):
 
 class LoadSchemaTests(unittest.TestCase):
     def test_load_reads_named_file_and_checks_it(self):
-        self.skipTest("gart-H4: load_schema")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "ok.schema.json").write_text(json.dumps({"type": "object"}))
+            (Path(tmp) / "bad.schema.json").write_text(json.dumps({"oneOf": []}))
+            reg = Registry(tmp)  # gart: a Registry over the temp folder instead of patching _SCHEMAS
+            self.assertEqual(reg.schema("ok"), {"type": "object"})  # gart: Registry.schema
+            with self.assertRaises(S.SchemaError) as cm:
+                reg.schema("bad")  # gart: Registry.schema
+            self.assertIn("oneOf", str(cm.exception))
 
     def test_schemas_folder_is_gdev_schemas(self):
-        self.skipTest("gart-H4: load_schema")
+        reg = clone_registry(self, "galivelop-developer", "gdev/schemas")  # gart: the clone's Registry
+        self.assertEqual(reg._folder, BASE / "galivelop-developer" / "gdev" / "schemas")  # gart: folder of the Registry
+        self.assertTrue(reg.names())  # gart: it lists the schemas
 
 
 if __name__ == "__main__":

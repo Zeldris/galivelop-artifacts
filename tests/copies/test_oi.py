@@ -7,6 +7,7 @@ Changed assertions carry `# gart: <what changed>`; skips name the milestone (or 
 import unittest
 
 from gart.schema import SchemaError, check_schema, validate
+from tests.copies import clone_registry
 
 
 def reasons(value, schema):
@@ -178,7 +179,10 @@ class SchemaChecks(unittest.TestCase):
                     check_schema(schema)
 
     def test_load_schema_checks_the_file_and_names_an_unknown_id(self):
-        self.skipTest("gart-H4: load_schema")
+        reg = clone_registry(self, "galivelop-client-catcher", "opportunity_intel/schemas")  # gart: the clone's Registry
+        self.assertEqual(reg.schema("operation")["$id"], "operation")  # gart: Registry.schema
+        with self.assertRaisesRegex(SchemaError, "unknown schema: 'nope'"):
+            reg.schema("nope")  # gart: Registry.schema
 
 
 class OperationContract(unittest.TestCase):

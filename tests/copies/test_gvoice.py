@@ -1,15 +1,22 @@
 """Schema tests of gvoice, run against `gart.schema`.
 
 Source: galivelop-voice-generator/tests/test_schema.py at 1207b3f (read-only copy).
-Skips name the milestone that owns what they test; `# gart-H6` marks dropped format_error lines.
+Skips name the milestone that owns what they test; `# gart-H6` marks dropped format_error lines. The ref and load
+tests run against the local clone's schemas through `Registry` and skip without it.
 """
+import tempfile
 import unittest
+from pathlib import Path
 
 from gart import schema as S
+from gart.registry import Registry  # gart: load_schema is Registry.schema
+from tests.copies import clone_registry
+
+CLONE = ("galivelop-voice-generator", "gvoice/schemas")
 
 
-def codes(instance, sch):
-    return [(e.path, e.code) for e in S.validate(instance, sch)]
+def codes(instance, sch, registry=None):
+    return [(e.path, e.code) for e in S.validate(instance, sch, registry=registry)]  # gart: registry for sibling $ref
 
 
 class TypeTests(unittest.TestCase):
@@ -200,23 +207,54 @@ class SchemaCheckTests(unittest.TestCase):
 
 class RefTests(unittest.TestCase):
     def test_sibling_ref_with_pointer(self):
-        self.skipTest("gart-H4: $ref to a sibling file")
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
+        sch = {"properties": {"k": {"$ref": "common.schema.json#/$defs/key"}}}
+        S.check_schema(sch, registry=reg)  # gart: registry
+        self.assertEqual(codes({"k": "a/b"}, sch, reg), [])  # gart: registry
+        self.assertEqual(codes({"k": "../b"}, sch, reg), [("/k", "pattern")])  # gart: registry
 
     def test_sibling_ref_to_whole_schema(self):
-        self.skipTest("gart-H4: $ref to a sibling file")
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
+        sch = {"properties": {"d": {"$ref": "design-sheet.schema.json"}}}
+        S.check_schema(sch, registry=reg)  # gart: registry
+        self.assertEqual(codes({"d": {"age": "old"}}, sch, reg), [])  # gart: registry
+        self.assertEqual(codes({"d": {"age": 3, "zz": "x"}}, sch, reg),  # gart: registry
+                         [("/d/age", "type"), ("/d/zz", "additionalProperties")])
 
     def test_sibling_ref_inside_sibling_uses_its_own_root(self):
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
         # voice.schema.json refs design-sheet.schema.json and common.schema.json
-        self.skipTest("gart-H4: $ref to a sibling file")
+        self.assertEqual(codes({"reference": {"audio": "/x", "text": "t"}}, {
+            "$ref": "voice.schema.json"}, reg).count(("/reference/audio", "pattern")), 1)  # gart: registry
 
     def test_ref_leaving_the_folder_is_rejected(self):
-        self.skipTest("gart-H4: $ref to a sibling file")
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
+        for ref in ("../x.schema.json", "../../etc/passwd", "/etc/passwd", "sub/a.schema.json",
+                    "..\\x.schema.json", "common.schema.json/../../x"):
+            with self.assertRaises(S.SchemaError) as cm:
+                S.check_schema({"$ref": ref}, registry=reg)  # gart: registry
+            self.assertIn("leaves the schemas folder", str(cm.exception), ref)
 
     def test_non_schema_file_ref_is_rejected(self):
-        self.skipTest("gart-H4: $ref to a sibling file")
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
+        for ref in ("pack.json", "http://x/y.schema.json", "common.schema.json.bak"):
+            with self.assertRaises(S.SchemaError) as cm:
+                S.check_schema({"$ref": ref}, registry=reg)  # gart: registry
+            self.assertIn("not local", str(cm.exception), ref)
 
     def test_ref_that_does_not_resolve(self):
-        self.skipTest("gart-H4: $ref to a sibling file")
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
+        for ref, why in (("nothing.schema.json", "unresolved"),
+                         ("common.schema.json#/$defs/nope", "unresolved")):
+            with self.assertRaises(S.SchemaError) as cm:
+                S.check_schema({"$ref": ref}, registry=reg)  # gart: registry
+            self.assertIn(why, str(cm.exception), ref)
+
+    def test_ref_that_is_not_a_json_pointer(self):
+        # gart: split from the test above: needs no sibling file, so it runs without the clone
+        with self.assertRaises(S.SchemaError) as cm:
+            S.check_schema({"$ref": "#nope"})
+        self.assertIn("JSON pointer", str(cm.exception))
 
     def test_cyclic_ref_is_a_schema_error_not_recursion(self):
         for sch in ({"$defs": {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/a"}},
@@ -264,13 +302,32 @@ class ConditionalTests(unittest.TestCase):
 
 class LoadSchemaTests(unittest.TestCase):
     def test_cached_but_callers_get_their_own_copy(self):
-        self.skipTest("gart-H4: load_schema")
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
+        first = reg.schema("voice")  # gart: Registry.schema
+        first["properties"].clear()
+        first["required"].append("zzz")
+        second = reg.schema("voice")  # gart: Registry.schema
+        self.assertIn("key", second["properties"])
+        self.assertNotIn("zzz", second["required"])
+        self.assertIsNot(second, reg.schema("voice"))  # gart: Registry.schema
 
     def test_load_is_read_once(self):
-        self.skipTest("gart-H4: load_schema")
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
+        # gart: no cache_info: copy the file to a temp folder, read it, delete it, and it still loads
+        with tempfile.TemporaryDirectory() as tmp:
+            src = reg._folder / "pack.schema.json"  # gart: the clone's folder
+            for f in src.parent.glob("*.schema.json"):  # gart: the whole folder, pack refs common
+                (Path(tmp) / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+            once = Registry(tmp)
+            first = once.schema("pack")
+            (Path(tmp) / "pack.schema.json").unlink()
+            self.assertEqual(once.schema("pack"), first)
 
     def test_invalid_names_are_rejected(self):
-        self.skipTest("gart-H4: load_schema")
+        reg = clone_registry(self, *CLONE)  # gart: the clone's Registry
+        for name in ("../pack", "a/b", "", "Pack"):
+            with self.assertRaises(S.SchemaError):
+                reg.schema(name)  # gart: Registry.schema
 
 
 if __name__ == "__main__":

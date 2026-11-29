@@ -20,10 +20,10 @@ resuelve `$ref` a archivo hermano y comprueba los fingerprints de los estables (
    - `registry.fingerprint(KindId)` y `registry.fingerprints()` (el contenido de `fingerprints.json`);
      `registry.check()` (o al cargar) da error por estable sin entrada, con otra huella o entrada sobrante; cambiar un
      byte de un hermano de un estable da error (inv. 2).
-2. [ ] Quitar los `skipTest("gart-H4: ...")` de `tests/copies/` (gvoice 9, gdev 2, oi 1) usando un `Registry` sobre el
+2. [x] Quitar los `skipTest("gart-H4: ...")` de `tests/copies/` (gvoice 9, gdev 2, oi 1) usando un `Registry` sobre el
    clon (se salta sin clon, Q-21 b); `tests/copies/test_real_schemas.py` comprueba cada copia con su `Registry`, sin
    la marca `LATER`; portar el caso `#nope` (pendiente de gart-H3).
-3. [ ] `gart/__init__.py` exporta `Registry`; docstring de `gart/schema.py` al día.
+3. [x] `gart/__init__.py` exporta `Registry`; docstring de `gart/schema.py` al día.
 
 ## Fuera
 
