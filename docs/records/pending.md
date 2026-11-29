@@ -12,3 +12,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H2: un `required` repetido por `$ref` y su hermano da errores duplicados
 - gart-H12 (leve): una surrogate suelta en una clave se informa con la ruta del objeto padre, no la de la clave (`tests/test_canon.py:73` lo fija); o `_pointer(path, key)` o cambiar el docstring
 - gart-H12 (leve): claves subclase de `str` y `dict` con `__getitem__` redefinido no se normalizan (claves duplicadas emitidas); normalizar a `str` puro, rechazar duplicados y leer con `dict.items(value)`
+- gart-H3 (leve): oi informa `additionalProperties` en la ruta del objeto (`$`, param `property`) y gart en la de la clave sobrante (`/z`, `name`); falta su fila en `gart.diff/0` o ampliar N3
+- gart-H3 (leve): el caso `#nope` de `test_ref_that_does_not_resolve` (gvoice) se salta entero por H4 aunque no usa archivo hermano; portarlo aparte en `tests/copies/test_gvoice.py`
