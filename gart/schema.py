@@ -38,6 +38,7 @@ CODES = (
     "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties",
     "dependentRequired", "additionalProperties", "propertyNames", "false",
     "ref.malformed", "ref.artifact_kind", "ref.kind_mismatch", "ref.hash_mismatch",
+    "vendor.manifest", "vendor.modified", "vendor.missing", "vendor.extra",
 )
 TYPES = ("object", "array", "string", "integer", "number", "boolean", "null")
 

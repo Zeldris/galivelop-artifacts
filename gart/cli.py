@@ -1,6 +1,6 @@
 """`python3 -m gart`: the command line of gart (gart-H6, DDD §6).
 
-Commands (`gart vendor` arrives with gart-H11):
+Commands:
 
 - `validate <file>`: the artifact against the schema of its `kind`; one line per error.
 - `migrate <file> --to <kind> [--migrations module:NAME]`: the artifact migrated, as JSON.
@@ -9,13 +9,16 @@ Commands (`gart vendor` arrives with gart-H11):
 - `hash <file> [--bytes]`: the content hash of the JSON, or of the bytes of the file with `--bytes`.
 - `ref <file>`: the `ArtifactRef` of the artifact, as JSON.
 - `fingerprints [--write | --check]`: print, write or check the fingerprints of the stable kinds.
+- `vendor <dest> [--update]`: copy the package to `<dest>/gart/`, with its `VENDOR.json` (gart-H11).
+- `vendor <dest> --foreign DIR --source REPO --version TEXT [--update]`: copy the schemas of DIR to `<dest>/<REPO>/`.
+- `vendor --check <copy>`: the files of the copy against its `VENDOR.json`; one line per file that differs.
 
 Options valid before and after the command: `--lang es|en` (default `gart.i18n.default_lang()`), `--schemas DIR`
 (default: the `schemas` folder of the package), `--owner NS` (the folder is the own folder of namespace NS: a schema of
 another namespace is a `SchemaError`, invariant 12) and `--json`.
 
 Exit codes: 0 fine; 1 invalid data or a failed check (validation errors, invalid JSON, an artifact without a valid
-`kind`, a `MigrationError`, `fingerprints --check` that fails); 2 usage, a `SchemaError` (unknown kind, invalid schema,
+`kind`, a `MigrationError`, `fingerprints --check` or `vendor --check` that fails); 2 usage, a `vendor` destination that exists (without `--update`), a `SchemaError` (unknown kind, invalid schema,
 unreadable folder or file) or migrations that cannot be imported. Results go to stdout, errors to stderr (with
 `--json`, the validation errors go to stdout as a list). `main` always returns the code: the `SystemExit` of argparse
 (`--help` is 0, a usage error 2) is caught and returned.
@@ -37,6 +40,7 @@ from gart.migrate import MigrationError, Migrations, migrate
 from gart.ref import artifact_ref
 from gart.registry import FINGERPRINTS, Registry
 from gart.schema import SchemaError
+from gart.vendor import VendorError, vendor_check, vendor_foreign, vendor_package
 
 DEFAULT_SCHEMAS = Path(__file__).parent / "schemas"
 
@@ -99,6 +103,13 @@ def _parser(lang: str) -> argparse.ArgumentParser:
     group = p.add_mutually_exclusive_group()
     group.add_argument("--write", action="store_true", help=h("cli.help.fp_write"))
     group.add_argument("--check", action="store_true", help=h("cli.help.fp_check"))
+    p = add("vendor")
+    p.add_argument("dest", nargs="?", help=h("cli.help.vendor_dest"))
+    p.add_argument("--check", metavar="COPY", help=h("cli.help.vendor_check"))
+    p.add_argument("--foreign", metavar="DIR", help=h("cli.help.vendor_foreign"))
+    p.add_argument("--source", metavar="REPO", help=h("cli.help.vendor_source"))
+    p.add_argument("--version", metavar="TEXT", help=h("cli.help.vendor_version"))
+    p.add_argument("--update", action="store_true", help=h("cli.help.vendor_update"))
     return parser
 
 
@@ -162,9 +173,8 @@ def _migrations(spec: str, lang: str) -> Migrations:
     return value
 
 
-def _validate(args: Any, registry: Registry, lang: str, as_json: bool) -> int:
-    artifact = _artifact(args.file, lang)
-    errors = registry.validate(artifact, _kind(artifact, lang))
+def _report(errors: list, ok_key: str, lang: str, as_json: bool) -> int:
+    """Print validation errors (stderr, or a JSON list on stdout) or the `ok_key` text; the exit code."""
     if as_json:
         print(_dump([
             {"path": e.path, "code": e.code, "params": e.params, "message": format_error(e, lang)} for e in errors
@@ -173,8 +183,45 @@ def _validate(args: Any, registry: Registry, lang: str, as_json: bool) -> int:
         for e in errors:
             _err(format_error(e, lang))
     else:
-        print(t("cli.valid", lang))
+        print(t(ok_key, lang))
     return 1 if errors else 0
+
+
+def _validate(args: Any, registry: Registry, lang: str, as_json: bool) -> int:
+    artifact = _artifact(args.file, lang)
+    return _report(registry.validate(artifact, _kind(artifact, lang)), "cli.valid", lang, as_json)
+
+
+def _vendor(args: Any, lang: str, as_json: bool) -> int:
+    foreign = (args.foreign, args.source, args.version)
+    if args.check is not None:
+        if args.dest is not None or args.update or any(v is not None for v in foreign):
+            _err(t("cli.vendor.usage_check", lang))
+            return 2
+        return _report(vendor_check(args.check), "cli.vendor.ok", lang, as_json)
+    if args.dest is None:
+        _err(t("cli.vendor.usage_dest", lang))
+        return 2
+    if args.foreign is None and (args.source is not None or args.version is not None) or (
+        args.foreign is not None and (args.source is None or args.version is None)
+    ):
+        _err(t("cli.vendor.usage_foreign", lang))
+        return 2
+    try:
+        if args.foreign is None:
+            manifest = vendor_package(args.dest, update=args.update)
+        else:
+            manifest = vendor_foreign(args.dest, args.foreign, args.source, args.version, update=args.update)
+    except VendorError as exc:
+        _err(t(exc.code, lang, **exc.params))
+        return 2
+    if as_json:
+        print(_dump(manifest))
+    else:
+        where = str(Path(args.dest) / ("gart" if manifest["role"] == "package" else manifest["source"]))
+        print(t("cli.vendor.done", lang, count=len(manifest["files"]), path=where,
+                source=manifest["source"], version=manifest["version"]))
+    return 0
 
 
 def _migrate(args: Any, registry: Registry, lang: str) -> int:
@@ -240,6 +287,8 @@ def _run(args: Any, lang: str, as_json: bool) -> int:
             _err(format_error(exc, lang))
             return 1
         return 0
+    if command == "vendor":
+        return _vendor(args, lang, as_json)
     registry = Registry(getattr(args, "schemas", None) or DEFAULT_SCHEMAS, owner=getattr(args, "owner", None))
     if command == "validate":
         return _validate(args, registry, lang, as_json)

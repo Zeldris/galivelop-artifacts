@@ -182,7 +182,9 @@ versión.
   y para los esquemas ajenos.
 - CLI (`python3 -m gart`, gart-H6): `validate <archivo>`, `migrate <archivo> --to <kind> [--migrations modulo:NOMBRE]`,
   `list`, `show <kind>`, `hash <archivo> [--bytes]`, `ref <archivo>` (imprime el `ArtifactRef`) y
-  `fingerprints [--write|--check]`; `vendor [--check]` llega con gart-H11. Opciones `--lang es|en`, `--schemas DIR`,
+  `fingerprints [--write|--check]`, `vendor <destino> [--update]`, `vendor <destino> --foreign <carpeta> --source <repo>
+  --version <texto>` (copia a `<destino>/<repo>/`) y `vendor --check <copia>`; `vendor --test` llega con el paso 3 de gart-H11.
+  Opciones `--lang es|en`, `--schemas DIR`,
   `--json`; salida 0 bien, 1 datos inválidos o comprobación fallida, 2 uso o `SchemaError`.
 
 **Fuera**
