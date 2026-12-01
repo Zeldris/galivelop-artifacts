@@ -10,8 +10,8 @@
 |---|---|
 | **Rama** | `claude/siguiente-uy3zr4` (sale de `main` tras fusionar el PR #2) |
 | **Fase / tarea** | gart-H11 (kit de copia y namespaces): ficha `docs/tasks/gart-H11.md` con Q-42 a Q-50 contestadas (todas «a»), forma y tres pasos. Presupuesto de compactaciones: 2 |
-| **Último punto estable** | el commit `feat(gart-H11): namespaces, owner en Registry y página de namespaces` (paso 1 hecho; check verde, 464 tests). Pendiente de la persona: los repos de gve, gmod, grun, gforge y gworld en `gart/namespaces.json` son una suposición (pregunta abierta en `docs/questions.md`) |
-| **Siguiente paso** | paso 2 de gart-H11 (esquema `gart.vendor/0`, `__version__`, `gart vendor`, `gart vendor --check` y `vendor_check`) |
+| **Último punto estable** | el commit `feat(gart-H11): gart vendor, vendor --check y vendor_check` (pasos 1 y 2 hechos; check verde, 489 tests; `--foreign` copia a `<destino>/<source>/`; el bloque ya pasa de `changeSize.block` líneas: revisión de bloque con `Findings:` antes de `main`; `red-without-fix.sh` sobre `gart/vendor.py` se hará cuando esté subido, comprobado a mano). Pendiente de la persona: los repos de gve, gmod, grun, gforge y gworld en `gart/namespaces.json` son una suposición (pregunta abierta en `docs/questions.md`) |
+| **Siguiente paso** | paso 3 de gart-H11 (`gart/templates/test_vendor.py`, `gart vendor --test`, test sobre copia temporal, `CHANGELOG.md` y CI en tags `v*`) |
 | **Check** | verde: 449 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
