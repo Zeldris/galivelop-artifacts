@@ -221,6 +221,7 @@ Cada hito, con su commit y su test, es una tarea minable por GVE.
 | gart-H12 | un archivo, más los vectores | Barrido de `gart/canon.py`: los 5 leves de gart-H9 en `docs/records/pending.md` | tests de cada leve | retro 2026-11-27 |
 | gart-H13 | un archivo | Barrido de `gart/schema.py`: sus 6 leves de gart-H2 y gart-H3 en `docs/records/pending.md` | tests de cada leve | retro 2026-11-29 |
 | gart-H14 | un archivo, más los tests | Barrido de `gart/vendor.py`: 5 leves de gart-H11 en `docs/records/pending.md` (`--update` con `rmtree` antes del reemplazo, `--source gart`, `--test` sobre una carpeta, `--test` sobre un symlink, `write_vendor_test` con lista vacía) | un test rojo por leve | retro 2026-12-01 |
+| gart-H15 | un archivo, más los tests | Barrido de `gart/registry.py`: 6 leves de gart-H4 en `docs/records/pending.md` (`_refs` bajo `const`/`enum`/`default`/`examples`, symlinks, `fingerprint()` sin `check_schema`, `sibling()` público, regla del nombre de archivo duplicada, `test_gdev.py:208`) | un test rojo por leve | retro 2026-12-01 (H14) |
 
 **Orden:** gart-H1 → H2 → H9 → H12 → H3 → H4 → H10 → H5 → H6 → H11 → H13 → H7 → H8. El canon y las refs van antes que los
 consumidores porque gmod, grun, gforge y gworld nacen ya con ellos: ninguno de los repos nuevos escribe su propia

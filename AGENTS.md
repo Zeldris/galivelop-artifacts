@@ -8,7 +8,8 @@ en `.claude/skills/` y su configuración en `.claude/gw.json` (solo la lee `.cla
 
 ## Al empezar cualquier sesión
 
-1. Lee la bitácora, `docs/handoff.md`: rama, tarea en curso, qué falta y siguiente paso.
+1. Lee la bitácora, `docs/handoff.md`: rama, tarea en curso, qué falta y siguiente paso. Tras un `/clear` o una compactación el
+   gancho de inicio ya la imprimió: no la releas.
 2. `git fetch origin <rama>`; `python3 .claude/gw/scripts/recover.py --state` dice en «Remote» si vas al día con
    `origin/<rama>`, y el último commit tiene que coincidir con lo que dice la bitácora.
 3. Comprueba que el check está en verde antes de tocar nada: `bash -n .githooks/pre-commit`, `bash -n .githooks/pre-push`, `python3 -m unittest discover -s tests -t .`, `python3 .claude/gw/scripts/doctor.py`, `python3 .claude/gw/scripts/ci-local.py --validate`.
