@@ -93,6 +93,12 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   "texto"` a mitad de tarea y se cierra con `python3 .claude/gw/scripts/handoff.py close-row <rama>` en el último
   commit antes de su PR; no edites a mano la de otra rama.
 - Merge, nunca rebase: las ramas están subidas.
+- **Ramas de versión:** cada tarea va en su rama (`claude/<tema>`) y su pull request va a la rama de la versión en curso,
+  `v/<x.y.z>` (se crea desde `main` al abrir la versión; `v/0.1.0` es la primera). Al cerrar la versión, un segundo pull
+  request lleva `v/<x.y.z>` a `main`. La rama protegida sigue siendo `main` (`protectedBranch`): las tres fases de abajo y
+  la marca de revisión van antes de ese segundo pull request. El de una tarea a `v/<x.y.z>` pide el CI en verde y la
+  revisión de su diff (fase 1); la retro y la marca se hacen una vez por versión. Los PR de tarea se fusionan con
+  confirmación de la persona, como los de `main`.
 - **A `main` solo con confirmación de la persona**, y se apunta en la bitácora. Según `pushToProtected`
   de `.claude/gw.json`, se sube directo (`direct`: `.githooks/pre-push` pide la marca de revisión) o por pull request
   (`pr`: un gancho de Claude Code pide la marca antes de crearlo o fusionarlo; un push directo la sigue pidiendo).
