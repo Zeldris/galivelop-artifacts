@@ -10,8 +10,8 @@
 |---|---|
 | **Rama** | `claude/siguiente-uy3zr4` (sale de `main` tras fusionar el PR #2) |
 | **Fase / tarea** | gart-H11 (kit de copia y namespaces): ficha `docs/tasks/gart-H11.md` con Q-42 a Q-50 contestadas (todas «a»), forma y tres pasos. Presupuesto de compactaciones: 2 |
-| **Último punto estable** | el commit `feat(gart-H11): plantilla del test de copia, vendor --test, CHANGELOG y CI de tags` (pasos 1, 2 y 3 hechos; check verde, 510 tests). `release.yml` sube la tabla como artefacto y no hace push; `docs/releases/0.1.0.vendor.json` y el primer tag los pone la persona. Pendiente de la persona: los repos de gve, gmod, grun, gforge y gworld en `gart/namespaces.json` (Q-51). El bloque pasa de `changeSize.block`: falta la revisión de bloque con `Findings:` |
-| **Siguiente paso** | revisión de bloque de gart-H11 (`/code-review --max-findings all` del diff contra `origin/main`), arreglos con `Findings: <n>` y cierre del hito |
+| **Último punto estable** | el commit `fix(gart-H11): arreglos de la revisión de bloque` (`Findings: 5`; los 10 leves están en `docs/records/pending.md`; check verde, 524 tests). Pasos 1, 2 y 3 hechos y revisados por bloque. `release.yml` sube la tabla como artefacto y no hace push; `docs/releases/0.1.0.vendor.json` y el primer tag los pone la persona. Pendiente de la persona: los repos de gve, gmod, grun, gforge y gworld en `gart/namespaces.json` (Q-51) |
+| **Siguiente paso** | fases 2 y 3 antes de `main`: `gw-opt-tokens` y `retro` (presentar a la persona), `reviewed.sh`, pull request con la skill `pr`; solo con confirmación de la persona |
 | **Check** | verde: 449 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
