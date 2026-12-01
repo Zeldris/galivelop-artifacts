@@ -41,6 +41,7 @@
   "cli.help.commands": "orden",
   "cli.help.lang": "idioma de la salida: es o en (por defecto GART_LANG o la configuración regional)",
   "cli.help.schemas": "carpeta de archivos *.schema.json (por defecto, los esquemas del paquete gart)",
+  "cli.help.owner": "namespace dueño de la carpeta de esquemas: un esquema de otro namespace es un error (por defecto, no se comprueba)",
   "cli.help.json": "imprime el resultado como JSON",
   "cli.help.validate": "valida un artefacto contra el esquema de su kind",
   "cli.help.migrate": "migra un artefacto a una versión posterior de su kind",

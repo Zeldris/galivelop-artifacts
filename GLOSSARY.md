@@ -31,7 +31,7 @@ mantiene al día (skill `domain-modeling`). El flujo nunca sobrescribe este arch
 - **Esquema**: Documento JSON Schema (subconjunto soportado, §6) que describe un tipo de artefacto en una versión (`Schema`)
 - **Artefacto**: Documento JSON que declara su tipo y se valida contra su esquema (`Artifact`)
 - **Tipo de artefacto**: `<espacio>.<nombre>/<versión>`, p. ej. `gve.evidence/1`. La versión es un entero mayor (`KindId`)
-- **Espacio**: El repo dueño del tipo: `gve`, `gdev`, `gimg`, `gvoice`, `gcc`… Solo su dueño publica en él (`namespace`)
+- **Espacio**: El repo dueño del tipo: `gve`, `gdev`, `gimg`, `gvoice`… Solo su dueño publica en él (`namespace`)
 - **Registro**: Conjunto de esquemas conocidos, cargado de una carpeta local (`Registry`). Las migraciones no viven en él: el consumidor las da en una tabla `Migrations` que pasa a `migrate` y `check_migrations`
 - **Validación**: Comprobar un artefacto contra su esquema; devuelve una lista de errores, nunca lanza por un dato inválido (`validate()`)
 - **Error de validación**: `path` (JSON Pointer), `code` (`required`, `type`…) y parámetros; el texto sale del catálogo es/en (`ValidationError`)

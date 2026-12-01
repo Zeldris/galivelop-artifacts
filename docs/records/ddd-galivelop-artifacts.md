@@ -100,7 +100,9 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
 - **Servicios:**
   - `validate(artifact, registry) -> list[ValidationError]`
   - `check_schema(schema) -> None` (lanza `SchemaError`)
-  - `Registry.load(path, owner=...)` para los esquemas propios; las copias ajenas se cargan marcadas como tales
+  - `Registry(folder, owner=None)`: con `owner`, en la carga, un `owner` fuera de `gart/namespaces.json` o un `KindId` de
+    otro namespace es `SchemaError` que nombra archivo y namespace; sin `owner` no se comprueba (copias ajenas y
+    herramientas)
   - `migrate(artifact, to, registry, migrations) -> dict` (cadena `/n` → `/m`; valida la entrada y cada paso;
     lanza `MigrationError` con `code`, `step` y `errors`; nunca muta la entrada)
   - `check_migrations(registry, migrations) -> None` (invariante 3; lanza `SchemaError`, un problema por línea)
@@ -157,7 +159,7 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
     - Test: editar, borrar o añadir un archivo da error y lo nombra.
 12. **Un repo solo publica esquemas de su namespace**, según `gart/namespaces.json` (la página de namespaces se genera
     de él). La regla vale para la carpeta propia, no para las copias ajenas.
-    - Test: `Registry.load(path, owner="gmod")` con un `gworld.*` da error; el mismo esquema como copia ajena carga.
+    - Test: `Registry(folder, owner="gmod")` con un `gworld.*` da error; el mismo esquema sin `owner` (copia ajena) carga.
 13. **Un `License` es un identificador SPDX válido** de una lista que trae gart, o un `LicenseRef-*`.
     - Test: un id inventado da error.
 14. **`meta` nunca entra en el hash de un artefacto.**

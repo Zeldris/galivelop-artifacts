@@ -41,6 +41,7 @@
   "cli.help.commands": "command",
   "cli.help.lang": "language of the output: es or en (default: GART_LANG or the locale)",
   "cli.help.schemas": "folder of the *.schema.json files (default: the schemas of the gart package)",
+  "cli.help.owner": "namespace that owns the schemas folder: a schema of another namespace is an error (default: not checked)",
   "cli.help.json": "print the result as JSON",
   "cli.help.validate": "validate an artifact against the schema of its kind",
   "cli.help.migrate": "migrate an artifact to a later version of its kind",

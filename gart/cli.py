@@ -11,7 +11,8 @@ Commands (`gart vendor` arrives with gart-H11):
 - `fingerprints [--write | --check]`: print, write or check the fingerprints of the stable kinds.
 
 Options valid before and after the command: `--lang es|en` (default `gart.i18n.default_lang()`), `--schemas DIR`
-(default: the `schemas` folder of the package) and `--json`.
+(default: the `schemas` folder of the package), `--owner NS` (the folder is the own folder of namespace NS: a schema of
+another namespace is a `SchemaError`, invariant 12) and `--json`.
 
 Exit codes: 0 fine; 1 invalid data or a failed check (validation errors, invalid JSON, an artifact without a valid
 `kind`, a `MigrationError`, `fingerprints --check` that fails); 2 usage, a `SchemaError` (unknown kind, invalid schema,
@@ -71,6 +72,7 @@ def _parser(lang: str) -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--lang", choices=LANGS, default=argparse.SUPPRESS, help=h("cli.help.lang"))
     common.add_argument("--schemas", metavar="DIR", default=argparse.SUPPRESS, help=h("cli.help.schemas"))
+    common.add_argument("--owner", metavar="NS", default=argparse.SUPPRESS, help=h("cli.help.owner"))
     common.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help=h("cli.help.json"))
 
     parser = argparse.ArgumentParser(prog="python3 -m gart", description=h("cli.description"), parents=[common])
@@ -238,7 +240,7 @@ def _run(args: Any, lang: str, as_json: bool) -> int:
             _err(format_error(exc, lang))
             return 1
         return 0
-    registry = Registry(getattr(args, "schemas", None) or DEFAULT_SCHEMAS)
+    registry = Registry(getattr(args, "schemas", None) or DEFAULT_SCHEMAS, owner=getattr(args, "owner", None))
     if command == "validate":
         return _validate(args, registry, lang, as_json)
     if command == "migrate":
