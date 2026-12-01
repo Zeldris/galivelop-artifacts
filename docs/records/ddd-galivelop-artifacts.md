@@ -61,7 +61,7 @@ contrato común entre los repos Galivelop. Cada repo define y publica sus esquem
 | **Canon** | `loads_strict`, `canonical_bytes`, `content_hash`, `file_hash`, `verify_ref`. Puro salvo `file_hash`, que lee un archivo | ninguna |
 | **Registry** | Carga esquemas de carpetas locales, resuelve `$ref` locales y comprueba fingerprints y namespaces | Validation, Canon |
 | **Migration** | Encadena migraciones `/n` → `/m` y valida cada paso | Validation, Registry |
-| **Vendoring** | `gart vendor` y `gart vendor --check`; genera el test de copia | Canon |
+| **Vendoring** | `gart vendor`, `gart vendor --check` y `gart vendor --test`, que escribe el test de copia (plantilla `gart/templates/test_vendor.py.tmpl`) | Canon |
 | **Presentation** | Catálogo es/en (`schema.<code>`) y CLI | todos |
 
 **Relación con los demás repos:** gart es **upstream**, y los demás se conforman con su contrato (*conformist*).
@@ -100,7 +100,9 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
 - **Servicios:**
   - `validate(artifact, registry) -> list[ValidationError]`
   - `check_schema(schema) -> None` (lanza `SchemaError`)
-  - `Registry.load(path, owner=...)` para los esquemas propios; las copias ajenas se cargan marcadas como tales
+  - `Registry(folder, owner=None)`: con `owner`, en la carga, un `owner` fuera de `gart/namespaces.json`, un `KindId` de
+    otro namespace o un archivo con punto en el nombre cuyo primer segmento es otro namespace (aunque no tenga `$id`) es
+    `SchemaError` que nombra archivo y namespace; sin `owner` no se comprueba (copias ajenas y herramientas)
   - `migrate(artifact, to, registry, migrations) -> dict` (cadena `/n` → `/m`; valida la entrada y cada paso;
     lanza `MigrationError` con `code`, `step` y `errors`; nunca muta la entrada)
   - `check_migrations(registry, migrations) -> None` (invariante 3; lanza `SchemaError`, un problema por línea)
@@ -152,12 +154,18 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
     - Test: un hash cambiado y un kind cambiado dan códigos distintos.
 11. **Un consumidor nunca edita una copia:** el `VENDOR.json` es la tabla de esa versión y lo genera `gart vendor`.
     El test del consumidor rehace los sha256 con `hashlib`, sin importar el código copiado, y compara también el
-    conjunto de archivos. El CI de gart comprueba que la tabla de cada versión publicada casa con su tag. Límite: sin
+    conjunto de archivos (`gart vendor --test <archivo> [--copy <carpeta>]...` lo escribe con `COPIES`; la plantilla,
+    `gart/templates/test_vendor.py.tmpl`, va dentro de `gart/`, así que también está en la copia, y su nombre no casa con
+    `test_*.py`, así que ni los tests de gart ni el pytest del consumidor la recogen). Un archivo de la tabla que no es
+    un archivo normal (enlace simbólico, FIFO) cuenta como modificado y no se abre.
+    El CI de gart, en cada tag `v*` (`release.yml`), comprueba que la versión casa con el tag y sube la tabla como
+    artefacto del workflow, nunca hace push; la tabla se commitea después en `docs/releases/<versión>.vendor.json` y un
+    test de gart comprueba en cada check que la de la versión actual es idéntica a la que genera `gart vendor`. Límite: sin
     red, el test no detecta que se editen a la vez un archivo y su `VENDOR.json`.
     - Test: editar, borrar o añadir un archivo da error y lo nombra.
 12. **Un repo solo publica esquemas de su namespace**, según `gart/namespaces.json` (la página de namespaces se genera
     de él). La regla vale para la carpeta propia, no para las copias ajenas.
-    - Test: `Registry.load(path, owner="gmod")` con un `gworld.*` da error; el mismo esquema como copia ajena carga.
+    - Test: `Registry(folder, owner="gmod")` con un `gworld.*` da error; el mismo esquema sin `owner` (copia ajena) carga.
 13. **Un `License` es un identificador SPDX válido** de una lista que trae gart, o un `LicenseRef-*`.
     - Test: un id inventado da error.
 14. **`meta` nunca entra en el hash de un artefacto.**
@@ -180,7 +188,9 @@ versión.
   y para los esquemas ajenos.
 - CLI (`python3 -m gart`, gart-H6): `validate <archivo>`, `migrate <archivo> --to <kind> [--migrations modulo:NOMBRE]`,
   `list`, `show <kind>`, `hash <archivo> [--bytes]`, `ref <archivo>` (imprime el `ArtifactRef`) y
-  `fingerprints [--write|--check]`; `vendor [--check]` llega con gart-H11. Opciones `--lang es|en`, `--schemas DIR`,
+  `fingerprints [--write|--check]`, `vendor <destino> [--update]`, `vendor <destino> --foreign <carpeta> --source <repo>
+  --version <texto>` (copia a `<destino>/<repo>/`) y `vendor --check <copia>`; `vendor --test <archivo> [--copy <carpeta>]... [--update]` escribe el test del consumidor.
+  Opciones `--lang es|en`, `--schemas DIR`,
   `--json`; salida 0 bien, 1 datos inválidos o comprobación fallida, 2 uso o `SchemaError`.
 
 **Fuera**
@@ -210,6 +220,7 @@ Cada hito, con su commit y su test, es una tarea minable por GVE.
 | gart-H11 | varios pasos | Kit de copia (`vendor`, `--check`, test plantilla, copias ajenas), `gart/namespaces.json` y su página | tests de las inv. 11 y 12 | lo piden los nueve repos |
 | gart-H12 | un archivo, más los vectores | Barrido de `gart/canon.py`: los 5 leves de gart-H9 en `docs/records/pending.md` | tests de cada leve | retro 2026-11-27 |
 | gart-H13 | un archivo | Barrido de `gart/schema.py`: sus 6 leves de gart-H2 y gart-H3 en `docs/records/pending.md` | tests de cada leve | retro 2026-11-29 |
+| gart-H14 | un archivo, más los tests | Barrido de `gart/vendor.py`: 5 leves de gart-H11 en `docs/records/pending.md` (`--update` con `rmtree` antes del reemplazo, `--source gart`, `--test` sobre una carpeta, `--test` sobre un symlink, `write_vendor_test` con lista vacía) | un test rojo por leve | retro 2026-12-01 |
 
 **Orden:** gart-H1 → H2 → H9 → H12 → H3 → H4 → H10 → H5 → H6 → H11 → H13 → H7 → H8. El canon y las refs van antes que los
 consumidores porque gmod, grun, gforge y gworld nacen ya con ellos: ninguno de los repos nuevos escribe su propia

@@ -25,6 +25,11 @@ las crea una vez; desde entonces son del proyecto.
   script (la nota del DDD de la retro anterior no se siguió en gart-H3 a H6).
 - Conectores sin uso (Claude Docs y otros): los apaga la persona en `/context`; el arranque fijo (~97,5k por llamada)
   es el 81 % de la entrada.
+- Subagentes (gart-H11): los arreglos de una revisión que no tocan ganchos, guardas ni seguridad van a `gw-worker`
+  con `sonnet`, no `opus` (30 llamadas, 1,85M en Opus); Opus solo para el revisor. El encargo cita la sección exacta
+  del DDD y de la ficha, no el documento.
+- Esperar un CI: un solo `send_later` por subida y `ci-status.py` junto con `git status`/`git log` en un comando; sin
+  llamadas de solo mirar (10 `ReadNotifications`/`send_later` en gart-H11).
 
 ## Ajustes en vigor
 
@@ -38,3 +43,5 @@ las crea una vez; desde entonces son del proyecto.
 - 2026-11-29, rama `claude/gart-H12` (gart-H12, H3, H4, H10, H5, H6; 8 sesiones sin compactar): 337 llamadas en la
   principal, contexto medio 55-112k por sesión, 29,7M de entrada en la principal; total con subagentes 39,5M (~6,6M por
   tarea).
+- 2026-12-01, rama `claude/siguiente-uy3zr4` (gart-H11, 1 compactación): 93 llamadas en la principal, contexto medio
+  116k, 10,8M de entrada (arranque fijo 83k, 72 %); 4 subagentes, 84 llamadas, 5,0M; total 15,8M.

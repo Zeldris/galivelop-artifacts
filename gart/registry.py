@@ -7,6 +7,12 @@
   file and every sibling it reaches by `$ref`. `fingerprints.json` in the folder holds `{KindId: fingerprint}` of every
   stable kind (version >= 1); `check()` compares (invariant 2).
 
+- With `owner` (a namespace of `gart/namespaces.json`), the folder is the own folder of that repo and invariant 12 is
+  checked when the `Registry` is built: an unknown `owner`, a file whose `$id` is a `KindId` of another namespace, or a
+  file whose name has a dot and starts with another namespace (`gworld.pack.0.schema.json`, with or without `$id`), is
+  a `SchemaError` that names the namespace (and the file). Without `owner` nothing is checked: foreign copies and tools.
+  Unreadable files are not a new failure (they stay as `unreadable()`).
+
 The folder is listed once, when the `Registry` is built; each file is read once (the same object every time, so the
 resolver can tell documents apart) and every call to `schema()` returns its own copy.
 """
@@ -25,12 +31,26 @@ from gart.kind_id import KindId, KindIdError
 from gart.schema import SchemaError, ValidationError, check_schema, validate
 
 SUFFIX = ".schema.json"
+NAMESPACES = Path(__file__).parent / "namespaces.json"
 FINGERPRINTS = "fingerprints.json"
 _NAME = re.compile(r"^[a-z0-9]+([.-][a-z0-9]+)*$")
 
 
+def _known_namespaces() -> list[str]:
+    try:
+        table = loads_strict(NAMESPACES.read_text(encoding="utf-8"))
+        return sorted(table["namespaces"])
+    except (OSError, ValueError, CanonError, KeyError, TypeError) as exc:
+        raise SchemaError(f"cannot read the namespaces table {NAMESPACES.name}: {exc}") from None
+
+
 class Registry:
-    def __init__(self, folder: str | os.PathLike) -> None:
+    """The schemas of one folder; with `owner`, a schema of another namespace is a `SchemaError` on load (inv. 12).
+
+    `owner` is a namespace of `gart/namespaces.json` and makes the folder the own folder of that repo.
+    """
+
+    def __init__(self, folder: str | os.PathLike, owner: str | None = None) -> None:
         self._folder = Path(folder)
         try:
             entries = sorted(p.name for p in self._folder.iterdir() if p.is_file())
@@ -43,6 +63,31 @@ class Registry:
         self._checked: set[str] = set()
         self._index: dict[str, str] | None = None  # KindId text -> file name
         self._unreadable: list[str] = []  # files `_kinds()` could not read
+        self._owner = owner
+        if owner is not None:
+            self._check_owner(owner)
+
+    def _check_owner(self, owner: str) -> None:
+        known = _known_namespaces()
+        if owner not in known:
+            raise SchemaError(f"unknown namespace {owner!r} (known: {', '.join(known)})")
+        for filename in sorted(self._files.values()):
+            stem = filename[: -len(SUFFIX)]
+            if "." in stem and stem.split(".", 1)[0] != owner:
+                # The name says the namespace too: a schema without `$id` must not slip in under another one.
+                raise SchemaError(
+                    f"{filename}: the file name belongs to namespace {stem.split('.', 1)[0]!r}, not to the owner {owner!r}"
+                )
+            try:
+                raw = self._load(filename)
+            except SchemaError:
+                continue  # unreadable files are reported where they always were: by `check()` and on lookup
+            ident = raw.get("$id") if isinstance(raw, dict) else None
+            if KindId.is_valid(ident) and KindId.parse(ident).namespace != owner:
+                raise SchemaError(
+                    f"{filename}: kind {ident!r} belongs to namespace {KindId.parse(ident).namespace!r}, "
+                    f"not to the owner {owner!r}"
+                )
 
     # -- reading ------------------------------------------------------------------------------------------------
 
