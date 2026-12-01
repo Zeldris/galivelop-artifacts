@@ -282,5 +282,54 @@ class FingerprintTest(Base):
             self.reg().check()
 
 
+class SweepH15Test(Base):
+    """gart-H15: the six small leftovers of gart-H4 in `gart/registry.py`."""
+
+    def test_ref_inside_data_keywords_is_not_a_reference(self):
+        self.put("a.schema.json", {"$id": "shop.a/1", "type": "object", "const": {"$ref": "nowhere.schema.json"},
+                                    "default": {"$ref": "nowhere.schema.json"}, "enum": [{"$ref": "nowhere.schema.json"}],
+                                    "examples": [{"$ref": "nowhere.schema.json"}]})
+        self.assertTrue(self.reg().fingerprint("shop.a/1").startswith("sha256:"))
+
+    def test_property_named_like_a_data_keyword_still_counts(self):
+        self.put("a.schema.json", {"$id": "shop.a/1", "type": "object", "properties": {"default": {"$ref": "nowhere.schema.json"}}})
+        with self.assertRaises(SchemaError) as cm:
+            self.reg().fingerprint("shop.a/1")
+        self.assertIn("nowhere.schema.json", str(cm.exception))
+
+    def test_symlinked_schema_is_not_listed(self):
+        outside = self.dir / "outside"
+        outside.mkdir()
+        (outside / "x.json").write_text(json.dumps(OBJ), encoding="utf-8")
+        folder = self.dir / "schemas"
+        folder.mkdir()
+        (folder / "real.schema.json").write_text(json.dumps(OBJ), encoding="utf-8")
+        (folder / "link.schema.json").symlink_to(outside / "x.json")
+        self.assertEqual(Registry(folder).names(), ["real"])
+
+    def test_fingerprint_checks_the_schema_first(self):
+        self.put("a.schema.json", {"$id": "shop.a/1", "type": "object", "oneOf": []})
+        with self.assertRaises(SchemaError) as cm:
+            self.reg().fingerprint("shop.a/1")
+        self.assertIn("oneOf", str(cm.exception))
+
+    def test_fingerprint_checks_the_siblings_it_reaches(self):
+        self.put("a.schema.json", {"$id": "shop.a/1", "$ref": "b.schema.json"})
+        self.put("b.schema.json", {"oneOf": []})
+        with self.assertRaises(SchemaError) as cm:
+            self.reg().fingerprints()
+        self.assertIn("oneOf", str(cm.exception))
+
+    def test_sibling_is_not_public(self):
+        self.assertFalse(hasattr(Registry, "sibling"))
+
+    def test_file_name_rule_is_defined_once(self):
+        import gart.registry as registry
+        import gart.schema as schema
+
+        self.assertFalse(hasattr(registry, "_NAME"))
+        self.assertIs(registry.SUFFIX, schema.SUFFIX)
+
+
 if __name__ == "__main__":
     unittest.main()

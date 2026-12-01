@@ -9,10 +9,10 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/siguiente-uy3zr4` (sale de `v/0.1.0`, que sale de `main`; PR #4 fusionado en `v/0.1.0`) |
-| **Fase / tarea** | gart-H11 (kit de copia y namespaces): ficha `docs/tasks/gart-H11.md` con Q-42 a Q-50 contestadas (todas «a»), forma y tres pasos. Presupuesto de compactaciones: 2 |
+| **Fase / tarea** | gart-H15 (barrido de `gart/registry.py`): 6 leves de gart-H4 arreglados, cada uno con su test rojo; falta revisión del diff, PR a `v/0.1.0` y CI. Presupuesto de compactaciones: 2 |
 | **Último punto estable** | el commit `fix(gart-H11): arreglos de la revisión de bloque` (`Findings: 5`; los 10 leves están en `docs/records/pending.md`; check verde, 524 tests). Pasos 1, 2 y 3 hechos y revisados por bloque. `release.yml` sube la tabla como artefacto y no hace push; `docs/releases/0.1.0.vendor.json` y el primer tag los pone la persona. Pendiente de la persona: los repos de gve, gmod, grun, gforge y gworld en `gart/namespaces.json` (Q-51) |
-| **Siguiente paso** | PR #4 (gart-H14) fusionado en `v/0.1.0`; marca de revisión en `a674f96`. Siguiente: gart-H15 (barrido de `registry.py`) en su rama de tarea hacia `v/0.1.0`. De la persona: Q-51, el tag `v0.1.0` y `docs/releases/0.1.0.vendor.json`. Al cerrar la versión, PR de `v/0.1.0` a `main`. Resto del plan: gart-H7 y H8 (repos consumidores). |
-| **Check** | verde: 449 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
+| **Siguiente paso** | Revisar el diff de gart-H15 (`review-scope.py --trivial`), PR a `v/0.1.0` y CI en verde. Después gart-H7 y H8 (repos consumidores). De la persona: Q-51, el tag `v0.1.0` y `docs/releases/0.1.0.vendor.json`. Al cerrar la versión, PR de `v/0.1.0` a `main`. En `tests/copies/test_gdev.py` el cambio no se pudo ejecutar (sin clon de gdev): comprobarlo con el clon. |
+| **Check** | verde: 535 tests (41 saltados: sin clones de las copias), doctor y ci-local por pasar al commitear |
 
 ## Para la próxima publicación
 
@@ -20,11 +20,11 @@ gart-H11 (y lo que siga en esta rama), por pull request. El PR #2 (gart-H12 a ga
 
 ## Hecho (5 últimas)
 
-1. 2026-12-01 — PR #4 fusionado en v/0.1.0: gart-H14 (5 leves de vendor.py), retro aprobada (gart-H15 en el plan, ramas de versión en AGENTS.md y propuestas al flujo)
-2. 2026-11-29 — PR #2 fusionado en `main`; gart-H11 abierto con su ficha y las preguntas Q-42 a Q-50.
-3. 2026-11-29 — Fase 2 del PR: retro y gasto (`docs/records/retro-2026-11-29-h12-h3-h4-h10-h5-h6.md`), Q-37 a Q-41 sí: reglas en `AGENTS.md`, gart-H13 en el plan.
-4. 2026-11-29 — Revisión del bloque gart-H6: 3 medios arreglados (kind_id.format sin pattern, hash --bytes de binarios, fingerprints --write sin permiso), 5 leves y 1 a decidir a pendientes.
-5. 2026-11-29 — gart-H6: catálogo es/en (`gart/i18n.py`, `format_error`) y CLI `python3 -m gart` (validate, migrate, list, show, hash, ref, fingerprints).
+1. 2026-12-01 — gart-H15: `_refs` solo en posiciones de esquema, sin symlinks, `fingerprint()` con `check_schema`, `sibling` privado, regla del nombre en `gart/schema.py`, test de gdev por `kinds()`
+2. 2026-12-01 — PR #4 fusionado en v/0.1.0: gart-H14 (5 leves de vendor.py), retro aprobada (gart-H15 en el plan, ramas de versión en AGENTS.md y propuestas al flujo)
+3. 2026-11-29 — PR #2 fusionado en `main`; gart-H11 abierto con su ficha y las preguntas Q-42 a Q-50.
+4. 2026-11-29 — Fase 2 del PR: retro y gasto (`docs/records/retro-2026-11-29-h12-h3-h4-h10-h5-h6.md`), Q-37 a Q-41 sí: reglas en `AGENTS.md`, gart-H13 en el plan.
+5. 2026-11-29 — Revisión del bloque gart-H6: 3 medios arreglados (kind_id.format sin pattern, hash --bytes de binarios, fingerprints --write sin permiso), 5 leves y 1 a decidir a pendientes.
 
 ## Pendiente
 
