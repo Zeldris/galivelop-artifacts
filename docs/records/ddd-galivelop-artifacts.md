@@ -61,7 +61,7 @@ contrato común entre los repos Galivelop. Cada repo define y publica sus esquem
 | **Canon** | `loads_strict`, `canonical_bytes`, `content_hash`, `file_hash`, `verify_ref`. Puro salvo `file_hash`, que lee un archivo | ninguna |
 | **Registry** | Carga esquemas de carpetas locales, resuelve `$ref` locales y comprueba fingerprints y namespaces | Validation, Canon |
 | **Migration** | Encadena migraciones `/n` → `/m` y valida cada paso | Validation, Registry |
-| **Vendoring** | `gart vendor`, `gart vendor --check` y `gart vendor --test`, que escribe el test de copia (`gart/templates/test_vendor.py`) | Canon |
+| **Vendoring** | `gart vendor`, `gart vendor --check` y `gart vendor --test`, que escribe el test de copia (plantilla `gart/templates/test_vendor.py.tmpl`) | Canon |
 | **Presentation** | Catálogo es/en (`schema.<code>`) y CLI | todos |
 
 **Relación con los demás repos:** gart es **upstream**, y los demás se conforman con su contrato (*conformist*).
@@ -100,9 +100,9 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
 - **Servicios:**
   - `validate(artifact, registry) -> list[ValidationError]`
   - `check_schema(schema) -> None` (lanza `SchemaError`)
-  - `Registry(folder, owner=None)`: con `owner`, en la carga, un `owner` fuera de `gart/namespaces.json` o un `KindId` de
-    otro namespace es `SchemaError` que nombra archivo y namespace; sin `owner` no se comprueba (copias ajenas y
-    herramientas)
+  - `Registry(folder, owner=None)`: con `owner`, en la carga, un `owner` fuera de `gart/namespaces.json`, un `KindId` de
+    otro namespace o un archivo con punto en el nombre cuyo primer segmento es otro namespace (aunque no tenga `$id`) es
+    `SchemaError` que nombra archivo y namespace; sin `owner` no se comprueba (copias ajenas y herramientas)
   - `migrate(artifact, to, registry, migrations) -> dict` (cadena `/n` → `/m`; valida la entrada y cada paso;
     lanza `MigrationError` con `code`, `step` y `errors`; nunca muta la entrada)
   - `check_migrations(registry, migrations) -> None` (invariante 3; lanza `SchemaError`, un problema por línea)
@@ -154,11 +154,13 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
     - Test: un hash cambiado y un kind cambiado dan códigos distintos.
 11. **Un consumidor nunca edita una copia:** el `VENDOR.json` es la tabla de esa versión y lo genera `gart vendor`.
     El test del consumidor rehace los sha256 con `hashlib`, sin importar el código copiado, y compara también el
-    conjunto de archivos (`gart vendor --test <archivo> [--copy <carpeta>]...` lo escribe con `COPIES`; la plantilla va dentro
-    de `gart/`, así que también está en la copia, y los tests de gart no la recogen porque solo descubren `tests/`).
-    El CI de gart, en cada tag `v*` (`release.yml`), comprueba que la versión casa con el tag y que la tabla publicada en
-    `docs/releases/<versión>.vendor.json` es idéntica a la que genera `gart vendor`; sube la tabla como artefacto del
-    workflow, nunca hace push. Límite: sin
+    conjunto de archivos (`gart vendor --test <archivo> [--copy <carpeta>]...` lo escribe con `COPIES`; la plantilla,
+    `gart/templates/test_vendor.py.tmpl`, va dentro de `gart/`, así que también está en la copia, y su nombre no casa con
+    `test_*.py`, así que ni los tests de gart ni el pytest del consumidor la recogen). Un archivo de la tabla que no es
+    un archivo normal (enlace simbólico, FIFO) cuenta como modificado y no se abre.
+    El CI de gart, en cada tag `v*` (`release.yml`), comprueba que la versión casa con el tag y sube la tabla como
+    artefacto del workflow, nunca hace push; la tabla se commitea después en `docs/releases/<versión>.vendor.json` y un
+    test de gart comprueba en cada check que la de la versión actual es idéntica a la que genera `gart vendor`. Límite: sin
     red, el test no detecta que se editen a la vez un archivo y su `VENDOR.json`.
     - Test: editar, borrar o añadir un archivo da error y lo nombra.
 12. **Un repo solo publica esquemas de su namespace**, según `gart/namespaces.json` (la página de namespaces se genera

@@ -1,6 +1,7 @@
-# Release check on a `v*` tag (gart-H11, Q-43). It never pushes: it fails if the tag does not match `gart.__version__`
-# or if a published docs/releases/<version>.vendor.json differs from what `gart vendor` makes, and it uploads the table
-# as an artifact of the workflow, for the person to commit as docs/releases/<version>.vendor.json.
+# Release check on a `v*` tag (gart-H11, Q-43). It never pushes: it fails if the tag does not match `gart.__version__`,
+# and it uploads the table as an artifact of the workflow, for the person to commit as docs/releases/<version>.vendor.json.
+# That table is committed after the tag, so this run does not see it: tests/test_release_check.py compares every
+# committed table (`check_published`) on each check.
 name: Release
 
 on:

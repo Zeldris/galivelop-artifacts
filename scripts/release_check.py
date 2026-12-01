@@ -7,6 +7,9 @@ Usage: python3 scripts/release_check.py --tag vX.Y.Z [--table GENERATED.json] [-
   default docs/releases) it must be byte for byte the same, else exit 1 and stderr names it. If it does not exist, fine:
   the CI then publishes the table as an artifact of the workflow; it never pushes it.
 - Exit 2 for a usage error or an unreadable file. Standard library only.
+
+The table is committed after its tag, so the CI of the tag never sees it: `check_published` is what checks the committed
+tables, from a test of gart (`tests/test_release_check.py`) on every check.
 """
 
 import argparse
@@ -29,6 +32,43 @@ def check_table(generated: bytes, existing: Path, version: str) -> str | None:
     if existing.exists() and existing.read_bytes() != generated:
         return f"{existing} differs from the table that `gart vendor` makes now for version {version}"
     return None
+
+
+def check_published(releases_dir: Path, version: str, table_bytes: bytes) -> list[str]:
+    """The problems of the `<v>.vendor.json` files of `releases_dir` (none if there are none), sorted by file.
+
+    The one of `version` must be byte for byte `table_bytes` (the `VENDOR.json` of a fresh `vendor_package`); the one of
+    any other version must be a valid `gart.vendor/0`.
+    """
+    from gart.canon import CanonError, loads_strict
+    from gart.registry import Registry
+
+    suffix = ".vendor.json"
+    try:
+        paths = sorted(p for p in Path(releases_dir).iterdir() if p.name.endswith(suffix))
+    except FileNotFoundError:
+        return []
+    problems: list[str] = []
+    for path in paths:
+        try:
+            data = path.read_bytes()
+        except OSError as exc:
+            problems.append(f"{path}: cannot read: {exc}")
+            continue
+        if path.name[: -len(suffix)] == version:
+            if data != table_bytes:
+                problems.append(f"{path} differs from the table that `gart vendor` makes now for version {version}")
+            continue
+        try:
+            table = loads_strict(data.decode("utf-8"))
+        except (UnicodeDecodeError, CanonError) as exc:
+            problems.append(f"{path}: not a valid gart.vendor/0: {exc}")
+            continue
+        errors = Registry(ROOT / "gart" / "schemas").validate(table, "gart.vendor.0")
+        if errors:
+            found = "; ".join(f"{e.path or '/'} ({e.code})" for e in errors[:3])
+            problems.append(f"{path}: not a valid gart.vendor/0: {found}")
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,14 +1,16 @@
 """Test of the consumer: the copies of gart (or of foreign schemas) are as `gart vendor` made them (gart-H11, invariant 11).
 
 Written by `gart vendor --test <path> --copy <folder>...`, which fills `COPIES`. Do not edit the copies: update them with
-`gart vendor <dest> --update`. It uses only `hashlib`, `json`, `os` and `unittest` and never imports the copy, so it does
-not trust the code it checks. It does what `gart.vendor.vendor_check` does: sha256 of the bytes of each file of
-`VENDOR.json`, and no file besides them (`__pycache__`, `*.pyc` and `VENDOR.json` are ignored).
+`gart vendor <dest> --update`. It uses only `hashlib`, `json`, `os`, `stat` and `unittest` and never imports the copy, so
+it does not trust the code it checks. It does what `gart.vendor.vendor_check` does: sha256 of the bytes of each file of
+`VENDOR.json`, and no file besides them (`__pycache__`, `*.pyc` and `VENDOR.json` are ignored). A file of the table that
+is not a regular file (a symlink, a FIFO, a device) is modified and is never opened.
 """
 
 import hashlib
 import json
 import os
+import stat
 import unittest
 
 # Folders of the copies, relative to this file. Filled by `gart vendor --test`.
@@ -39,6 +41,9 @@ def _walk(root):
 
 
 def _hash(path):
+    """`sha256:<hex>` of the bytes of `path`, or None if it is not a regular file (it is then not opened)."""
+    if not stat.S_ISREG(os.lstat(path).st_mode):
+        return None
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -67,7 +72,8 @@ def problems(folder):
             found.append("%s: extra (it is not in %s)" % (rel, MANIFEST))
         else:
             try:
-                same = _hash(os.path.join(folder, rel)) == table[rel]
+                digest = _hash(os.path.join(folder, rel))
+                same = digest is not None and digest == table[rel]
             except OSError:
                 same = False
             if not same:
@@ -81,7 +87,7 @@ class VendorCopiesTest(unittest.TestCase):
 
     def test_every_copy_is_as_vendored(self):
         for copy in COPIES:
-            folder = os.path.join(HERE, *copy.split("/"))
+            folder = os.path.normpath(os.path.join(HERE, *copy.split("/")))
             with self.subTest(copy=copy):
                 found = problems(folder)
                 self.assertEqual(found, [], "\n" + "\n".join("%s/%s" % (copy, line) for line in found))

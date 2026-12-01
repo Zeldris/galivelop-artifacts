@@ -69,12 +69,35 @@ class OwnerTest(OwnerBase):
         self.assertIn("unknown namespace 'gcc'", str(cm.exception))
 
     def test_unreadable_file_is_not_a_new_failure(self):
-        (self.dir / "gworld.pack.0.schema.json").write_text("{not json", encoding="utf-8")
+        (self.dir / "gworld.pack.0.schema.json").unlink()
+        (self.dir / "gmod.broken.0.schema.json").write_text("{not json", encoding="utf-8")
         reg = Registry(self.dir, owner="gmod")
-        self.assertEqual(reg.unreadable(), ["gworld.pack.0.schema.json"])
+        self.assertEqual(reg.unreadable(), ["gmod.broken.0.schema.json"])
+
+    def test_other_namespace_by_file_name_without_id(self):
+        (self.dir / "gworld.pack.0.schema.json").write_text(json.dumps({"type": "object"}), encoding="utf-8")
+        with self.assertRaises(SchemaError) as cm:
+            Registry(self.dir, owner="gmod")
+        self.assertIn("gworld.pack.0.schema.json: the file name belongs to namespace 'gworld'", str(cm.exception))
+        self.assertIn("'gmod'", str(cm.exception))
+        self.assertEqual(Registry(self.dir).names(), ["gmod.machine.0", "gworld.pack.0"])  # without owner: not checked
+
+    def test_unreadable_file_of_other_namespace_is_named_by_its_name(self):
+        (self.dir / "gworld.pack.0.schema.json").write_text("{not json", encoding="utf-8")
+        with self.assertRaises(SchemaError) as cm:
+            Registry(self.dir, owner="gmod")
+        self.assertIn("gworld.pack.0.schema.json: the file name belongs to namespace 'gworld'", str(cm.exception))
+
+    def test_file_names_without_a_dot_and_fingerprints_are_not_checked(self):
+        (self.dir / "gworld.pack.0.schema.json").unlink()
+        (self.dir / "order.schema.json").write_text(json.dumps({"type": "object"}), encoding="utf-8")
+        (self.dir / "fingerprints.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(Registry(self.dir, owner="gmod").names(), ["gmod.machine.0", "order"])
 
     def test_package_schemas_are_gart_own(self):
-        Registry(SRC / "schemas", owner="gart")
+        reg = Registry(SRC / "schemas", owner="gart")
+        self.assertIn("gart.common.0", reg.names())
+        reg.check()
 
 
 class CliOwnerTest(OwnerBase):

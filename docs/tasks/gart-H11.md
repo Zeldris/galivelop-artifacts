@@ -32,7 +32,8 @@ Todas con la recomendación de `docs/questions.md` (respuesta «a»); el porqué
 - **Q-46, test plantilla:** `gart/templates/test_vendor.py` (unittest, solo `hashlib`/`json`/`os`, sin importar la
   copia) con una lista `COPIES`; `gart vendor --test <ruta>` la escribe en el consumidor con la ruta de la copia. Los
   tests de gart la corren sobre una copia temporal: editar, borrar o añadir da error y lo nombra (inv. 11). Porqué:
-  el test no puede fiarse del código que comprueba.
+  el test no puede fiarse del código que comprueba. La plantilla fuente es `gart/templates/test_vendor.py.tmpl` para que
+  pytest no la recoja.
 - **Q-47, `gart/namespaces.json`:** `{kind: gart.namespaces/0, namespaces: {ns: {repo, description: {es, en}}}}` con
   los 10 del DDD (gdev, gimg, gvoice, oi, gve, gmod, grun, gforge, gworld, gart); `gcc` no entra y se corrige el
   GLOSSARY. Porqué: el DDD es la fuente; el GLOSSARY estaba mal.

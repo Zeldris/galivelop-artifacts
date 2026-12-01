@@ -1,4 +1,4 @@
-"""The consumer's test (`gart/templates/test_vendor.py`) and `gart vendor --test` (gart-H11 step 3, invariant 11).
+"""The consumer's test (template `gart/templates/test_vendor.py.tmpl`) and `gart vendor --test` (gart-H11 step 3, invariant 11).
 
 The written test runs in a subprocess on a temporary copy; each failure is checked by the file it names."""
 
@@ -6,6 +6,8 @@ import ast
 import contextlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -41,7 +43,7 @@ class TemplateBase(unittest.TestCase):
         """(exit code, output) of the written test, run from an empty folder so nothing of gart is on its path."""
         with tempfile.TemporaryDirectory() as cwd:
             done = subprocess.run([sys.executable, "-I", str(self.test)], cwd=cwd,
-                                  capture_output=True, text=True, timeout=120)
+                                  capture_output=True, text=True, timeout=20)
         return done.returncode, done.stderr + done.stdout
 
 
@@ -95,9 +97,45 @@ class RunTest(TemplateBase):
         self.assertIn("other-repo/a.schema.json: modified", out)
         self.assertNotIn("gart/canon.py", out)
 
-    def test_the_copy_of_the_package_has_the_template_and_it_passes(self):
-        self.assertTrue((self.copy / "templates" / "test_vendor.py").exists())
-        self.assertEqual(vendor_manifest_has(self.copy, "templates/test_vendor.py"), True)
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no FIFOs on this system")
+    def test_fifo_and_symlink_to_a_fifo_are_modified_and_do_not_block(self):
+        fifo = self.root / "pipe"
+        os.mkfifo(fifo)
+        (self.copy / "ref.py").unlink()
+        os.mkfifo(self.copy / "ref.py")
+        (self.copy / "canon.py").unlink()
+        (self.copy / "canon.py").symlink_to(fifo)
+        code, out = self.unittest_run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("gart/ref.py: modified since VENDOR.json", out)
+        self.assertIn("gart/canon.py: modified since VENDOR.json", out)
+
+    def test_symlink_with_the_same_bytes_is_modified(self):
+        same = self.root / "ref.py"
+        shutil.copyfile(self.copy / "ref.py", same)
+        (self.copy / "ref.py").unlink()
+        (self.copy / "ref.py").symlink_to(same)
+        code, out = self.unittest_run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("gart/ref.py: modified since VENDOR.json", out)
+
+    def test_copy_one_level_up(self):
+        test = self.root / "tests" / "test_vendor.py"
+        code, out, err = run("vendor", "--test", str(test), "--copy", "../gart")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn('COPIES = ["../gart"]', test.read_text(encoding="utf-8"))
+        self.test = test
+        code, out = self.unittest_run()
+        self.assertEqual(code, 0, out)
+        self.assertIn("Ran 2 tests", out)
+        (self.copy / "canon.py").write_text("# edited\n", encoding="utf-8")
+        code, out = self.unittest_run()
+        self.assertEqual(code, 1, out)
+        self.assertIn("../gart/canon.py: modified since VENDOR.json", out)
+
+    def test_the_copy_of_the_package_has_the_template(self):
+        self.assertTrue((self.copy / "templates" / "test_vendor.py.tmpl").exists())
+        self.assertTrue(vendor_manifest_has(self.copy, "templates/test_vendor.py.tmpl"))
 
 
 def vendor_manifest_has(copy, rel):
@@ -113,7 +151,14 @@ class SourceTest(unittest.TestCase):
                 names |= {a.name for a in node.names}
             elif isinstance(node, ast.ImportFrom):
                 names.add(node.module)
-        self.assertEqual(names, {"hashlib", "json", "os", "unittest"})
+        self.assertEqual(names, {"hashlib", "json", "os", "stat", "unittest"})
+
+    def test_no_test_file_inside_the_package(self):
+        # pytest would collect it inside a consumer's copy (`gart/templates/`) and clash with its own tests.
+        found = [os.path.join(base, n) for base, _, names in os.walk(SRC) for n in names
+                 if n.startswith("test_") and n.endswith(".py")]
+        self.assertEqual(found, [])
+        self.assertEqual(TEMPLATE.name, "test_vendor.py.tmpl")
 
     def test_written_file_only_changes_the_copies_line(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -127,12 +172,13 @@ class SourceTest(unittest.TestCase):
     def test_bad_copies_and_existing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "test_vendor.py"
-            for bad in ("", "../x", "/abs", "a//b", "a\\b", "."):
+            for bad in ("", "/abs", "/x", "a//b", "a\\b", ".", "..", "../..", "a/../b", "../a/../b", "./a", "../", "..//a"):
                 with self.assertRaises(VendorError) as ctx:
                     write_vendor_test(target, [bad])
                 self.assertEqual(ctx.exception.code, "vendor.copy", bad)
             self.assertFalse(target.exists())
-            write_vendor_test(target)
+            write_vendor_test(target, ["../gart", "../../x/gart"])
+            self.assertIn('COPIES = ["../gart", "../../x/gart"]', target.read_text(encoding="utf-8"))
             target.write_text("mine", encoding="utf-8")
             with self.assertRaises(VendorError) as ctx:
                 write_vendor_test(target)
@@ -182,7 +228,8 @@ class CliTest(unittest.TestCase):
             (("vendor", "--test", f, d), "--test takes a file"),
             (("vendor", "--test", f, "--foreign", d, "--source", "x", "--version", "1"), "--test takes a file"),
             (("vendor", d, "--copy", "gart"), "--copy is only for --test"),
-            (("vendor", "--test", f, "--copy", "../x"), "--copy must be a relative folder"),
+            (("vendor", "--test", f, "--copy", "a/../b"), "--copy must be a relative folder"),
+            (("vendor", "--test", f, "--copy", "/x"), "--copy must be a relative folder"),
         ]
         for argv, text in cases:
             code, out, err = run(*argv, "--lang", "en")

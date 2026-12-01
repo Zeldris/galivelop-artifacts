@@ -4,7 +4,10 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -120,6 +123,36 @@ class CheckTest(VendorBase):
         path = self.copy / "locales" / "en.json"
         path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
         self.assertEqual(self.codes(), [("vendor.modified", "locales/en.json")])
+
+    def codes_in_subprocess(self):
+        """`codes()` run in a subprocess with a timeout: a check that opens a FIFO would block for ever."""
+        code = ("import json, sys; from gart.vendor import vendor_check; "
+                "print(json.dumps([[e.code, e.path] for e in vendor_check(sys.argv[1])]))")
+        done = subprocess.run([sys.executable, "-c", code, str(self.copy)], cwd=str(SRC.parent),
+                              capture_output=True, text=True, timeout=20)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return [tuple(e) for e in json.loads(done.stdout)]
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no FIFOs on this system")
+    def test_fifo_is_modified_and_not_opened(self):
+        (self.copy / "ref.py").unlink()
+        os.mkfifo(self.copy / "ref.py")
+        self.assertEqual(self.codes_in_subprocess(), [("vendor.modified", "ref.py")])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no FIFOs on this system")
+    def test_symlink_to_a_fifo_is_modified_and_not_opened(self):
+        fifo = self.dest / "pipe"
+        os.mkfifo(fifo)
+        (self.copy / "ref.py").unlink()
+        (self.copy / "ref.py").symlink_to(fifo)
+        self.assertEqual(self.codes_in_subprocess(), [("vendor.modified", "ref.py")])
+
+    def test_symlink_with_the_same_bytes_is_modified(self):
+        same = self.dest / "ref.py"
+        shutil.copyfile(self.copy / "ref.py", same)
+        (self.copy / "ref.py").unlink()
+        (self.copy / "ref.py").symlink_to(same)
+        self.assertEqual(self.codes(), [("vendor.modified", "ref.py")])
 
     def test_delete_is_missing(self):
         (self.copy / "ref.py").unlink()

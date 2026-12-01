@@ -8,7 +8,8 @@
   stable kind (version >= 1); `check()` compares (invariant 2).
 
 - With `owner` (a namespace of `gart/namespaces.json`), the folder is the own folder of that repo and invariant 12 is
-  checked when the `Registry` is built: an unknown `owner`, or a file whose `$id` is a `KindId` of another namespace, is
+  checked when the `Registry` is built: an unknown `owner`, a file whose `$id` is a `KindId` of another namespace, or a
+  file whose name has a dot and starts with another namespace (`gworld.pack.0.schema.json`, with or without `$id`), is
   a `SchemaError` that names the namespace (and the file). Without `owner` nothing is checked: foreign copies and tools.
   Unreadable files are not a new failure (they stay as `unreadable()`).
 
@@ -71,6 +72,12 @@ class Registry:
         if owner not in known:
             raise SchemaError(f"unknown namespace {owner!r} (known: {', '.join(known)})")
         for filename in sorted(self._files.values()):
+            stem = filename[: -len(SUFFIX)]
+            if "." in stem and stem.split(".", 1)[0] != owner:
+                # The name says the namespace too: a schema without `$id` must not slip in under another one.
+                raise SchemaError(
+                    f"{filename}: the file name belongs to namespace {stem.split('.', 1)[0]!r}, not to the owner {owner!r}"
+                )
             try:
                 raw = self._load(filename)
             except SchemaError:

@@ -14,4 +14,4 @@ Tabla de copia: [`docs/releases/0.1.0.vendor.json`](docs/releases/0.1.0.vendor.j
 - CLI `python3 -m gart`: `validate`, `migrate`, `list`, `show`, `hash`, `ref`, `fingerprints`, `vendor` y `--owner`.
 - Namespaces (`gart/namespaces.json`) y la regla de que cada repo solo publica los suyos (inv. 12).
 - Kit de copia (inv. 11): `gart vendor` (paquete y esquemas ajenos, `--update`), `gart vendor --check`,
-  `gart vendor --test` y la plantilla del test del consumidor (`gart/templates/test_vendor.py`, solo stdlib).
+  `gart vendor --test` y la plantilla del test del consumidor (`gart/templates/test_vendor.py.tmpl`, solo stdlib).
