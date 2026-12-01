@@ -452,3 +452,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: una ficha y tres pasos con su commit: 1) namespaces.json, owner y página; 2) gart.vendor/0, vendor, --check y vendor_check; 3) plantilla del test, CHANGELOG y CI del tag; revisión de bloque al final
 - Answer: a
 - Answered: 2026-12-01
+
+## Q-51
+- Refs: gart-H11
+- Status: open
+- Asked: 2026-12-01
+- Question: gart-H11, gart/namespaces.json: el DDD no da el repo de gve, gmod, grun, gforge y gworld; el subagente puso el propio namespace como repo. ¿Cuáles son los nombres reales de esos cinco repos?
+- Recommendation: a: los nombres reales que me des; hasta entonces quedan como están (el nombre del namespace) y no afectan a nada que se compruebe

@@ -10,8 +10,8 @@
 |---|---|
 | **Rama** | `claude/siguiente-uy3zr4` (sale de `main` tras fusionar el PR #2) |
 | **Fase / tarea** | gart-H11 (kit de copia y namespaces): ficha `docs/tasks/gart-H11.md` con Q-42 a Q-50 contestadas (todas «a»), forma y tres pasos. Presupuesto de compactaciones: 2 |
-| **Último punto estable** | el commit `docs(gart-H11): respuestas Q-42 a Q-50 y pasos en la ficha` |
-| **Siguiente paso** | tras el `/clear`, leer la ficha entera y hacer el paso 1 (namespaces.json, `Registry(folder, owner=None)`, página de namespaces) |
+| **Último punto estable** | el commit `feat(gart-H11): namespaces, owner en Registry y página de namespaces` (paso 1 hecho; check verde, 464 tests). Pendiente de la persona: los repos de gve, gmod, grun, gforge y gworld en `gart/namespaces.json` son una suposición (pregunta abierta en `docs/questions.md`) |
+| **Siguiente paso** | paso 2 de gart-H11 (esquema `gart.vendor/0`, `__version__`, `gart vendor`, `gart vendor --check` y `vendor_check`) |
 | **Check** | verde: 449 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación
