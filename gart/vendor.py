@@ -109,9 +109,17 @@ def _install(final: Path, files: list[tuple[str, Path]], source: str, version: s
         tmp = Path(tempfile.mkdtemp(prefix=".gart-vendor-", dir=final.parent)) / "copy"
         try:
             manifest = _build(tmp, files, source, version, role)
+            backup = None
             if final.exists():
-                shutil.rmtree(final)
-            os.replace(tmp, final)
+                # The old copy is renamed, not deleted: it is only removed once the new one is in place.
+                backup = tmp.parent / "old"
+                os.replace(final, backup)
+            try:
+                os.replace(tmp, final)
+            except OSError:
+                if backup is not None:
+                    os.replace(backup, final)
+                raise
         finally:
             shutil.rmtree(tmp.parent, ignore_errors=True)
     except OSError as exc:
@@ -129,7 +137,7 @@ def vendor_foreign(
     dest: str | os.PathLike[str], folder: str | os.PathLike[str], source: str, version: str, *, update: bool = False
 ) -> dict:
     """Copy the schemas of `folder` (`*.schema.json` and `fingerprints.json`, no subfolders) to `<dest>/<source>/`, role `foreign`."""
-    if not isinstance(source, str) or not _SOURCE.match(source):
+    if not isinstance(source, str) or not _SOURCE.match(source) or source.lower() == "gart":  # `gart` is the package's folder
         raise VendorError("vendor.source", f"source must be a plain folder name, not {source!r}", params={"source": str(source)})
     if not isinstance(version, str) or not version:
         raise VendorError("vendor.version", "version must not be empty")
@@ -203,9 +211,12 @@ def write_vendor_test(path: str | os.PathLike[str], copies: list[str] | None = N
 
     Each copy is a folder relative to the test file, with `/` as separator, not empty, with no `.` or empty segment and
     with `..` only as leading segments (`../gart`, `../../x/gart`, not `a/../b`). `VendorError` (`vendor.copy`) for a bad one,
-    `vendor.exists` if `path` exists and not `update`, `vendor.not_dir` if it is a folder.
+    `vendor.exists` if `path` exists and not `update`, `vendor.not_file` if it is a folder or a symlink.
+    An empty `copies` is `vendor.copy` too (the test would always fail).
     """
     copies = ["gart"] if copies is None else list(copies)
+    if not copies:
+        raise VendorError("vendor.copy", "copy list must not be empty", params={"copy": "[]"})
     for copy in copies:
         parts = copy.split("/") if isinstance(copy, str) else []
         rest = parts[next((i for i, p in enumerate(parts) if p != ".."), len(parts)):]  # after the leading `..`
@@ -213,8 +224,8 @@ def write_vendor_test(path: str | os.PathLike[str], copies: list[str] | None = N
             raise VendorError("vendor.copy", f"copy must be a relative folder with /, not {copy!r}", params={"copy": str(copy)})
     target = Path(path)
     if target.exists() or target.is_symlink():
-        if target.is_dir():
-            raise VendorError("vendor.not_dir", f"{target} is not a file", params={"path": str(target)})
+        if target.is_symlink() or target.is_dir():  # a symlink would write to its destination, maybe outside the repo
+            raise VendorError("vendor.not_file", f"{target} is not a file", params={"path": str(target)})
         if not update:
             raise VendorError("vendor.exists", f"{target} already exists (use update to replace it)", params={"path": str(target)})
     text = TEMPLATE.read_text(encoding="utf-8")

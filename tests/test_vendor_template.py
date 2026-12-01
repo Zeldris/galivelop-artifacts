@@ -186,7 +186,29 @@ class SourceTest(unittest.TestCase):
             self.assertEqual(target.read_text(encoding="utf-8"), "mine")
             with self.assertRaises(VendorError) as ctx:
                 write_vendor_test(tmp, update=True)
-            self.assertEqual(ctx.exception.code, "vendor.not_dir")
+            self.assertEqual(ctx.exception.code, "vendor.not_file")
+
+    def test_empty_copies_is_vendor_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "test_vendor.py"
+            with self.assertRaises(VendorError) as ctx:
+                write_vendor_test(target, [])
+            self.assertEqual(ctx.exception.code, "vendor.copy")
+            self.assertFalse(target.exists())
+
+    def test_symlink_target_is_refused_and_not_written_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp) / "outside.txt"
+            outside.write_text("keep", encoding="utf-8")
+            link = Path(tmp) / "test_vendor.py"
+            try:
+                link.symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks not available")
+            with self.assertRaises(VendorError) as ctx:
+                write_vendor_test(link, update=True)
+            self.assertEqual(ctx.exception.code, "vendor.not_file")
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep")
 
 
 class CliTest(unittest.TestCase):
