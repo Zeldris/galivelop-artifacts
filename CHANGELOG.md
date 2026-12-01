@@ -1,0 +1,17 @@
+# Changelog
+
+Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Cada versión tiene su tabla de copia en
+`docs/releases/<versión>.vendor.json` (la guarda el CI en el tag; una copia se compara con ella).
+
+## [0.1.0] - sin publicar
+
+Tabla de copia: [`docs/releases/0.1.0.vendor.json`](docs/releases/0.1.0.vendor.json) (la crea el CI en el tag `v0.1.0`).
+
+### Añadido
+
+- Lenguaje de esquemas, validación con errores de código estable y textos es/en, `KindId`, canon y hashes de contenido.
+- Referencias `ArtifactRef`, migraciones entre versiones de un `kind` y huellas (`fingerprints.json`).
+- CLI `python3 -m gart`: `validate`, `migrate`, `list`, `show`, `hash`, `ref`, `fingerprints`, `vendor` y `--owner`.
+- Namespaces (`gart/namespaces.json`) y la regla de que cada repo solo publica los suyos (inv. 12).
+- Kit de copia (inv. 11): `gart vendor` (paquete y esquemas ajenos, `--update`), `gart vendor --check`,
+  `gart vendor --test` y la plantilla del test del consumidor (`gart/templates/test_vendor.py`, solo stdlib).

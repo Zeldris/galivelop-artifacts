@@ -61,7 +61,7 @@ contrato común entre los repos Galivelop. Cada repo define y publica sus esquem
 | **Canon** | `loads_strict`, `canonical_bytes`, `content_hash`, `file_hash`, `verify_ref`. Puro salvo `file_hash`, que lee un archivo | ninguna |
 | **Registry** | Carga esquemas de carpetas locales, resuelve `$ref` locales y comprueba fingerprints y namespaces | Validation, Canon |
 | **Migration** | Encadena migraciones `/n` → `/m` y valida cada paso | Validation, Registry |
-| **Vendoring** | `gart vendor` y `gart vendor --check`; genera el test de copia | Canon |
+| **Vendoring** | `gart vendor`, `gart vendor --check` y `gart vendor --test`, que escribe el test de copia (`gart/templates/test_vendor.py`) | Canon |
 | **Presentation** | Catálogo es/en (`schema.<code>`) y CLI | todos |
 
 **Relación con los demás repos:** gart es **upstream**, y los demás se conforman con su contrato (*conformist*).
@@ -154,7 +154,11 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
     - Test: un hash cambiado y un kind cambiado dan códigos distintos.
 11. **Un consumidor nunca edita una copia:** el `VENDOR.json` es la tabla de esa versión y lo genera `gart vendor`.
     El test del consumidor rehace los sha256 con `hashlib`, sin importar el código copiado, y compara también el
-    conjunto de archivos. El CI de gart comprueba que la tabla de cada versión publicada casa con su tag. Límite: sin
+    conjunto de archivos (`gart vendor --test <archivo> [--copy <carpeta>]...` lo escribe con `COPIES`; la plantilla va dentro
+    de `gart/`, así que también está en la copia, y los tests de gart no la recogen porque solo descubren `tests/`).
+    El CI de gart, en cada tag `v*` (`release.yml`), comprueba que la versión casa con el tag y que la tabla publicada en
+    `docs/releases/<versión>.vendor.json` es idéntica a la que genera `gart vendor`; sube la tabla como artefacto del
+    workflow, nunca hace push. Límite: sin
     red, el test no detecta que se editen a la vez un archivo y su `VENDOR.json`.
     - Test: editar, borrar o añadir un archivo da error y lo nombra.
 12. **Un repo solo publica esquemas de su namespace**, según `gart/namespaces.json` (la página de namespaces se genera
@@ -183,7 +187,7 @@ versión.
 - CLI (`python3 -m gart`, gart-H6): `validate <archivo>`, `migrate <archivo> --to <kind> [--migrations modulo:NOMBRE]`,
   `list`, `show <kind>`, `hash <archivo> [--bytes]`, `ref <archivo>` (imprime el `ArtifactRef`) y
   `fingerprints [--write|--check]`, `vendor <destino> [--update]`, `vendor <destino> --foreign <carpeta> --source <repo>
-  --version <texto>` (copia a `<destino>/<repo>/`) y `vendor --check <copia>`; `vendor --test` llega con el paso 3 de gart-H11.
+  --version <texto>` (copia a `<destino>/<repo>/`) y `vendor --check <copia>`; `vendor --test <archivo> [--copy <carpeta>]... [--update]` escribe el test del consumidor.
   Opciones `--lang es|en`, `--schemas DIR`,
   `--json`; salida 0 bien, 1 datos inválidos o comprobación fallida, 2 uso o `SchemaError`.
 

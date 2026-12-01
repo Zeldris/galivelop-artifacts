@@ -12,13 +12,15 @@ Commands:
 - `vendor <dest> [--update]`: copy the package to `<dest>/gart/`, with its `VENDOR.json` (gart-H11).
 - `vendor <dest> --foreign DIR --source REPO --version TEXT [--update]`: copy the schemas of DIR to `<dest>/<REPO>/`.
 - `vendor --check <copy>`: the files of the copy against its `VENDOR.json`; one line per file that differs.
+- `vendor --test <file> [--copy FOLDER ...] [--update]`: write the consumer's test of its copies (no import of gart);
+  each `--copy` is a folder of a copy relative to the test file (default `gart`).
 
 Options valid before and after the command: `--lang es|en` (default `gart.i18n.default_lang()`), `--schemas DIR`
 (default: the `schemas` folder of the package), `--owner NS` (the folder is the own folder of namespace NS: a schema of
 another namespace is a `SchemaError`, invariant 12) and `--json`.
 
 Exit codes: 0 fine; 1 invalid data or a failed check (validation errors, invalid JSON, an artifact without a valid
-`kind`, a `MigrationError`, `fingerprints --check` or `vendor --check` that fails); 2 usage, a `vendor` destination that exists (without `--update`), a `SchemaError` (unknown kind, invalid schema,
+`kind`, a `MigrationError`, `fingerprints --check` or `vendor --check` that fails); 2 usage, a `vendor` destination or test file that exists (without `--update`), a `SchemaError` (unknown kind, invalid schema,
 unreadable folder or file) or migrations that cannot be imported. Results go to stdout, errors to stderr (with
 `--json`, the validation errors go to stdout as a list). `main` always returns the code: the `SystemExit` of argparse
 (`--help` is 0, a usage error 2) is caught and returned.
@@ -40,7 +42,7 @@ from gart.migrate import MigrationError, Migrations, migrate
 from gart.ref import artifact_ref
 from gart.registry import FINGERPRINTS, Registry
 from gart.schema import SchemaError
-from gart.vendor import VendorError, vendor_check, vendor_foreign, vendor_package
+from gart.vendor import VendorError, vendor_check, vendor_foreign, vendor_package, write_vendor_test
 
 DEFAULT_SCHEMAS = Path(__file__).parent / "schemas"
 
@@ -109,6 +111,8 @@ def _parser(lang: str) -> argparse.ArgumentParser:
     p.add_argument("--foreign", metavar="DIR", help=h("cli.help.vendor_foreign"))
     p.add_argument("--source", metavar="REPO", help=h("cli.help.vendor_source"))
     p.add_argument("--version", metavar="TEXT", help=h("cli.help.vendor_version"))
+    p.add_argument("--test", metavar="FILE", help=h("cli.help.vendor_test"))
+    p.add_argument("--copy", metavar="FOLDER", action="append", help=h("cli.help.vendor_copy"))
     p.add_argument("--update", action="store_true", help=h("cli.help.vendor_update"))
     return parser
 
@@ -194,6 +198,24 @@ def _validate(args: Any, registry: Registry, lang: str, as_json: bool) -> int:
 
 def _vendor(args: Any, lang: str, as_json: bool) -> int:
     foreign = (args.foreign, args.source, args.version)
+    if args.test is not None:
+        if args.check is not None or args.dest is not None or any(v is not None for v in foreign):
+            _err(t("cli.vendor.usage_test", lang))
+            return 2
+        copies = args.copy or ["gart"]
+        try:
+            write_vendor_test(args.test, copies, update=args.update)
+        except VendorError as exc:
+            _err(t(exc.code, lang, **exc.params))
+            return 2
+        if as_json:
+            print(_dump({"path": args.test, "copies": copies}))
+        else:
+            print(t("cli.vendor.done_test", lang, path=args.test, copies=", ".join(copies)))
+        return 0
+    if args.copy is not None:
+        _err(t("cli.vendor.usage_test", lang))
+        return 2
     if args.check is not None:
         if args.dest is not None or args.update or any(v is not None for v in foreign):
             _err(t("cli.vendor.usage_check", lang))

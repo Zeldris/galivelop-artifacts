@@ -88,5 +88,10 @@
   "vendor.io": "cannot write {path}: {error}",
   "vendor.source": "--source must be a plain folder name, not {source}",
   "vendor.version": "--version must not be empty",
+  "cli.help.vendor_test": "write the consumer's test of its copies to this file (it does not import gart)",
+  "cli.help.vendor_copy": "with --test: folder of a copy, relative to the test file (repeatable; default gart)",
+  "cli.vendor.usage_test": "usage: --test takes a file and optionally --copy and --update, and nothing else; --copy is only for --test",
+  "cli.vendor.done_test": "test written to {path} for the copies: {copies}",
+  "vendor.copy": "--copy must be a relative folder with /, not {copy}",
   "vendor.no_schemas": "no *.schema.json files in {path}"
 }

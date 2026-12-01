@@ -88,5 +88,10 @@
   "vendor.io": "no se puede escribir {path}: {error}",
   "vendor.source": "--source debe ser un nombre de carpeta simple, no {source}",
   "vendor.version": "--version no puede estar vacía",
+  "cli.help.vendor_test": "escribir en este archivo el test del consumidor sobre sus copias (no importa gart)",
+  "cli.help.vendor_copy": "con --test: carpeta de una copia, relativa al archivo del test (repetible; por defecto gart)",
+  "cli.vendor.usage_test": "uso: --test lleva un archivo y, si acaso, --copy y --update, y nada más; --copy solo va con --test",
+  "cli.vendor.done_test": "test escrito en {path} para las copias: {copies}",
+  "vendor.copy": "--copy debe ser una carpeta relativa con /, no {copy}",
   "vendor.no_schemas": "no hay archivos *.schema.json en {path}"
 }

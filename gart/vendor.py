@@ -9,6 +9,12 @@ A copy is a folder of read-only files with a `VENDOR.json` (`gart.vendor/0`) tha
 - `VENDOR.json` is not in `files`. It is written with `json.dumps(indent=2, sort_keys=True)` and a final newline.
 - A copy that already exists is never overwritten, unless `update=True`, which replaces it whole (no old file stays).
 
+`write_vendor_test(path, copies)` writes the consumer's test (`gart/templates/test_vendor.py`, which only imports `hashlib`,
+`json`, `os` and `unittest`) with its `COPIES` list set to `copies` (folders of the copies, relative to the test file, in
+POSIX form). `gart vendor --test <path> [--copy FOLDER ...]` does it from the CLI; without `--copy`, `["gart"]`. An
+existing `path` is only replaced with `update=True`. The template is part of the package, so it is in its copy and its
+hash; it is not found by the tests of gart, which discover only `tests/`.
+
 `vendor_check(path)` compares the files of a copy with its `VENDOR.json`; it never raises for the content of the copy.
 Codes (the text of each is `schema.<code>` in the catalog): `vendor.manifest` (`VENDOR.json` unreadable or not a valid
 `gart.vendor/0`; param `reason`), `vendor.modified`, `vendor.missing` and `vendor.extra` (param `file`, also the `path`).
@@ -32,6 +38,8 @@ MANIFEST = "VENDOR.json"
 GITATTRIBUTES = ".gitattributes"
 PACKAGE_SOURCE = "galivelop-artifacts"
 _PACKAGE = Path(__file__).parent
+TEMPLATE = _PACKAGE / "templates" / "test_vendor.py"
+_COPIES_LINE = 'COPIES = ["gart"]\n'
 _SOURCE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
@@ -183,3 +191,31 @@ def vendor_check(path: str | os.PathLike[str]) -> list[ValidationError]:
             code = "vendor.modified"
         found.append(_error(rel, code, {"file": rel}))
     return found
+
+
+def write_vendor_test(path: str | os.PathLike[str], copies: list[str] | None = None, *, update: bool = False) -> None:
+    """Write the consumer's test of its copies to the file `path`, with `COPIES` set to `copies` (default `["gart"]`).
+
+    Each copy is a folder relative to the test file, with `/` as separator, with no `..`, and not empty. `VendorError`
+    (`vendor.copy`) for a bad one, `vendor.exists` if `path` exists and not `update`, `vendor.not_dir` if it is a folder.
+    """
+    copies = ["gart"] if copies is None else list(copies)
+    for copy in copies:
+        parts = copy.split("/") if isinstance(copy, str) else []
+        if not copy or "\\" in copy or copy.startswith("/") or any(p in ("", ".", "..") for p in parts):
+            raise VendorError("vendor.copy", f"copy must be a relative folder with /, not {copy!r}", params={"copy": str(copy)})
+    target = Path(path)
+    if target.exists() or target.is_symlink():
+        if target.is_dir():
+            raise VendorError("vendor.not_dir", f"{target} is not a file", params={"path": str(target)})
+        if not update:
+            raise VendorError("vendor.exists", f"{target} already exists (use update to replace it)", params={"path": str(target)})
+    text = TEMPLATE.read_text(encoding="utf-8")
+    if text.count(_COPIES_LINE) != 1:
+        raise VendorError("vendor.io", "the template has no COPIES line", params={"path": str(TEMPLATE), "error": "COPIES"})
+    text = text.replace(_COPIES_LINE, f"COPIES = {json.dumps(copies)}\n")
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(text.encode("utf-8"))
+    except OSError as exc:
+        raise VendorError("vendor.io", f"cannot write {target}: {exc}", params={"path": str(target), "error": str(exc)}) from None

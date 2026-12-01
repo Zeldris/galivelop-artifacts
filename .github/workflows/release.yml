@@ -1,0 +1,35 @@
+# Release check on a `v*` tag (gart-H11, Q-43). It never pushes: it fails if the tag does not match `gart.__version__`
+# or if a published docs/releases/<version>.vendor.json differs from what `gart vendor` makes, and it uploads the table
+# as an artifact of the workflow, for the person to commit as docs/releases/<version>.vendor.json.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+  table:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vendor table of the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          out="$RUNNER_TEMP/vendor"
+          python3 -m gart vendor "$out"
+          python3 scripts/release_check.py --tag "$TAG" --table "$out/gart/VENDOR.json"
+          version="${TAG#v}"
+          mkdir -p "$RUNNER_TEMP/table"
+          cp "$out/gart/VENDOR.json" "$RUNNER_TEMP/table/$version.vendor.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vendor-table
+          path: ${{ runner.temp }}/table/*.vendor.json
+          if-no-files-found: error
