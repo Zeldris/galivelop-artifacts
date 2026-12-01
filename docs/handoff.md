@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/siguiente-uy3zr4` (sale de `main` tras fusionar el PR #2) |
-| **Fase / tarea** | gart-H11 (kit de copia y namespaces): ficha `docs/tasks/gart-H11.md` con preguntas Q-42 a Q-50. Presupuesto de compactaciones: 2 |
-| **Último punto estable** | el commit `docs(gart-H11): ficha y preguntas Q-42 a Q-50` |
-| **Siguiente paso** | la persona contesta Q-42 a Q-50 (`questions.py answer`); se completa la ficha con la forma y los pasos, commit y `/clear` antes de implementar |
+| **Fase / tarea** | gart-H11 (kit de copia y namespaces): ficha `docs/tasks/gart-H11.md` con Q-42 a Q-50 contestadas (todas «a»), forma y tres pasos. Presupuesto de compactaciones: 2 |
+| **Último punto estable** | el commit `docs(gart-H11): respuestas Q-42 a Q-50 y pasos en la ficha` |
+| **Siguiente paso** | tras el `/clear`, leer la ficha entera y hacer el paso 1 (namespaces.json, `Registry(folder, owner=None)`, página de namespaces) |
 | **Check** | verde: 449 tests (2 saltados: los de oi que no son de gart), doctor sin FAIL, ci-local válido |
 
 ## Para la próxima publicación

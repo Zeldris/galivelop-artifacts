@@ -374,63 +374,81 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-42
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, VENDOR.json (gart.vendor/0): ¿qué campos y formato?
 - Recommendation: a: kind gart.vendor/0, source (repo), version, role package|foreign, files {ruta POSIX relativa: sha256:<hex> de file_hash}, ordenado; el propio VENDOR.json fuera de files; escrito con json.dumps(indent=2, sort_keys=True) y salto final (diffs legibles); gart/schemas/gart.vendor.0.schema.json lo valida
+- Answer: a
+- Answered: 2026-12-01
 
 ## Q-43
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, versión de gart: no hay ni __version__ ni tags ni CHANGELOG. ¿Cómo se fija la versión y cómo casa el CI la tabla con su tag (inv. 11, ADR 0012)?
 - Recommendation: a: __version__ = "0.1.0" en gart/__init__.py; VENDOR.json la toma; CHANGELOG.md nuevo; el CI, en un tag v*, comprueba que __version__ casa con el tag y guarda la tabla en docs/releases/<versión>.vendor.json, que el CHANGELOG enlaza; crear el primer tag lo decides tú tras fusionar
+- Answer: a
+- Answered: 2026-12-01
 
 ## Q-44
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, CLI y biblioteca del kit: ¿forma de gart vendor, --check y vendor_check?
 - Recommendation: a: gart vendor <destino> copia el paquete a <destino>/gart/; gart vendor <destino> --foreign <carpeta> --source <repo> --version <texto> copia esquemas ajenos; gart vendor --check <copia> verifica (salida 1 y nombra cada archivo); un destino que ya existe se reemplaza solo con --update; biblioteca: vendor_check(path) -> list[ValidationError] con códigos vendor.modified, vendor.missing, vendor.extra, vendor.manifest y sus textos es/en
+- Answer: a
+- Answered: 2026-12-01
 
 ## Q-45
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, copia del paquete: ¿qué archivos entran?
 - Recommendation: a: todo lo de gart/ salvo __pycache__ y *.pyc (los .py, locales, schemas, namespaces.json y la plantilla), más un .gitattributes '* -text' en la raíz de la copia, que entra en files: así un checkout de Windows con autocrlf no cambia los sha256
+- Answer: a
+- Answered: 2026-12-01
 
 ## Q-46
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, test plantilla del consumidor: ¿dónde vive y cómo llega?
 - Recommendation: a: plantilla gart/templates/test_vendor.py (unittest, solo hashlib/json/os, sin importar la copia) con una lista COPIES; gart vendor --test <ruta> la escribe en el consumidor con la ruta de la copia; los tests de gart la corren sobre una copia temporal: editar, borrar o añadir da error y lo nombra (inv. 11)
+- Answer: a
+- Answered: 2026-12-01
 
 ## Q-47
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, gart/namespaces.json: ¿forma y qué namespaces (el GLOSSARY nombra gcc, el DDD no)?
 - Recommendation: a: gart/namespaces.json {kind: gart.namespaces/0, namespaces: {ns: {repo, description: {es, en}}}} con los 10 del DDD (gdev, gimg, gvoice, oi, gve, gmod, grun, gforge, gworld, gart); gcc no entra y se corrige el GLOSSARY
+- Answer: a
+- Answered: 2026-12-01
 
 ## Q-48
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, inv. 12: ¿dónde y cómo se comprueba el namespace del dueño?
 - Recommendation: a: Registry(folder, owner=None): con owner, en la carga, owner fuera de la tabla o un KindId de otro namespace es SchemaError que nombra archivo y namespace; sin owner no se comprueba (copias ajenas y herramientas); la CLI gana --owner NS; DDD §4 pasa de Registry.load(path, owner=...) a esta firma
+- Answer: a
+- Answered: 2026-12-01
 
 ## Q-49
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, la página de namespaces: ¿dónde y cómo se genera?
 - Recommendation: a: docs/namespaces.md en español, generada por scripts/namespaces_page.py desde gart/namespaces.json, con --check en un test para que no se quede vieja; no es orden de la CLI porque los consumidores no la necesitan
+- Answer: a
+- Answered: 2026-12-01
 
 ## Q-50
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-11-29
 - Question: gart-H11, reparto: ¿cómo se parte el hito?
 - Recommendation: a: una ficha y tres pasos con su commit: 1) namespaces.json, owner y página; 2) gart.vendor/0, vendor, --check y vendor_check; 3) plantilla del test, CHANGELOG y CI del tag; revisión de bloque al final
+- Answer: a
+- Answered: 2026-12-01
