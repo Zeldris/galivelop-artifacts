@@ -455,7 +455,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-51
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-12-01
 - Question: gart-H11, gart/namespaces.json: el DDD no da el repo de gve, gmod, grun, gforge y gworld; el subagente puso el propio namespace como repo. ¿Cuáles son los nombres reales de esos cinco repos?
 - Recommendation: a: los nombres reales que me des; hasta entonces quedan como están (el nombre del namespace) y no afectan a nada que se compruebe
+- Answer: a: gve=galivelop-evaluator, gmod=galivelop-models, grun=galivelop-runtime, gforge=galivelop-forge, gworld=galivelop-worlds
+- Answered: 2026-12-02
