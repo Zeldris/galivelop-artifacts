@@ -3,7 +3,7 @@
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Cada versión tiene su tabla de copia en
 `docs/releases/<versión>.vendor.json` (la guarda el CI en el tag; una copia se compara con ella).
 
-## [0.1.0] - sin publicar
+## [0.1.0] - 2026-12-02
 
 Tabla de copia: [`docs/releases/0.1.0.vendor.json`](docs/releases/0.1.0.vendor.json) (la crea el CI en el tag `v0.1.0`).
 
