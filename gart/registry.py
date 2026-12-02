@@ -2,7 +2,7 @@
 
 - A schema is asked for by name (`order`, `company.list.input`) or, when its `$id` is a `KindId`, by that text.
 - `$ref` to a sibling file (`common.schema.json`, `common.schema.json#/$defs/x`) is resolved by `gart.schema` through
-  `sibling()`; the folder has no subfolders and a `$ref` cannot leave it.
+  `_sibling()`; the folder has no subfolders and a `$ref` cannot leave it.
 - The fingerprint of a `KindId` is `sha256:` of the canonical JSON (JCS) of its closure: `{file name: schema}` of the
   file and every sibling it reaches by `$ref`. `fingerprints.json` in the folder holds `{KindId: fingerprint}` of every
   stable kind (version >= 1); `check()` compares (invariant 2).
@@ -22,18 +22,15 @@ from __future__ import annotations
 import copy
 import hashlib
 import os
-import re
 from pathlib import Path
 from typing import Any
 
 from gart.canon import CanonError, canonical_bytes, loads_strict
 from gart.kind_id import KindId, KindIdError
-from gart.schema import SchemaError, ValidationError, check_schema, validate
+from gart.schema import NAME, SUFFIX, SchemaError, ValidationError, check_schema, validate
 
-SUFFIX = ".schema.json"
 NAMESPACES = Path(__file__).parent / "namespaces.json"
 FINGERPRINTS = "fingerprints.json"
-_NAME = re.compile(r"^[a-z0-9]+([.-][a-z0-9]+)*$")
 
 
 def _known_namespaces() -> list[str]:
@@ -53,11 +50,11 @@ class Registry:
     def __init__(self, folder: str | os.PathLike, owner: str | None = None) -> None:
         self._folder = Path(folder)
         try:
-            entries = sorted(p.name for p in self._folder.iterdir() if p.is_file())
+            entries = sorted(p.name for p in self._folder.iterdir() if p.is_file() and not p.is_symlink())
         except OSError as exc:
             raise SchemaError(f"cannot read the schemas folder {str(self._folder)!r}: {exc}") from None
         self._files = {
-            n[: -len(SUFFIX)]: n for n in entries if n.endswith(SUFFIX) and _NAME.match(n[: -len(SUFFIX)])
+            n[: -len(SUFFIX)]: n for n in entries if n.endswith(SUFFIX) and NAME.match(n[: -len(SUFFIX)])
         }
         self._raw: dict[str, Any] = {}  # file name -> the one parsed object
         self._checked: set[str] = set()
@@ -100,8 +97,8 @@ class Registry:
                 raise SchemaError(f"{filename}: cannot read the schema: {exc}") from None
         return self._raw[filename]
 
-    def sibling(self, filename: str) -> Any:
-        """The raw schema of the file `filename` of the folder (always the same object), or `None` if there is none."""
+    def _sibling(self, filename: str) -> Any:
+        """The raw schema of the file `filename` (always the same object: do not mutate), or `None`; for `gart.schema` only."""
         if filename not in self._files.values():
             return None
         return self._load(filename)
@@ -141,7 +138,7 @@ class Registry:
                 if filename is None:
                     raise SchemaError(f"unknown schema: {key!r}{self._unreadable_note()}")
                 return filename
-        if not isinstance(key, str) or not _NAME.match(key):
+        if not isinstance(key, str) or not NAME.match(key):
             raise SchemaError(f"invalid schema name {key!r}")
         if key not in self._files:
             raise SchemaError(f"unknown schema: {key!r}")
@@ -205,6 +202,7 @@ class Registry:
         filename = self._kinds().get(text)
         if filename is None:
             raise SchemaError(f"unknown schema: {text!r}{self._unreadable_note()}")
+        self._checked_raw(text)  # the closure is checked with it: a pinned schema must be a valid one
         return "sha256:" + hashlib.sha256(canonical_bytes(self._closure(filename))).hexdigest()
 
     def fingerprints(self) -> dict[str, str]:
@@ -243,18 +241,27 @@ class Registry:
             raise SchemaError("\n".join(problems))
 
 
+_SCHEMA_MAPS = ("properties", "$defs")  # keywords whose value maps names to schemas
+_SCHEMAS = ("items", "propertyNames", "if", "then", "else", "additionalProperties")  # ... one schema
+_SCHEMA_LISTS = ("allOf",)  # ... a list of schemas
+
+
 def _refs(node: Any) -> list[str]:
-    """Every string `$ref` anywhere in `node`."""
+    """Every string `$ref` in a schema position of `node` (not inside `const`, `enum`, `default` or `examples`)."""
     out: list[str] = []
     stack = [node]
     while stack:
         cur = stack.pop()
-        if isinstance(cur, dict):
-            for k, v in cur.items():
-                if k == "$ref" and isinstance(v, str):
-                    out.append(v)
-                else:
-                    stack.append(v)
-        elif isinstance(cur, list):
-            stack.extend(cur)
+        if not isinstance(cur, dict):
+            continue
+        if isinstance(cur.get("$ref"), str):
+            out.append(cur["$ref"])
+        for key in _SCHEMA_MAPS:
+            if isinstance(cur.get(key), dict):
+                stack.extend(cur[key].values())
+        for key in _SCHEMAS:
+            stack.append(cur.get(key))
+        for key in _SCHEMA_LISTS:
+            if isinstance(cur.get(key), list):
+                stack.extend(cur[key])
     return out

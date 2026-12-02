@@ -222,7 +222,12 @@ def _same(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
-_FILE_NAME = re.compile(r"^[a-z0-9]+([.-][a-z0-9]+)*\.schema\.json$")
+SUFFIX = ".schema.json"
+NAME = re.compile(r"^[a-z0-9]+([.-][a-z0-9]+)*$")  # a schema name: the file name without `SUFFIX`; the one rule of gart-H15
+
+
+def _is_schema_file(filename: str) -> bool:
+    return filename.endswith(SUFFIX) and bool(NAME.match(filename[: -len(SUFFIX)]))
 
 
 def _resolve(root: Any, ref: Any, reg: Any = None) -> tuple[Any, Any]:
@@ -240,9 +245,9 @@ def _resolve(root: Any, ref: Any, reg: Any = None) -> tuple[Any, Any]:
         if reg is not None:
             if ":" not in filename and ("/" in filename or "\\" in filename or ".." in filename):
                 raise SchemaError(f"reference {ref!r} leaves the schemas folder")
-        if reg is None or not _FILE_NAME.match(filename):
+        if reg is None or not _is_schema_file(filename):
             raise SchemaError(f"reference {ref!r} is not local: only '#/...' or a sibling schema file are supported")
-        doc = reg.sibling(filename)
+        doc = reg._sibling(filename)
         if doc is None:
             raise SchemaError(f"unresolved reference {ref!r}")
     if frag and not frag.startswith("/"):
