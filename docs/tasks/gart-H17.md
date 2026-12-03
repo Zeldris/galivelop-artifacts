@@ -22,7 +22,7 @@ Sin preguntas: se toma la recomendación que da cada leve en `pending.md`.
 
 ## Hecho / falta
 
-- [ ] 1 · [ ] 2 · [ ] 3 (un test rojo sin su arreglo por leve)
-- [ ] Quitar los 3 de `pending.md`.
+- [x] 1 · [x] 2 · [x] 3 (un test rojo sin su arreglo por leve)
+- [x] Quitar los 3 de `pending.md`.
 - [ ] Revisión del diff.
 - [ ] PR a `v/0.2.0`.

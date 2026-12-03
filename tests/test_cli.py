@@ -187,6 +187,12 @@ class MigrateTest(Base):
                 self.assertEqual((code, out), (2, ""))
                 self.assertIn(word, err)
 
+    def test_migrations_module_sys_exit_is_2(self):
+        (self.dir / f"{self.mod}.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
+        code, out, err = self.run_cli("--lang", "en", "migrate", self.path, "--to", V2, "--migrations", f"{self.mod}:MIGS")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn(t("cli.migrations_import", "en", spec=f"{self.mod}:MIGS", error="SystemExit(0)"), err)
+
     def test_bad_target_is_1(self):
         code, _, err = self.run_cli("--lang", "en", "migrate", self.path, "--to", "acme.thing/0")
         self.assertEqual(code, 1)
@@ -285,6 +291,27 @@ class FingerprintsTest(Base):
         self.assertEqual((code, out), (2, ""))
         self.assertIn("acme.bad.1.schema.json", err)
         self.assertFalse((self.schemas / FINGERPRINTS).exists())
+
+    def test_check_with_invalid_schema_or_duplicate_kind_is_2(self):
+        self.run_cli("fingerprints", "--write")
+        bad = schema(1, "name")
+        bad["bogus"] = 1
+        self.put_schema("acme.bad.1", {**bad, "$id": "acme.bad/1"})
+        code, out, err = self.run_cli("fingerprints", "--check")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("acme.bad.1.schema.json", err)
+        (self.schemas / "acme.bad.1.schema.json").unlink()
+        self.put_schema("acme.dup.1", schema(1, "name"))
+        code, out, err = self.run_cli("fingerprints", "--check")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("duplicate kind id", err)
+
+    def test_empty_schemas_is_2(self):
+        for cmd in (["list"], ["fingerprints", "--write"]):
+            with self.subTest(cmd=cmd):
+                code, out, err = self.run_raw("--lang", "en", "--schemas", "", *cmd)
+                self.assertEqual((code, out), (2, ""))
+                self.assertEqual(err.strip(), t("cli.schemas_empty", "en"))
 
     def test_write_and_check_together_is_usage(self):
         self.assertEqual(self.run_cli("fingerprints", "--write", "--check")[0], 2)
