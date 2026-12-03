@@ -1,6 +1,6 @@
 # gart-H16: barrido de `gart/canon.py`
 
-**Estado:** en curso · **Rama:** `claude/gart-H16` → PR a `v/0.2.0` · **Plan:** DDD §7 (fila gart-H16) · **Abierto:** 2026-12-03
+**Estado:** cerrada · **Rama:** `claude/gart-H16` → PR a `v/0.2.0` · **Plan:** DDD §7 (fila gart-H16) · **Abierto:** 2026-12-03
 
 ## Objetivo
 
@@ -24,4 +24,4 @@ Sin preguntas: se toma la recomendación que da cada leve en `pending.md`.
 - [x] Quitar los 3 de `pending.md`.
 - [x] Revisión del diff: 4 leves; arreglados los 2 que tocaba el diff (clave duplicada con surrogate y las frases de la inv. 9), los otros 2 en `pending.md`.
 - [x] PR #12 a `v/0.2.0` abierto.
-- [ ] Fusión del PR #12.
+- [x] Fusión del PR #12 en `v/0.2.0` (`a9baaf4`).

@@ -67,6 +67,7 @@
   "cli.read_failed": "cannot read {path}: {error}",
   "cli.write_failed": "cannot write {path}: {error}",
   "cli.migrations_spec": "usage: --migrations must be module:NAME, not {spec}",
+  "cli.schemas_empty": "usage: --schemas must not be empty",
   "cli.migrations_import": "cannot import the migrations module of {spec}: {error}",
   "cli.migrations_attr": "module {module} has no attribute {name}",
   "cli.migrations_type": "{spec} is not a Migrations table",
