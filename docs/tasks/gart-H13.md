@@ -1,6 +1,6 @@
 # gart-H13: barrido de `gart/schema.py`
 
-**Estado:** en curso · **Rama:** `claude/gart-H13` → PR a `v/0.2.0` · **Plan:** DDD §7 (fila gart-H13) · **Abierto:** 2026-12-03
+**Estado:** cerrado (PR #11 en `v/0.2.0`) · **Rama:** `claude/gart-H13` → PR a `v/0.2.0` · **Plan:** DDD §7 (fila gart-H13) · **Abierto:** 2026-12-03
 
 ## Objetivo
 
@@ -30,4 +30,4 @@ Sin preguntas: se toma la recomendación que da cada leve en `pending.md`.
 - [x] 1 · [x] 2 · [x] 3 · [x] 4 · [x] 5 · [x] 6 · [x] 7
 - [x] Quitar los 7 de `pending.md`.
 - [x] Revisión del diff (fase 1): 7 hallazgos arreglados en `c5fc4a4`.
-- [ ] PR a `v/0.2.0`.
+- [x] PR #11 a `v/0.2.0`, fusionado.
