@@ -8,10 +8,10 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/gart-H16`, cerrada; la siguiente tarea sale de `v/0.2.0` (`a9baaf4`) en su propia rama, con la bitácora de `claude/gart-H16` |
-| **Fase / tarea** | gart-H16 cerrada: PR #12 fusionado en `v/0.2.0` ([ficha](tasks/gart-H16.md)). Ninguna tarea en curso |
+| **Rama** | `claude/gart-H17`, desde `claude/gart-H16` (`174b459`, contiene `v/0.2.0` en `a9baaf4`) |
+| **Fase / tarea** | gart-H17 en curso: barrido de `gart/cli.py` ([ficha](tasks/gart-H17.md)) |
 | **Último punto estable** | `v/0.2.0` en `a9baaf4`; check verde: 561 tests (3 saltados) |
-| **Siguiente paso** | Abrir el barrido de `gart/cli.py` (sus leves en `pending.md`) en una rama nueva desde `v/0.2.0`; después gart_api y vendor. gart-H7 en la sesión de gdev. |
+| **Siguiente paso** | Arreglar los 3 leves de la ficha con un test rojo por leve; luego revisión y PR a `v/0.2.0`. Después gart_api y vendor. gart-H7 en la sesión de gdev. |
 | **Check** | verde: 561 tests (3 saltados), doctor y ci-local |
 
 ## Para la próxima publicación
