@@ -11,7 +11,7 @@
 | **Rama** | `claude/gart-H17`, desde `claude/gart-H16` (`174b459`, contiene `v/0.2.0` en `a9baaf4`) |
 | **Fase / tarea** | gart-H17 en curso: barrido de `gart/cli.py` ([ficha](tasks/gart-H17.md)) |
 | **Último punto estable** | `claude/gart-H17`: los 3 leves de `gart/cli.py` cerrados; check verde: 564 tests (3 saltados) |
-| **Siguiente paso** | Revisión del diff de gart-H17 contra `origin/v/0.2.0`; luego PR a `v/0.2.0`. Después gart_api y vendor. gart-H7 en la sesión de gdev. |
+| **Siguiente paso** | PR de gart-H17 a `v/0.2.0` con CI en verde; fusionarlo con confirmación de la persona. Después gart_api y vendor. gart-H7 en la sesión de gdev. |
 | **Check** | verde: 564 tests (3 saltados), doctor y ci-local |
 
 ## Para la próxima publicación

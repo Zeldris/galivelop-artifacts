@@ -163,7 +163,8 @@ def _migrations(spec: str, lang: str) -> Migrations:
         raise _Exit(2)
     try:
         module = importlib.import_module(module_name)
-    except (Exception, SystemExit) as exc:  # the module is the user's: any failure at import (even sys.exit()) is "cannot import"
+    # The module is the user's: any failure at import (even a sys.exit()) is "cannot import".
+    except (Exception, SystemExit) as exc:
         _err(t("cli.migrations_import", lang, spec=spec, error=repr(exc)))
         raise _Exit(2) from None
     try:
