@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H16` (sale de `v/0.2.0` `c27ed41`, con la bitácora de `claude/gart-H13`; PR a `v/0.2.0`) |
-| **Fase / tarea** | gart-H16: 3 leves cerrados y diff revisado ([ficha](tasks/gart-H16.md)); falta el PR a `v/0.2.0`. Presupuesto de compactaciones: 1 |
-| **Último punto estable** | el commit con los arreglos de la revisión de gart-H16 en `claude/gart-H16`; check verde: 561 tests (3 saltados) |
-| **Siguiente paso** | Con confirmación de la persona, PR de `claude/gart-H16` a `v/0.2.0`; después barridos de cli, gart_api y vendor. gart-H7 en la sesión de gdev. |
+| **Fase / tarea** | gart-H16: 3 leves cerrados y diff revisado ([ficha](tasks/gart-H16.md)); PR #12 a `v/0.2.0` abierto, falta fusionarlo. Presupuesto de compactaciones: 1 |
+| **Último punto estable** | los arreglos de la revisión de gart-H16 (`d40a47c`), CI verde, en `claude/gart-H16`; check verde: 561 tests (3 saltados) |
+| **Siguiente paso** | Con el CI del PR #12 en verde y confirmación de la persona, fusionarlo en `v/0.2.0`; después barridos de cli, gart_api y vendor. gart-H7 en la sesión de gdev. |
 | **Check** | verde: 561 tests (3 saltados), doctor y ci-local |
 
 ## Para la próxima publicación
