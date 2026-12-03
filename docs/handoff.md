@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/siguiente-uy3zr4` (sale de `v/0.1.0`, que sale de `main`; PR #4 fusionado en `v/0.1.0`) |
-| **Fase / tarea** | Release `v0.1.0` publicada; siguiente: gart-H7 y H8 (repos consumidores). Presupuesto de compactaciones: 2 |
-| **Último punto estable** | el commit `fix(gart-H11): arreglos de la revisión de bloque` (`Findings: 5`; los 10 leves están en `docs/records/pending.md`; check verde, 524 tests). Pasos 1, 2 y 3 hechos y revisados por bloque. `release.yml` sube la tabla como artefacto y no hace push; `docs/releases/0.1.0.vendor.json` y el primer tag los pone la persona. Q-51 contestada: repos reales de gve, gmod, grun, gforge y gworld en `gart/namespaces.json` |
-| **Siguiente paso** | gart-H7 (encargo en `docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Al cerrar la versión, PR de `v/0.1.0` a `main` (las notas de la release enlazan la tabla en `v/0.1.0`: si esa rama se borra, cambiar el enlace a `main`). Pendiente: comprobar `tests/copies/test_gdev.py` con el clon de gdev. |
-| **Check** | verde: 535 tests (41 saltados: sin clones de las copias), doctor y ci-local por pasar al commitear |
+| **Rama** | `claude/gart-H13` (sale de `v/0.2.0`, abierta el 2026-12-03 desde `main` `871ba2f`; PR a `v/0.2.0`) |
+| **Fase / tarea** | gart-H13, barrido de `gart/schema.py` (ficha `docs/tasks/gart-H13.md`), primer trabajo de `v/0.2.0`. Presupuesto de compactaciones: 2 |
+| **Último punto estable** | gart-H13: 7 leves (`c893a13`), `__version__` 0.2.0 (`3b6527a`) y los 7 hallazgos de la revisión arreglados (`c5fc4a4`). Check verde: 555 tests (3 saltados); `tests/copies/` corrió con los clones de la Deck el 2026-12-03 (solo saltan 2 de oi, por diseño) |
+| **Siguiente paso** | PR de `claude/gart-H13` a `v/0.2.0` con CI en verde; se fusiona con confirmación de la persona. gart-H7 en la sesión de gdev. Después: barridos de canon, cli, gart_api y vendor con los leves de `pending.md`. |
+| **Check** | verde: 555 tests (3 saltados), doctor y ci-local |
 
 ## Para la próxima publicación
 

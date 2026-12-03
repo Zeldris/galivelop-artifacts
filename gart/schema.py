@@ -24,6 +24,10 @@ import math
 import re
 from typing import Any, NamedTuple
 
+from .canon import MAX_DEPTH
+
+MAX_NESTING = 3 * MAX_DEPTH  # nested `_validate` calls allowed; the default recursion limit is 1000, so this leaves room under any caller
+
 ANNOTATIONS = frozenset(["$schema", "$id", "title", "description", "default", "examples", "$comment"])
 VALIDATING = frozenset(
     [
@@ -36,7 +40,7 @@ VALIDATING = frozenset(
 CODES = (
     "required", "type", "enum", "const", "pattern", "minimum", "maximum",
     "minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties",
-    "dependentRequired", "additionalProperties", "propertyNames", "false",
+    "dependentRequired", "additionalProperties", "propertyNames", "false", "depth",
     "ref.malformed", "ref.artifact_kind", "ref.kind_mismatch", "ref.hash_mismatch",
     "vendor.manifest", "vendor.modified", "vendor.missing", "vendor.extra",
 )
@@ -53,23 +57,67 @@ class ValidationError(NamedTuple):
     params: dict
 
 
+_WS = (
+    (0x09, 0x0D), (0x20, 0x20), (0xA0, 0xA0), (0x1680, 0x1680), (0x2000, 0x200A), (0x2028, 0x2029),
+    (0x202F, 0x202F), (0x205F, 0x205F), (0x3000, 0x3000), (0xFEFF, 0xFEFF),
+)  # ECMA-262 WhiteSpace + LineTerminator, the set of `\s`
+
+
+def _class_items(ranges: Any) -> str:
+    return "".join(f"\\U{lo:08x}" if lo == hi else f"\\U{lo:08x}-\\U{hi:08x}" for lo, hi in ranges)
+
+
+def _complement(ranges: Any) -> list:
+    out, start = [], 0
+    for lo, hi in ranges:
+        if lo > start:
+            out.append((start, lo - 1))
+        start = hi + 1
+    out.append((start, 0x10FFFF))
+    return out
+
+
+_WS_ITEMS = _class_items(_WS)
+_NOT_WS_ITEMS = _class_items(_complement(_WS))
+_DOT = r"[^\n\r\u2028\u2029]"
+
+
 def _ecma_pattern(pattern: str) -> str:
-    """Translate an ECMA-262 pattern to Python: `$` only matches at the very end."""
+    """Translate an ECMA-262 pattern to Python (gart-H13).
+
+    `$` only matches at the very end; `.` does not match `\\n`, `\\r`, U+2028 or U+2029; `\\s` and `\\S` use the ECMA-262
+    white space (with `re.ASCII` Python's are ASCII only); `[]` matches nothing and `[^]` matches any character.
+    """
     out = []
     in_class = False
     i = 0
     while i < len(pattern):
         ch = pattern[i]
         if ch == "\\":
-            out.append(pattern[i:i + 2])
+            esc = pattern[i:i + 2]
+            if esc == "\\s":
+                esc = _WS_ITEMS if in_class else f"[{_WS_ITEMS}]"
+            elif esc == "\\S":
+                esc = _NOT_WS_ITEMS if in_class else f"[{_NOT_WS_ITEMS}]"
+            out.append(esc)
             i += 2
             continue
         if in_class:
             in_class = ch != "]"
         elif ch == "[":
+            if pattern.startswith("[]", i):
+                out.append("(?!)")
+                i += 2
+                continue
+            if pattern.startswith("[^]", i):
+                out.append(r"[\s\S]")
+                i += 3
+                continue
             in_class = True
         elif ch == "$":
             ch = r"\Z"
+        elif ch == ".":
+            ch = _DOT
         out.append(ch)
         i += 1
     return "".join(out)
@@ -104,6 +152,7 @@ def _check(schema: Any, root: Any, where: str, seen: set, reg: Any = None) -> No
     if id(schema) in seen:  # already checked (or being checked, through a reference)
         return
     seen.add(id(schema))
+    _check_cycles(schema, root, where, seen, reg)
     for key, value in schema.items():
         if key in ANNOTATIONS:
             continue
@@ -123,10 +172,13 @@ def _check(schema: Any, root: Any, where: str, seen: set, reg: Any = None) -> No
             for i, sub in enumerate(value):
                 _check(sub, root, f"{here}/{i}", seen, reg)
         elif key == "dependentRequired":
-            if not isinstance(value, dict) or not all(
-                isinstance(v, list) and all(isinstance(n, str) for n in v) for v in value.values()
-            ):
+            if not isinstance(value, dict):
                 raise SchemaError(f"{here}: must be an object mapping names to lists of strings")
+            for name, needed in value.items():
+                if not isinstance(needed, list) or not all(isinstance(n, str) for n in needed):
+                    raise SchemaError(f"{here}/{name}: must be a list of strings (dependentRequired maps names to lists of strings)")
+                if len(set(needed)) != len(needed):
+                    raise SchemaError(f"{here}/{name}: names must not repeat")
         elif key == "additionalProperties":
             _check(value, root, here, seen, reg)
         elif key == "enum":
@@ -157,6 +209,46 @@ def _check(schema: Any, root: Any, where: str, seen: set, reg: Any = None) -> No
                 raise SchemaError(f"{here}: must be a finite number")
         elif key == "$ref":
             _check_ref(root, value, where, seen, reg)
+
+
+def _same_instance(schema: dict) -> list:
+    """The subschemas that apply to the very same instance: `allOf`, `if`, `then`, `else` (not `items`, `properties`...).
+
+    `then` and `else` only count with an `if`: without it they are ignored by `_validate`.
+    """
+    subs = [schema["if"], *(schema[k] for k in ("then", "else") if k in schema)] if "if" in schema else []
+    if isinstance(schema.get("allOf"), list):
+        subs.extend(schema["allOf"])
+    return subs
+
+
+def _check_cycles(schema: dict, root: Any, where: str, seen: set, reg: Any = None) -> None:
+    """A `$ref` that gets back to itself without descending into the instance (through `allOf`/`if`/`then`/`else`) is cyclic (gart-H13).
+
+    Depth-first from `schema`; the nodes already cleared are kept in `seen` as `("clear", id)`.
+    """
+    grey: set = set()
+
+    def walk(node: Any, doc: Any, via: str) -> None:
+        if not isinstance(node, dict) or ("clear", id(node)) in seen:
+            return
+        if id(node) in grey:
+            raise SchemaError(f"{where}: cyclic reference {via!r}")
+        grey.add(id(node))
+        edges = [(sub, doc, via) for sub in _same_instance(node)]
+        if isinstance(node.get("$ref"), str):
+            try:
+                target, tdoc = _resolve(doc, node["$ref"], reg)
+            except SchemaError:
+                target = None  # reported by `_check_ref`
+            else:
+                edges.append((target, tdoc, node["$ref"]))
+        for sub, sdoc, sref in edges:
+            walk(sub, sdoc, sref)
+        grey.discard(id(node))
+        seen.add(("clear", id(node)))
+
+    walk(schema, root, "#")
 
 
 def _check_ref(root: Any, ref: Any, where: str, seen_nodes: set, reg: Any = None) -> None:
@@ -270,7 +362,11 @@ def _render(path: tuple) -> str:
     return "".join("/" + t.replace("~", "~0").replace("/", "~1") for t in path)
 
 
-def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: frozenset = frozenset(), reg: Any = None) -> None:
+def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: frozenset = frozenset(), reg: Any = None, level: int = 0) -> None:
+    if level > MAX_NESTING:
+        # Nested calls, not instance levels: `$ref`, `allOf` and `then` each take a frame. Never the interpreter's RecursionError.
+        out.append(_error(_render(path), "depth", {"limit": MAX_DEPTH}))
+        return
     if schema is True:
         return
     if schema is False:
@@ -285,15 +381,15 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
         if (id(root), ref) in seen:
             raise SchemaError(f"cyclic reference {ref!r}")
         node, doc = _resolve(root, ref, reg)
-        _validate(value, node, doc, path, out, seen | {(id(root), ref)}, reg)
+        _validate(value, node, doc, path, out, seen | {(id(root), ref)}, reg, level + 1)
     for sub in schema.get("allOf", []):
-        _validate(value, sub, root, path, out, seen, reg)
+        _validate(value, sub, root, path, out, seen, reg, level + 1)
     if "if" in schema:
         probe: list = []
-        _validate(value, schema["if"], root, path, probe, seen, reg)
+        _validate(value, schema["if"], root, path, probe, seen, reg, level + 1)
         branch = schema.get("else" if probe else "then")
         if branch is not None:
-            _validate(value, branch, root, path, out, seen, reg)
+            _validate(value, branch, root, path, out, seen, reg, level + 1)
     if "type" in schema:
         names = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not any(_is_type(value, n) for n in names):
@@ -325,7 +421,7 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
             add("maxItems", limit=schema["maxItems"])
         if "items" in schema:
             for i, item in enumerate(value):
-                _validate(item, schema["items"], root, _pointer(path, i), out, reg=reg)
+                _validate(item, schema["items"], root, _pointer(path, i), out, reg=reg, level=level + 1)
 
     if isinstance(value, dict):
         props = schema.get("properties", {})
@@ -346,7 +442,7 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
         if "propertyNames" in schema:
             for key in keys:
                 sub: list = []
-                _validate(key, schema["propertyNames"], root, path, sub, reg=reg)
+                _validate(key, schema["propertyNames"], root, path, sub, reg=reg, level=level + 1)
                 if sub:
                     out.append(
                         _error(
@@ -357,11 +453,31 @@ def _validate(value: Any, schema: Any, root: Any, path: tuple, out: list, seen: 
         extra = schema.get("additionalProperties", True)
         for key in keys:
             if key in props:
-                _validate(value[key], props[key], root, _pointer(path, key), out, reg=reg)
+                _validate(value[key], props[key], root, _pointer(path, key), out, reg=reg, level=level + 1)
             elif extra is False:
                 out.append(_error(_render(_pointer(path, key)), "additionalProperties", {"name": key}))
             elif extra is not True:
-                _validate(value[key], extra, root, _pointer(path, key), out, reg=reg)
+                _validate(value[key], extra, root, _pointer(path, key), out, reg=reg, level=level + 1)
+
+
+def _scan(instance: Any) -> list[ValidationError]:
+    """What makes the instance not canonical, over all of it: nesting beyond `MAX_DEPTH` (as canon.depth; only that error,
+    for the first one found) or the non-finite floats (`type`, `finite number`, one per path). `[]` when it is fine.
+
+    Iterative: the stack does not decide.
+    """
+    found: list[ValidationError] = []
+    stack = [(instance, (), 0)]
+    while stack:
+        item, path, depth = stack.pop()
+        if isinstance(item, float) and not math.isfinite(item):
+            found.append(_error(_render(path), "type", {"expected": "finite number"}))
+        elif isinstance(item, (list, dict)):
+            if depth >= MAX_DEPTH:
+                return [_error(_render(path), "depth", {"limit": MAX_DEPTH})]
+            children = enumerate(item) if isinstance(item, list) else item.items()
+            stack.extend((child, _pointer(path, key), depth + 1) for key, child in children)
+    return sorted(found, key=lambda e: e.path)
 
 
 def validate(instance: Any, schema: Any, registry: Any = None) -> list[ValidationError]:
@@ -370,7 +486,17 @@ def validate(instance: Any, schema: Any, registry: Any = None) -> list[Validatio
     Raises `SchemaError` if the schema itself is invalid. `registry` resolves `$ref` to sibling schema files.
     """
     check_schema(schema, registry)
+    bad = _scan(instance)
+    if bad:
+        return bad  # a non-canonical instance gets only these errors, as with `depth`
     errors: list[ValidationError] = []
     _validate(instance, schema, schema, (), errors, reg=registry)
     errors.sort(key=lambda e: (e.path, e.code))  # stable: DDD section 5 invariant 7
-    return errors
+    unique = []  # the same error twice (a `required` given by a `$ref` and by its sibling) is one, wherever it falls
+    seen_errors: set = set()
+    for e in errors:
+        key = (e.path, e.code, json.dumps(e.params, sort_keys=True))
+        if key not in seen_errors:
+            seen_errors.add(key)
+            unique.append(e)
+    return unique

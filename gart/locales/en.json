@@ -15,6 +15,7 @@
   "schema.additionalProperties": "{path}: unknown property \"{name}\"",
   "schema.propertyNames": "{path}: name \"{name}\" is not valid ({reason})",
   "schema.dependentRequired": "{path}: \"{trigger}\" needs \"{name}\"",
+  "schema.depth": "{path}: value nested too deeply (more than {limit} levels)",
   "schema.false": "{path}: no value is allowed here",
   "schema.ref.malformed": "{path}: a reference must be exactly {{\"kind\", \"hash\"}} with a valid kind id and hash",
   "schema.ref.artifact_kind": "{path}: the referenced artifact has no valid kind",

@@ -169,6 +169,20 @@
       "test": "tests.test_diff.RowTests.test_e11_error_order"
     },
     {
+      "id": "E12",
+      "topic": "Ciclo de $ref por allOf, if, then o else",
+      "copies": {
+        "gimg": "no tiene esas palabras",
+        "gvoice": "check_schema lo deja pasar; validate da SchemaError al ver la instancia",
+        "gdev": "no tiene esas palabras",
+        "oi": "no tiene esas palabras"
+      },
+      "gart": "check_schema da SchemaError 'cyclic reference'",
+      "resolution": "stricter",
+      "reason": "gart-H13: el ciclo se ve sin instancia; un esquema así no puede validar nada.",
+      "test": "tests.test_diff.RowTests.test_e12_cycle_through_applicators"
+    },
+    {
       "id": "N1",
       "topic": "Números no finitos (inf, NaN)",
       "copies": {
@@ -183,14 +197,14 @@
     },
     {
       "id": "N2",
-      "topic": "pattern: re.ASCII y $ como \\Z",
+      "topic": "pattern: re.ASCII, $ como \\Z, y . \\s [] [^] como ECMA-262",
       "copies": {
-        "gimg": "sí",
-        "gvoice": "sí",
-        "gdev": "sí",
+        "gimg": "re.ASCII y \\Z; `.`, `\\s`, `[]` y `[^]` de Python (`\\s` solo ASCII)",
+        "gvoice": "igual que gimg",
+        "gdev": "igual que gimg",
         "oi": "sin re.ASCII, $ de Python"
       },
-      "gart": "re.ASCII y $ solo al final del texto",
+      "gart": "re.ASCII, $ solo al final del texto, `.` sin saltos de línea Unicode, `\\s`/`\\S` con los blancos Unicode de ECMA, `[]` no casa nada y `[^]` casa todo",
       "resolution": "stricter",
       "test": "tests.test_diff.RowTests.test_n2_pattern_ascii_and_end"
     },
@@ -207,6 +221,45 @@
       "resolution": "rule",
       "reason": "DDD, objeto de valor JsonPointer: las rutas son JSON Pointer; la ruta de oi se traduce al portar sus tests.",
       "test": "tests.test_diff.RowTests.test_n3_pointer_paths"
+    },
+    {
+      "id": "N4",
+      "topic": "Instancia o esquema anidados muy hondo",
+      "copies": {
+        "gimg": "RecursionError con un esquema que recurre por $ref/allOf/then",
+        "gvoice": "RecursionError con un esquema que recurre por $ref/allOf/then",
+        "gdev": "RecursionError con un esquema que recurre por $ref/allOf/then",
+        "oi": "RecursionError con un esquema que recurre por $ref/allOf/then"
+      },
+      "gart": "error depth (limit 256) al pasar de 256 niveles de instancia o de 768 llamadas anidadas, nunca RecursionError",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_n4_depth_not_recursion"
+    },
+    {
+      "id": "N5",
+      "topic": "Errores duplicados",
+      "copies": {
+        "gimg": "los repite (un required por $ref y por su hermano sale dos veces)",
+        "gvoice": "los repite",
+        "gdev": "los repite",
+        "oi": "los repite"
+      },
+      "gart": "cada error (ruta, código y parámetros) sale una vez, en el orden estable",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_n5_duplicate_errors"
+    },
+    {
+      "id": "N6",
+      "topic": "Números no finitos en cualquier punto de la instancia",
+      "copies": {
+        "gimg": "solo donde un subesquema visita el valor",
+        "gvoice": "solo donde un subesquema visita el valor",
+        "gdev": "solo donde un subesquema visita el valor",
+        "oi": "los acepta"
+      },
+      "gart": "una instancia con no finitos devuelve solo esos errores (type, finite number), en su ruta, sin mirar el esquema",
+      "resolution": "stricter",
+      "test": "tests.test_diff.RowTests.test_n6_non_finite_anywhere"
     },
     {
       "id": "A1",
