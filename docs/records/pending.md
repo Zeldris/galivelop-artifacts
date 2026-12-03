@@ -32,3 +32,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H15 revisión de v/0.1.0 (aviso): `Registry` ignora los symlinks de la carpeta de esquemas sin avisar; una copia vendida con enlaces simbólicos dejaría de listar esos esquemas
 - gart-H13 revisión (leve): el SchemaError de un `pattern` inválido da la posición dentro del patrón traducido, no del original (`[\s-a]` da «bad character range \U-a at position 132»); dar el error sin posición o con la del original
 - gart-H13 revisión (leve): `check_schema` (`_check` y `walk`) recurre sin límite sobre el propio esquema: mil `allOf` anidados dan RecursionError, no SchemaError (anterior a gart-H13)
+- gart-H13 revisión (leve): el texto de `copies` de las filas N4, N5 y N6 de `docs/records/gart.diff.json` se escribió leyendo gart, sin abrir gimg, gvoice, gdev ni oi; comprobarlo contra sus `schema.py`

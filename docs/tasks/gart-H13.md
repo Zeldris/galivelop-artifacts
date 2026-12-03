@@ -29,4 +29,5 @@ Sin preguntas: se toma la recomendación que da cada leve en `pending.md`.
 
 - [x] 1 · [x] 2 · [x] 3 · [x] 4 · [x] 5 · [x] 6 · [x] 7
 - [x] Quitar los 7 de `pending.md`.
-- [ ] Revisión del diff (fase 1); PR a `v/0.2.0`.
+- [x] Revisión del diff (fase 1): 7 hallazgos arreglados en `c5fc4a4`.
+- [ ] PR a `v/0.2.0`.
