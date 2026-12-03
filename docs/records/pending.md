@@ -5,16 +5,9 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 ## Pendiente
 
 - Comprobar los vectores canónicos (inv. 9) en macOS, Windows y la Deck al cerrar gart-H9: lo hace la persona en cada máquina
-- gart-H2: instancias muy anidadas dan RecursionError (900 niveles); límite de profundidad con error propio o documentarlo
-- gart-H2: `_ecma_pattern` solo traduce `$` (`[]x]`, `\s`, `.` difieren de ECMA-262)
-- gart-H2: un NaN en la instancia pasa `minimum` si el esquema no tiene `type` (lo cierra `loads_strict` en gart-H9 o una comprobación en `validate`)
-- gart-H2: un `required` repetido por `$ref` y su hermano da errores duplicados
 - gart-H12 (leve): una surrogate suelta en una clave se informa con la ruta del objeto padre, no la de la clave (`tests/test_canon.py:73` lo fija); o `_pointer(path, key)` o cambiar el docstring
 - gart-H12 (leve): claves subclase de `str` y `dict` con `__getitem__` redefinido no se normalizan (claves duplicadas emitidas); normalizar a `str` puro, rechazar duplicados y leer con `dict.items(value)`
 - gart-H3 (leve): oi informa `additionalProperties` en la ruta del objeto (`$`, param `property`) y gart en la de la clave sobrante (`/z`, `name`); falta su fila en `gart.diff/0` o ampliar N3
-- gart-H3 revisión (leve): `_check_ref` (`gart/schema.py:159`) no ve ciclos que pasan por `allOf`/`if`/`then`/`else` (`{"if":{"type":"string"},"then":{"$ref":"#"}}` pasa `check_schema` y falla en `validate("x")`); como gvoice, y `tests/copies/test_gvoice.py:228` lo fija: arreglarlo pide fila `stricter` en `gart.diff/0`
-- gart-H3 revisión (leve): `dependentRequired` admite nombres repetidos en una lista (errores duplicados); rechazar `len(set(v)) != len(v)`
-- gart-H3 revisión (leve): el error de forma de `dependentRequired` nombra `#/dependentRequired` y no la entrada mala (`#/dependentRequired/bad`)
 - gart-H4 (leve): las copias no traen `fingerprints.json` (gdev tiene `gdev.event/1`, estable): `Registry.check()` sobre ellas falla hasta que gart-H7/H8 lo generen; `test_real_schemas.py` comprueba hoy la validez de cada esquema, no las huellas
 - gart-H10 revisión (leve): `Timestamp` de gart.common/0 solo comprueba la forma (`2026-13-45T25:61:99Z` pasa); acotar mes, día, hora, minuto y segundo o decirlo en su `$comment`
 - gart-H5, leve: `migrate` no comprueba que la salida de cada paso sea JSON canónico (un `datetime` o claves int pasan donde el esquema deja abierto y fallan luego en `content_hash`); y devuelve el objeto de la función sin copiarlo

@@ -15,6 +15,7 @@
   "schema.additionalProperties": "{path}: propiedad desconocida «{name}»",
   "schema.propertyNames": "{path}: el nombre «{name}» no es válido ({reason})",
   "schema.dependentRequired": "{path}: «{trigger}» necesita «{name}»",
+  "schema.depth": "{path}: valor anidado en exceso (más de {limit} niveles)",
   "schema.false": "{path}: aquí no se admite ningún valor",
   "schema.ref.malformed": "{path}: una referencia debe ser exactamente {{«kind», «hash»}} con un identificador de kind y un hash válidos",
   "schema.ref.artifact_kind": "{path}: el artefacto referenciado no tiene un kind válido",

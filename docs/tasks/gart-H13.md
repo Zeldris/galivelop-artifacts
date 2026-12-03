@@ -27,5 +27,6 @@ Sin preguntas: se toma la recomendación que da cada leve en `pending.md`.
 
 ## Hecho / falta
 
-- [ ] 1 · [ ] 2 · [ ] 3 · [ ] 4 · [ ] 5 · [ ] 6 · [ ] 7
-- [ ] Quitar los 7 de `pending.md`; revisión del diff (fase 1); PR a `v/0.2.0`.
+- [x] 1 · [x] 2 · [x] 3 · [x] 4 · [x] 5 · [x] 6 · [x] 7
+- [x] Quitar los 7 de `pending.md`.
+- [ ] Revisión del diff (fase 1); PR a `v/0.2.0`.

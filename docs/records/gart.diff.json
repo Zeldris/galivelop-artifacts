@@ -169,6 +169,20 @@
       "test": "tests.test_diff.RowTests.test_e11_error_order"
     },
     {
+      "id": "E12",
+      "topic": "Ciclo de $ref por allOf, if, then o else",
+      "copies": {
+        "gimg": "no tiene esas palabras",
+        "gvoice": "check_schema lo deja pasar; validate da SchemaError al ver la instancia",
+        "gdev": "no tiene esas palabras",
+        "oi": "no tiene esas palabras"
+      },
+      "gart": "check_schema da SchemaError 'cyclic reference'",
+      "resolution": "stricter",
+      "reason": "gart-H13: el ciclo se ve sin instancia; un esquema así no puede validar nada.",
+      "test": "tests.test_diff.RowTests.test_e12_cycle_through_applicators"
+    },
+    {
       "id": "N1",
       "topic": "Números no finitos (inf, NaN)",
       "copies": {

@@ -89,6 +89,12 @@ class RowTests(unittest.TestCase):
             validate(1, schema)
         self.assertIn("cyclic", str(cm.exception))
 
+    def test_e12_cycle_through_applicators(self):
+        schema = {"if": {"type": "string"}, "then": {"$ref": "#"}}
+        with self.assertRaises(SchemaError) as cm:
+            check_schema(schema)
+        self.assertIn("cyclic reference", str(cm.exception))
+
     def test_e4_empty_enum(self):
         with self.assertRaises(SchemaError) as cm:
             check_schema({"enum": []})

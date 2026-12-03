@@ -177,8 +177,8 @@ class PropertyCountAndDependencyTests(unittest.TestCase):
                  ({"maxProperties": "2"}, "#/maxProperties: must be a non-negative integer"),
                  ({"maxProperties": True}, "#/maxProperties: must be a non-negative integer"),
                  ({"dependentRequired": ["a"]}, "#/dependentRequired: must be an object mapping"),
-                 ({"dependentRequired": {"x": "y"}}, "#/dependentRequired: must be an object mapping"),
-                 ({"dependentRequired": {"x": [1]}}, "#/dependentRequired: must be an object mapping")]
+                 ({"dependentRequired": {"x": "y"}}, "#/dependentRequired/x: must be a list of strings"),
+                 ({"dependentRequired": {"x": [1]}}, "#/dependentRequired/x: must be a list of strings")]
         for sch, msg in cases:
             with self.subTest(sch=sch):
                 with self.assertRaisesRegex(SchemaError, msg):
@@ -448,5 +448,120 @@ class OrderAndShapeTests(unittest.TestCase):
                          "additionalProperties", "pattern", "minLength"} <= {e.code for e in got})
 
 
+class SweepH13Tests(unittest.TestCase):
+    """gart-H13: the seven minor findings left in gart/schema.py."""
+
+    def test_1_depth_is_an_error_not_recursion(self):
+        from gart.canon import MAX_DEPTH
+        deep = cur = []
+        for _ in range(MAX_DEPTH + 40):
+            nxt = []
+            cur.append(nxt)
+            cur = nxt
+        self.assertEqual(len(validate(deep, {})), 1)
+        e = validate(deep, {})[0]
+        self.assertEqual((e.code, e.params), ("depth", {"limit": MAX_DEPTH}))
+        self.assertEqual(e.path.count("/"), MAX_DEPTH)
+        ok = cur = []
+        for _ in range(MAX_DEPTH - 1):
+            nxt = []
+            cur.append(nxt)
+            cur = nxt
+        self.assertEqual(validate(ok, {}), [])
+
+    def test_2_ecma_dot(self):
+        from gart.schema import _compile
+        rx = _compile(r"^a.b$")
+        self.assertTrue(rx.search("axb"))
+        for bad in ("a\nb", "a\rb", "a\u2028b", "a\u2029b"):
+            self.assertFalse(rx.search(bad), repr(bad))
+        self.assertTrue(_compile(r"^[.]$").search("."))  # in a class, a dot is a dot
+        self.assertFalse(_compile(r"^[.]$").search("x"))
+        self.assertTrue(_compile(r"^a\.b$").search("a.b"))
+        self.assertFalse(_compile(r"^a\.b$").search("axb"))
+
+    def test_2_ecma_whitespace(self):
+        from gart.schema import _compile
+        self.assertTrue(_compile(r"^\s$").search("\ufeff"))
+        self.assertTrue(_compile(r"^\s$").search("\u00a0"))
+        self.assertFalse(_compile(r"^\S$").search("\ufeff"))
+        self.assertTrue(_compile(r"^\S$").search("a"))
+        self.assertTrue(_compile(r"^[\s]$").search("\u3000"))
+        self.assertTrue(_compile(r"^[\S]$").search("a"))
+        self.assertFalse(_compile(r"^[\S]$").search("\u3000"))
+        self.assertTrue(_compile(r"^\\s$").search("\\s"))  # an escaped backslash then `s`
+        self.assertFalse(_compile(r"^\\s$").search(" "))
+
+    def test_2_ecma_empty_and_negated_empty_class(self):
+        from gart.schema import _compile
+        self.assertFalse(_compile(r"[]").search("]"))
+        self.assertFalse(_compile(r"[]").search(""))
+        self.assertFalse(_compile(r"^[]x$").search("x"))
+        self.assertTrue(_compile(r"^[^]$").search("\n"))
+        self.assertTrue(_compile(r"^[^]$").search("\u2028"))
+        self.assertFalse(_compile(r"^[^]$").search(""))
+        self.assertTrue(_compile(r"^[^]]$").search("a]"))  # in ECMA-262 `[^]` ends at the first `]`: any char, then `]`
+        self.assertFalse(_compile(r"^[^]]$").search("a"))
+
+    def test_3_non_finite_numbers_pass_no_numeric_keyword(self):
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=bad):
+                for sch in ({"minimum": 0}, {"maximum": 5}, {}, {"properties": {}}):
+                    self.assertEqual(validate(bad, sch), [ValidationError("", "type", {"expected": "finite number"})])
+                self.assertEqual(errs({"a": [bad]}, {"properties": {"a": {"items": {"minimum": 0}}}}), [("/a/0", "type")])
+
+    def test_4_required_by_ref_and_sibling_is_reported_once(self):
+        sch = {"$defs": {"r": {"required": ["a"]}}, "$ref": "#/$defs/r", "required": ["a", "b"]}
+        self.assertEqual(validate({}, sch), [ValidationError("", "required", {"name": "a"}),
+                                             ValidationError("", "required", {"name": "b"})])
+        self.assertEqual(len(validate({}, {"required": ["a"], "allOf": [{"required": ["a"]}]})), 1)
+        self.assertEqual(len(validate({}, {"required": ["a"], "allOf": [{"required": ["b"]}]})), 2)
+
+    def test_5_ref_cycles_through_same_instance_applicators(self):
+        cases = [
+            {"if": {"type": "string"}, "then": {"$ref": "#"}},
+            {"if": {"type": "string"}, "else": {"$ref": "#"}},
+            {"if": {"$ref": "#"}},
+            {"allOf": [{"$ref": "#"}]},
+            {"$defs": {"a": {"allOf": [{"$ref": "#/$defs/a"}]}}, "$ref": "#/$defs/a"},
+            {"properties": {"p": {"allOf": [{"$ref": "#/properties/p"}]}}},
+            {"$defs": {"a": {"then": {"$ref": "#/$defs/b"}, "if": True}, "b": {"allOf": [{"$ref": "#/$defs/a"}]}}, "$ref": "#/$defs/a"},
+        ]
+        for sch in cases:
+            with self.subTest(sch=sch):
+                with self.assertRaisesRegex(SchemaError, "cyclic reference"):
+                    check_schema(sch)
+                with self.assertRaisesRegex(SchemaError, "cyclic reference"):
+                    validate("x", sch)
+
+    def test_5_recursion_through_data_is_not_a_cycle(self):
+        tree = {"$defs": {"n": {"type": "object", "properties": {"k": {"type": "array", "items": {"$ref": "#/$defs/n"}}},
+                                "allOf": [{"if": {"required": ["k"]}, "then": {"required": ["k"]}}]}}, "$ref": "#/$defs/n"}
+        check_schema(tree)
+        diamond = {"$defs": {"a": {"type": "object"}}, "allOf": [{"$ref": "#/$defs/a"}, {"$ref": "#/$defs/a"}]}
+        check_schema(diamond)
+
+    def test_5_the_real_schemas_still_check(self):
+        import json
+        from pathlib import Path
+        from gart.registry import Registry
+        folder = Path(__file__).resolve().parent.parent / "gart" / "schemas"
+        reg = Registry(folder)
+        for f in sorted(folder.glob("*.schema.json")):
+            with self.subTest(schema=f.name):
+                check_schema(json.loads(f.read_text(encoding="utf-8")), reg)
+
+    def test_6_dependent_required_rejects_repeated_names(self):
+        with self.assertRaisesRegex(SchemaError, "#/dependentRequired/x: names must not repeat"):
+            check_schema({"dependentRequired": {"x": ["a", "a"]}})
+        check_schema({"dependentRequired": {"x": ["a", "b"]}})
+
+    def test_7_dependent_required_shape_error_names_the_bad_entry(self):
+        with self.assertRaisesRegex(SchemaError, "#/dependentRequired/bad: must be a list of strings"):
+            check_schema({"dependentRequired": {"ok": ["a"], "bad": "y"}})
+
+
 if __name__ == "__main__":
+    unittest.main()
+
     unittest.main()
