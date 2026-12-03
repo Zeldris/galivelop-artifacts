@@ -5,8 +5,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 ## Pendiente
 
 - Comprobar los vectores canónicos (inv. 9) en macOS, Windows y la Deck al cerrar gart-H9: lo hace la persona en cada máquina
-- gart-H12 (leve): una surrogate suelta en una clave se informa con la ruta del objeto padre, no la de la clave (`tests/test_canon.py:73` lo fija); o `_pointer(path, key)` o cambiar el docstring
-- gart-H12 (leve): claves subclase de `str` y `dict` con `__getitem__` redefinido no se normalizan (claves duplicadas emitidas); normalizar a `str` puro, rechazar duplicados y leer con `dict.items(value)`
 - gart-H3 (leve): oi informa `additionalProperties` en la ruta del objeto (`$`, param `property`) y gart en la de la clave sobrante (`/z`, `name`); falta su fila en `gart.diff/0` o ampliar N3
 - gart-H4 (leve): las copias no traen `fingerprints.json` (gdev tiene `gdev.event/1`, estable): `Registry.check()` sobre ellas falla hasta que gart-H7/H8 lo generen; `test_real_schemas.py` comprueba hoy la validez de cada esquema, no las huellas
 - gart-H10 revisión (leve): `Timestamp` de gart.common/0 solo comprueba la forma (`2026-13-45T25:61:99Z` pasa); acotar mes, día, hora, minuto y segundo o decirlo en su `$comment`
@@ -16,7 +14,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - gart-H6 revisión (leve): `getattr(args, "schemas", None) or DEFAULT_SCHEMAS` toma `--schemas ""` como ausente y `fingerprints --write --schemas "$UNSET"` reescribiría el `fingerprints.json` del paquete; comparar con `is None` (`gart/cli.py`)
 - gart-H6 revisión (leve): un módulo de `--migrations` que hace `sys.exit()` al importarse termina el proceso sin mensaje (`except Exception` no captura `SystemExit`); capturarlo como `cli.migrations_import` con salida 2
 - gart-H6 revisión (leve): `verify_ref` pone `actual: None` cuando el artefacto no es canónico y `schema.ref.hash_mismatch` dice «hashes to "None"»; texto o código propio para ese caso
-- gart-H6 revisión (leve, anterior al bloque): `_check_int` hace `str(value)` de un entero de más de 4300 cifras y sale un `ValueError` normal en vez de `CanonError`; describir el valor por su longitud en bits o recortado (`gart/canon.py`)
 - gart-H6 revisión (a decidir): `format_error` de un `ValidationError` imprime `/` tanto para la raíz como para la clave `""` de la raíz (`err.path or "/"`, como pidió la ficha)
 - gart_api revisión (leve): no muestra `__all__` ni las reexportaciones de `gart/__init__.py` (la superficie del `import gart`)
 - gart_api revisión (leve): la forma `A_CODES, B_CODES = (...), (...)` no se imprime y los valores no texto de un `*CODES` se descartan sin aviso
