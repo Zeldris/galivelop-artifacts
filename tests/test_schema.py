@@ -561,7 +561,41 @@ class SweepH13Tests(unittest.TestCase):
             check_schema({"dependentRequired": {"ok": ["a"], "bad": "y"}})
 
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_8_dedupe_is_not_only_adjacent(self):
+        sch = {"$defs": {"r": {"required": ["a", "b"]}}, "$ref": "#/$defs/r", "required": ["b", "a"]}
+        self.assertEqual(validate({}, sch), [ValidationError("", "required", {"name": "a"}),
+                                             ValidationError("", "required", {"name": "b"})])
+        got = validate(2, {"allOf": [{"const": 1}, {"const": True}, {"const": 1}]})
+        self.assertEqual([e.params for e in got], [{"expected": "1"}, {"expected": "true"}])
 
+    def test_9_nested_calls_are_bounded_not_recursion(self):
+        sch = {"$defs": {"n": {"allOf": [{"if": True, "then": {"items": {"$ref": "#/$defs/n"}}}]}}, "$ref": "#/$defs/n"}
+        for levels, codes in ((255, {"depth"}), (150, set())):
+            inst = []
+            for _ in range(levels):
+                inst = [inst]
+            got = validate(inst, sch)  # without the bound this raised RecursionError
+            self.assertEqual({e.code for e in got}, codes, levels)
+            self.assertTrue(all(e.params == {"limit": 256} for e in got))
+
+    def test_10_non_finite_anywhere_in_the_instance(self):
+        nan = float("nan")
+        for inst, sch, path in (({"x": nan}, {}, "/x"), ([nan], {}, "/0"), (nan, True, ""),
+                                ({"x": nan}, {"properties": {"x": True}}, "/x")):
+            with self.subTest(inst=repr(inst)):
+                self.assertEqual(validate(inst, sch), [ValidationError(path, "type", {"expected": "finite number"})])
+
+    def test_11_non_finite_is_reported_once_not_with_type_too(self):
+        self.assertEqual(validate(float("nan"), {"allOf": [{"type": "number"}]}),
+                         [ValidationError("", "type", {"expected": "finite number"})])
+
+    def test_12_then_else_without_if_are_ignored(self):
+        check_schema({"then": {"$ref": "#"}})
+        check_schema({"else": {"$ref": "#"}})
+        self.assertEqual(validate(1, {"then": False}), [])
+        with self.assertRaisesRegex(SchemaError, "cyclic reference"):
+            check_schema({"if": True, "then": {"$ref": "#"}})
+
+
+if __name__ == "__main__":
     unittest.main()

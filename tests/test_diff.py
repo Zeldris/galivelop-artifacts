@@ -159,6 +159,28 @@ class RowTests(unittest.TestCase):
         self.assertEqual(errs("a\n", {"pattern": "^a$"}), [("", "pattern")])
         self.assertEqual(validate("a", {"pattern": "^a$"}), [])
         self.assertEqual(errs("café", {"pattern": "^\\w+$"}), [("", "pattern")])
+        self.assertEqual(errs("a\u2028b", {"pattern": "^a.b$"}), [("", "pattern")])
+        self.assertEqual(validate("\ufeff", {"pattern": "^\\s$"}), [])
+        self.assertEqual(errs("x", {"pattern": "[]"}), [("", "pattern")])
+        self.assertEqual(validate("\n", {"pattern": "^[^]$"}), [])
+
+    def test_n4_depth_not_recursion(self):
+        schema = {"$defs": {"n": {"allOf": [{"if": True, "then": {"items": {"$ref": "#/$defs/n"}}}]}}, "$ref": "#/$defs/n"}
+        inst = []
+        for _ in range(255):
+            inst = [inst]
+        got = validate(inst, schema)
+        self.assertTrue(got and {e.code for e in got} == {"depth"})
+        self.assertEqual(got[0].params, {"limit": 256})
+
+    def test_n5_duplicate_errors(self):
+        schema = {"$defs": {"r": {"required": ["a", "b"]}}, "$ref": "#/$defs/r", "required": ["b", "a"]}
+        self.assertEqual([e.params["name"] for e in validate({}, schema)], ["a", "b"])
+
+    def test_n6_non_finite_anywhere(self):
+        for inst in ({"x": float("nan")}, [float("inf")], float("nan")):
+            got = validate(inst, {})
+            self.assertEqual([(e.code, e.params) for e in got], [("type", {"expected": "finite number"})])
 
     def test_n3_pointer_paths(self):
         schema = {"properties": {"a": {"items": {"type": "string"}}, "a/b": {"type": "string"}}}
