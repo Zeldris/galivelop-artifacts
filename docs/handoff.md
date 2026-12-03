@@ -10,9 +10,9 @@
 |---|---|
 | **Rama** | `claude/gart-H13` (sale de `v/0.2.0`, abierta el 2026-12-03 desde `main` `871ba2f`; PR a `v/0.2.0`) |
 | **Fase / tarea** | gart-H13, barrido de `gart/schema.py` (ficha `docs/tasks/gart-H13.md`), primer trabajo de `v/0.2.0`. Presupuesto de compactaciones: 2 |
-| **Último punto estable** | `d1b8d62` (bitácora de `v0.1.0`) + ficha de gart-H13 |
-| **Siguiente paso** | Subagente `gw-worker` (sonnet) con los 7 leves de la ficha, un test rojo por leve; luego revisión del diff y PR a `v/0.2.0`. De la persona: `tests/copies/` con los clones. gart-H7 en la sesión de gdev. Después de H13: barridos de canon, cli, gart_api y vendor con los leves de `pending.md`. |
-| **Check** | verde: 535 tests (41 saltados: sin clones de las copias), doctor y ci-local por pasar al commitear |
+| **Último punto estable** | Los 7 leves de gart-H13 cerrados (`c893a13`) y `__version__` 0.2.0 con su sección del CHANGELOG. Check verde: 547 tests (3 saltados) |
+| **Siguiente paso** | Revisión del diff de `claude/gart-H13` contra `origin/v/0.2.0` (fase 1, `gw-reviewer`), arreglos y PR a `v/0.2.0`. De la persona: `tests/copies/` con los clones. gart-H7 en la sesión de gdev. Después de H13: barridos de canon, cli, gart_api y vendor con los leves de `pending.md`. |
+| **Check** | verde: 547 tests (3 saltados), doctor y ci-local |
 
 ## Para la próxima publicación
 
