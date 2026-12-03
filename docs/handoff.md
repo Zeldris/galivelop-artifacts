@@ -8,10 +8,10 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/siguiente-uy3zr4` (sale de `v/0.1.0`, que sale de `main`; PR #4 fusionado en `v/0.1.0`) |
-| **Fase / tarea** | `v/0.1.0` fusionada en `main` (PR #9, `871ba2f`, CI verde, retro aprobada, marca de revisión en `199330f`). Siguiente: gart-H7 y H8 (repos consumidores). Presupuesto de compactaciones: 2 |
-| **Último punto estable** | `871ba2f`, fusión del PR #9 en `main`; los leves están en `docs/records/pending.md` (incluidos 1 leve y 1 aviso de la revisión final). Check verde: 535 tests (40 saltados: sin clones de las copias) |
-| **Siguiente paso** | Tag `v0.1.0` movido a `871ba2f` (`main`) el 2026-12-03 desde local, con confirmación de la persona: `git ls-remote` da `refs/tags/v0.1.0^{}` = `871ba2f`, la release de GitHub sigue en el tag y `release.yml` corrió en verde sobre él (run 47163702157). De la persona: correr `tests/copies/` con los clones. gart-H7 (encargo en `docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Al abrir `v/0.2.0`, barridos de los leves por módulo (C1 de la retro). Si se borra `v/0.1.0`, cambiar a `main` el enlace de las notas de la release. |
+| **Rama** | `claude/gart-H13` (sale de `v/0.2.0`, abierta el 2026-12-03 desde `main` `871ba2f`; PR a `v/0.2.0`) |
+| **Fase / tarea** | gart-H13, barrido de `gart/schema.py` (ficha `docs/tasks/gart-H13.md`), primer trabajo de `v/0.2.0`. Presupuesto de compactaciones: 2 |
+| **Último punto estable** | `d1b8d62` (bitácora de `v0.1.0`) + ficha de gart-H13 |
+| **Siguiente paso** | Subagente `gw-worker` (sonnet) con los 7 leves de la ficha, un test rojo por leve; luego revisión del diff y PR a `v/0.2.0`. De la persona: `tests/copies/` con los clones. gart-H7 en la sesión de gdev. Después de H13: barridos de canon, cli, gart_api y vendor con los leves de `pending.md`. |
 | **Check** | verde: 535 tests (41 saltados: sin clones de las copias), doctor y ci-local por pasar al commitear |
 
 ## Para la próxima publicación
