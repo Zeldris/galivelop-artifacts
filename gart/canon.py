@@ -93,6 +93,7 @@ def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
+            _check_utf8(key, "")  # the message carries the key: it must be encodable
             raise CanonError("canon.duplicate_key", f"duplicate object key {key!r}", params={"key": key})
         result[key] = value
     return result
@@ -212,6 +213,7 @@ def _entries(value: dict, path: str) -> dict[str, Any]:
             raise CanonError("canon.type", detail, path, params={"detail": detail})
         key = str.__str__(key)
         if key in result:
+            _check_utf8(key, path)  # as in `_pairs`
             raise CanonError("canon.duplicate_key", f"duplicate object key {key!r}", path, params={"key": key})
         result[key] = child
     return result

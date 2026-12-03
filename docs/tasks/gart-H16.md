@@ -22,5 +22,5 @@ Sin preguntas: se toma la recomendación que da cada leve en `pending.md`.
 
 - [x] 1 · [x] 2 · [x] 3
 - [x] Quitar los 3 de `pending.md`.
-- [ ] Revisión del diff.
+- [x] Revisión del diff: 4 leves; arreglados los 2 que tocaba el diff (clave duplicada con surrogate y las frases de la inv. 9), los otros 2 en `pending.md`.
 - [ ] PR a `v/0.2.0`.

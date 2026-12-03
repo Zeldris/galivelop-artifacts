@@ -9,10 +9,10 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/gart-H16` (sale de `v/0.2.0` `c27ed41`, con la bitácora de `claude/gart-H13`; PR a `v/0.2.0`) |
-| **Fase / tarea** | gart-H16: barrido de `gart/canon.py` implementado, falta revisión y PR ([ficha](tasks/gart-H16.md)). Presupuesto de compactaciones: 1 |
-| **Último punto estable** | El commit `fix(gart-H16)` de `claude/gart-H16`: los 3 leves cerrados. Check verde: 560 tests (3 saltados); `tests/copies/` corrió con los clones de la Deck el 2026-12-03 |
-| **Siguiente paso** | Revisar el diff de gart-H16 y PR a `v/0.2.0`; después barridos de cli, gart_api y vendor. gart-H7 en la sesión de gdev. |
-| **Check** | verde: 560 tests (3 saltados), doctor y ci-local |
+| **Fase / tarea** | gart-H16: 3 leves cerrados y diff revisado ([ficha](tasks/gart-H16.md)); falta el PR a `v/0.2.0`. Presupuesto de compactaciones: 1 |
+| **Último punto estable** | el commit con los arreglos de la revisión de gart-H16 en `claude/gart-H16`; check verde: 561 tests (3 saltados) |
+| **Siguiente paso** | Con confirmación de la persona, PR de `claude/gart-H16` a `v/0.2.0`; después barridos de cli, gart_api y vendor. gart-H7 en la sesión de gdev. |
+| **Check** | verde: 561 tests (3 saltados), doctor y ci-local |
 
 ## Para la próxima publicación
 

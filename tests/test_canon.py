@@ -289,6 +289,27 @@ class HashTests(unittest.TestCase):
             self.assertEqual(file_hash(str(path)), file_hash(path))
 
 
+class DuplicateSurrogateKeyTests(unittest.TestCase):
+    def test_error_params_are_encodable(self):
+        class K(str):
+            __hash__ = object.__hash__
+
+            def __eq__(self, other):
+                return self is other
+
+        cases = {
+            "loads_strict": lambda: loads_strict('{"\\ud800":1,"\\ud800":2}'),
+            "canonical_bytes": lambda: canonical_bytes({K("\ud800"): 1, K("\ud800"): 2}),
+        }
+        for name, call in cases.items():
+            with self.subTest(name):
+                with self.assertRaises(CanonError) as cm:
+                    call()
+                self.assertEqual(cm.exception.code, "canon.type")
+                self.assertIn("surrogate", str(cm.exception))
+                str(cm.exception.params).encode("utf-8")
+
+
 class DeterminismTests(unittest.TestCase):
     def test_hash_seeds(self):
         code = (
