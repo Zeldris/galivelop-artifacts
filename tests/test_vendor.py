@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import gart
@@ -104,6 +105,34 @@ class ExistingDestinationTest(VendorBase):
         self.assertFalse((self.copy / "old.py").exists())
         self.assertEqual(vendor_check(self.copy), [])
         self.assertEqual([p.name for p in self.dest.iterdir()], ["gart"])
+
+
+    def test_update_keeps_the_old_copy_if_the_replacement_fails(self):
+        self.package()
+        (self.copy / "mine.txt").write_text("keep", encoding="utf-8")
+        real = os.replace
+
+        def flaky(src, dst):
+            if Path(dst) == self.copy and Path(src).name == "copy":  # the move of the new copy into place
+                raise OSError("boom")
+            return real(src, dst)
+
+        with mock.patch("gart.vendor.os.replace", flaky):
+            with self.assertRaises(VendorError) as cm:
+                vendor_package(self.dest, update=True)
+        self.assertEqual(cm.exception.code, "vendor.io")
+        self.assertEqual((self.copy / "mine.txt").read_text(encoding="utf-8"), "keep")
+        self.assertEqual([p.name for p in self.dest.iterdir()], ["gart"])
+
+    def test_foreign_source_gart_is_refused_in_any_case(self):
+        src = self.dest / "src"
+        src.mkdir()
+        (src / "a.schema.json").write_text("{}", encoding="utf-8")
+        for name in ("gart", "GART", "Gart"):
+            with self.assertRaises(VendorError) as cm:
+                vendor_foreign(self.dest / "out", src, name, "1")
+            self.assertEqual(cm.exception.code, "vendor.source", name)
+        self.assertFalse((self.dest / "out").exists())
 
 
 class CheckTest(VendorBase):
@@ -324,7 +353,7 @@ class CatalogTest(unittest.TestCase):
         for code in ("manifest", "modified", "missing", "extra"):
             for lang in ("es", "en"):
                 self.assertNotEqual(t(f"schema.vendor.{code}", lang), f"schema.vendor.{code}", (code, lang))
-        for key in ("exists", "not_dir", "io", "source", "version", "no_schemas"):
+        for key in ("exists", "not_dir", "not_file", "io", "source", "version", "no_schemas"):
             for lang in ("es", "en"):
                 self.assertNotEqual(t(f"vendor.{key}", lang), f"vendor.{key}", (key, lang))
 

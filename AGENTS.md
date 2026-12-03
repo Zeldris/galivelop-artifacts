@@ -8,7 +8,8 @@ en `.claude/skills/` y su configuración en `.claude/gw.json` (solo la lee `.cla
 
 ## Al empezar cualquier sesión
 
-1. Lee la bitácora, `docs/handoff.md`: rama, tarea en curso, qué falta y siguiente paso.
+1. Lee la bitácora, `docs/handoff.md`: rama, tarea en curso, qué falta y siguiente paso. Tras un `/clear` o una compactación el
+   gancho de inicio ya la imprimió: no la releas.
 2. `git fetch origin <rama>`; `python3 .claude/gw/scripts/recover.py --state` dice en «Remote» si vas al día con
    `origin/<rama>`, y el último commit tiene que coincidir con lo que dice la bitácora.
 3. Comprueba que el check está en verde antes de tocar nada: `bash -n .githooks/pre-commit`, `bash -n .githooks/pre-push`, `python3 -m unittest discover -s tests -t .`, `python3 .claude/gw/scripts/doctor.py`, `python3 .claude/gw/scripts/ci-local.py --validate`.
@@ -92,6 +93,12 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   "texto"` a mitad de tarea y se cierra con `python3 .claude/gw/scripts/handoff.py close-row <rama>` en el último
   commit antes de su PR; no edites a mano la de otra rama.
 - Merge, nunca rebase: las ramas están subidas.
+- **Ramas de versión:** cada tarea va en su rama (`claude/<tema>`) y su pull request va a la rama de la versión en curso,
+  `v/<x.y.z>` (se crea desde `main` al abrir la versión; `v/0.1.0` es la primera). Al cerrar la versión, un segundo pull
+  request lleva `v/<x.y.z>` a `main`. La rama protegida sigue siendo `main` (`protectedBranch`): las tres fases de abajo y
+  la marca de revisión van antes de ese segundo pull request. El de una tarea a `v/<x.y.z>` pide el CI en verde y la
+  revisión de su diff (fase 1); la retro y la marca se hacen una vez por versión. Los PR de tarea se fusionan con
+  confirmación de la persona, como los de `main`.
 - **A `main` solo con confirmación de la persona**, y se apunta en la bitácora. Según `pushToProtected`
   de `.claude/gw.json`, se sube directo (`direct`: `.githooks/pre-push` pide la marca de revisión) o por pull request
   (`pr`: un gancho de Claude Code pide la marca antes de crearlo o fusionarlo; un push directo la sigue pidiendo).

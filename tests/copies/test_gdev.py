@@ -11,7 +11,7 @@ from pathlib import Path
 from gart import schema as S
 from gart.i18n import format_error
 from gart.registry import Registry  # gart: load_schema is Registry.schema
-from tests.copies import BASE, clone_registry
+from tests.copies import clone_registry
 
 
 def codes(instance, sch):
@@ -209,8 +209,7 @@ class LoadSchemaTests(unittest.TestCase):
 
     def test_schemas_folder_is_gdev_schemas(self):
         reg = clone_registry(self, "galivelop-developer", "gdev/schemas")  # gart: the clone's Registry
-        self.assertEqual(reg._folder, BASE / "galivelop-developer" / "gdev" / "schemas")  # gart: folder of the Registry
-        self.assertTrue(reg.names())  # gart: it lists the schemas
+        self.assertIn("gdev.event/1", reg.kinds())  # gart: a known schema of the clone, not the folder the Registry was built with
 
 
 if __name__ == "__main__":

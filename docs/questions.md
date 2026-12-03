@@ -455,7 +455,36 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-51
 - Refs: gart-H11
-- Status: open
+- Status: answered
 - Asked: 2026-12-01
 - Question: gart-H11, gart/namespaces.json: el DDD no da el repo de gve, gmod, grun, gforge y gworld; el subagente puso el propio namespace como repo. ¿Cuáles son los nombres reales de esos cinco repos?
 - Recommendation: a: los nombres reales que me des; hasta entonces quedan como están (el nombre del namespace) y no afectan a nada que se compruebe
+- Answer: a: gve=galivelop-evaluator, gmod=galivelop-models, grun=galivelop-runtime, gforge=galivelop-forge, gworld=galivelop-worlds
+- Answered: 2026-12-02
+
+## Q-52
+- Refs: gart-H11
+- Status: answered
+- Asked: 2026-12-02
+- Question: Release v0.1.0: ¿sobre qué commit va el tag? v/0.1.0 (37f7449) no tiene aún la corrección de gart/namespaces.json (Q-51) que sigue en claude/siguiente-uy3zr4, y H7/H8 siguen abiertos.
+- Recommendation: a: primero un PR de claude/siguiente-uy3zr4 a v/0.1.0 (trae gart/namespaces.json de Q-51, que entra en la tabla de copia) y luego el tag sobre la punta de v/0.1.0; b: esperar a cerrar la versión (H7, H8) y etiquetar main tras el PR v/0.1.0 -> main
+- Answer: a
+- Answered: 2026-12-02
+
+## Q-53
+- Refs: gart-H11
+- Status: answered
+- Asked: 2026-12-02
+- Question: Release v0.1.0: ¿se cierra la sección del CHANGELOG ('sin publicar' -> fecha) y se usa como notas de la release?
+- Recommendation: a: sí, un commit que pone la fecha de hoy en '## [0.1.0]' del CHANGELOG, y las notas de la release de GitHub son esa sección tal cual
+- Answer: a
+- Answered: 2026-12-02
+
+## Q-54
+- Refs: gart-H11
+- Status: answered
+- Asked: 2026-12-02
+- Question: Release v0.1.0: ¿quién crea el tag y la release de GitHub, y quién sube docs/releases/0.1.0.vendor.json?
+- Recommendation: a: yo creo el tag v0.1.0 y la release con gh tras tu ok, espero el CI de release.yml, bajo su artefacto y subo docs/releases/0.1.0.vendor.json en un commit; b: tú creas el tag y la release y yo solo preparo las notas
+- Answer: a
+- Answered: 2026-12-02

@@ -85,6 +85,7 @@
   "cli.vendor.usage_foreign": "usage: --foreign needs --source and --version, and they need --foreign",
   "vendor.exists": "{path} already exists; use --update to replace it",
   "vendor.not_dir": "{path} is not a folder",
+  "vendor.not_file": "{path} is not a file",
   "vendor.io": "cannot write {path}: {error}",
   "vendor.source": "--source must be a plain folder name, not {source}",
   "vendor.version": "--version must not be empty",
