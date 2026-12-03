@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/siguiente-uy3zr4` (sale de `v/0.1.0`, que sale de `main`; PR #4 fusionado en `v/0.1.0`) |
-| **Fase / tarea** | Release `v0.1.0` publicada; siguiente: gart-H7 y H8 (repos consumidores). Presupuesto de compactaciones: 2 |
-| **Último punto estable** | el commit `fix(gart-H11): arreglos de la revisión de bloque` (`Findings: 5`; los 10 leves están en `docs/records/pending.md`; check verde, 524 tests). Pasos 1, 2 y 3 hechos y revisados por bloque. `release.yml` sube la tabla como artefacto y no hace push; `docs/releases/0.1.0.vendor.json` y el primer tag los pone la persona. Q-51 contestada: repos reales de gve, gmod, grun, gforge y gworld en `gart/namespaces.json` |
-| **Siguiente paso** | gart-H7 (encargo en `docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Al cerrar la versión, PR de `v/0.1.0` a `main` (las notas de la release enlazan la tabla en `v/0.1.0`: si esa rama se borra, cambiar el enlace a `main`). Pendiente: comprobar `tests/copies/test_gdev.py` con el clon de gdev. |
+| **Fase / tarea** | `v/0.1.0` fusionada en `main` (PR #9, `871ba2f`, CI verde, retro aprobada, marca de revisión en `199330f`). Siguiente: gart-H7 y H8 (repos consumidores). Presupuesto de compactaciones: 2 |
+| **Último punto estable** | `871ba2f`, fusión del PR #9 en `main`; los leves están en `docs/records/pending.md` (incluidos 1 leve y 1 aviso de la revisión final). Check verde: 535 tests (40 saltados: sin clones de las copias) |
+| **Siguiente paso** | De la persona: etiquetar `v0.1.0` y `docs/releases/0.1.0.vendor.json`, tras correr `tests/copies/` con los clones. gart-H7 (encargo en `docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Al abrir `v/0.2.0`, barridos de los leves por módulo (C1 de la retro). Si se borra `v/0.1.0`, cambiar a `main` el enlace de las notas de la release. |
 | **Check** | verde: 535 tests (41 saltados: sin clones de las copias), doctor y ci-local por pasar al commitear |
 
 ## Para la próxima publicación
