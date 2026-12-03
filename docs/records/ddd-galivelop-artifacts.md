@@ -227,6 +227,10 @@ Cada hito, con su commit y su test, es una tarea minable por GVE.
 consumidores porque gmod, grun, gforge y gworld nacen ya con ellos: ninguno de los repos nuevos escribe su propia
 función de hash.
 
+**Pendiente de otra máquina (retro de v0.1.0):** `tests/copies/` salta 40 tests sin los clones de gdev y demás repos. La persona
+(o la sesión de gdev, en gart-H7) los corre con los clones antes de etiquetar `v0.1.0`; hasta entonces las copias ajenas no se dan por probadas.
+Los leves de `docs/records/pending.md` se barren por módulo al abrir `v/0.2.0`.
+
 **gdev como consumidor:**
 - gdev no cambia hasta gart-H7. Entonces añade el `VENDOR.json` y el test de la plantilla; `gdev/schemas/` se queda en
   gdev.
