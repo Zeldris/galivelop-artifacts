@@ -8,10 +8,10 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/gart-H13` (sale de `v/0.2.0`, abierta el 2026-12-03 desde `main` `871ba2f`; PR a `v/0.2.0`) |
-| **Fase / tarea** | gart-H13 cerrado: PR #11 fusionado en `v/0.2.0` (`c27ed41`) el 2026-12-03 con CI verde y confirmación de la persona. Presupuesto de compactaciones: 2 |
+| **Rama** | `claude/gart-H16` (sale de `v/0.2.0` `c27ed41`, con la bitácora de `claude/gart-H13`; PR a `v/0.2.0`) |
+| **Fase / tarea** | gart-H16 en curso: barrido de `gart/canon.py` ([ficha](tasks/gart-H16.md)). Presupuesto de compactaciones: 1 |
 | **Último punto estable** | `c27ed41`, fusión del PR #11 en `v/0.2.0`. Check verde: 555 tests (3 saltados); `tests/copies/` corrió con los clones de la Deck el 2026-12-03 |
-| **Siguiente paso** | Siguiente barrido de `v/0.2.0` en una rama nueva desde `v/0.2.0`: `gart/canon.py` (2 leves de gart-H12 en `pending.md`), luego cli, gart_api y vendor. gart-H7 en la sesión de gdev. |
+| **Siguiente paso** | Repartir los 3 leves de gart-H16 a un `gw-worker`, revisar y PR a `v/0.2.0`; después barridos de cli, gart_api y vendor. gart-H7 en la sesión de gdev. |
 | **Check** | verde: 555 tests (3 saltados), doctor y ci-local |
 
 ## Para la próxima publicación
