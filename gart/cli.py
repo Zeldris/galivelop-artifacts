@@ -20,8 +20,8 @@ Options valid before and after the command: `--lang es|en` (default `gart.i18n.d
 another namespace is a `SchemaError`, invariant 12) and `--json`.
 
 Exit codes: 0 fine; 1 invalid data or a failed check (validation errors, invalid JSON, an artifact without a valid
-`kind`, a `MigrationError`, `fingerprints --check` or `vendor --check` that fails); 2 usage, a `vendor` destination or test file that exists (without `--update`), a `SchemaError` (unknown kind, invalid schema,
-unreadable folder or file) or migrations that cannot be imported. Results go to stdout, errors to stderr (with
+`kind`, a `MigrationError`, `fingerprints --check` or `vendor --check` that fails); 2 usage, a `vendor` destination or test file that exists (without `--update`), a `SchemaError` (unknown kind, invalid schema, duplicate kind,
+unreadable folder or file; also in `fingerprints --check`), an empty `--schemas` or migrations that cannot be imported (even if the module calls `sys.exit()`). Results go to stdout, errors to stderr (with
 `--json`, the validation errors go to stdout as a list). `main` always returns the code: the `SystemExit` of argparse
 (`--help` is 0, a usage error 2) is caught and returned.
 """
@@ -163,7 +163,8 @@ def _migrations(spec: str, lang: str) -> Migrations:
         raise _Exit(2)
     try:
         module = importlib.import_module(module_name)
-    except Exception as exc:  # the module is the user's: any failure at import is "cannot import"
+    # The module is the user's: any failure at import (even a sys.exit()) is "cannot import".
+    except (Exception, SystemExit) as exc:
         _err(t("cli.migrations_import", lang, spec=spec, error=repr(exc)))
         raise _Exit(2) from None
     try:
@@ -263,6 +264,11 @@ def _migrate(args: Any, registry: Registry, lang: str) -> int:
 def _fingerprints(args: Any, registry: Registry, lang: str) -> int:
     folder = Path(registry._folder)
     if args.check:
+        # Schemas and kinds are checked first: an invalid schema or a duplicate kind is a SchemaError (exit 2), and the 1
+        # is left for fingerprints that do not match.
+        registry.kinds()
+        for name in registry.names():
+            registry.schema(name)
         try:
             registry.check()
         except SchemaError as exc:
@@ -311,7 +317,13 @@ def _run(args: Any, lang: str, as_json: bool) -> int:
         return 0
     if command == "vendor":
         return _vendor(args, lang, as_json)
-    registry = Registry(getattr(args, "schemas", None) or DEFAULT_SCHEMAS, owner=getattr(args, "owner", None))
+    schemas = getattr(args, "schemas", None)
+    if schemas is None:
+        schemas = DEFAULT_SCHEMAS
+    elif not schemas:
+        _err(t("cli.schemas_empty", lang))
+        raise _Exit(2)
+    registry = Registry(schemas, owner=getattr(args, "owner", None))
     if command == "validate":
         return _validate(args, registry, lang, as_json)
     if command == "migrate":
