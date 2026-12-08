@@ -1,6 +1,6 @@
 # gart-H17: barrido de `gart/cli.py`
 
-**Estado:** en curso · **Rama:** `claude/gart-H17` → PR a `v/0.2.0` · **Plan:** DDD §7 (fila gart-H17) · **Abierto:** 2026-12-03
+**Estado:** cerrada · **Rama:** `claude/gart-H17` → PR a `v/0.2.0` · **Plan:** DDD §7 (fila gart-H17) · **Abierto:** 2026-12-03
 
 ## Objetivo
 
@@ -26,4 +26,4 @@ Sin preguntas: se toma la recomendación que da cada leve en `pending.md`.
 - [x] Quitar los 3 de `pending.md`.
 - [x] Revisión del diff (en la sesión, diff pequeño): sin hallazgos graves ni medios; partida una línea de más de 120 columnas.
 - [x] PR #13 a `v/0.2.0` abierto.
-- [ ] Fusión del PR #13 en `v/0.2.0` (CI en verde y confirmación de la persona).
+- [x] Fusión del PR #13 en `v/0.2.0` (CI en verde y confirmación de la persona).

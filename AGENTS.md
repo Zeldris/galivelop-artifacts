@@ -93,6 +93,8 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   "texto"` a mitad de tarea y se cierra con `python3 .claude/gw/scripts/handoff.py close-row <rama>` en el último
   commit antes de su PR; no edites a mano la de otra rama.
 - Merge, nunca rebase: las ramas están subidas.
+- **Flujo fijo (decidido por la persona):** rama de trabajo → PR → rama de versión (`v/<x.y.z>`) → PR → `main`. Nunca
+  una rama de trabajo directa a `main`.
 - **Ramas de versión:** cada tarea va en su rama (`claude/<tema>`) y su pull request va a la rama de la versión en curso,
   `v/<x.y.z>` (se crea desde `main` al abrir la versión; `v/0.1.0` es la primera). Al cerrar la versión, un segundo pull
   request lleva `v/<x.y.z>` a `main`. La rama protegida sigue siendo `main` (`protectedBranch`): las tres fases de abajo y
