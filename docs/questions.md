@@ -488,3 +488,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: yo creo el tag v0.1.0 y la release con gh tras tu ok, espero el CI de release.yml, bajo su artefacto y subo docs/releases/0.1.0.vendor.json en un commit; b: tú creas el tag y la release y yo solo preparo las notas
 - Answer: a
 - Answered: 2026-12-02
+
+## Q-55
+- Refs: P-d0qbrn
+- Status: open
+- Asked: 2026-12-08
+- Question: Petición P-d0qbrn de galivelop-shared-dealer: alta del namespace gvsd copiando sus 7 esquemas a gart. ¿a) aceptar solo el registro del namespace (los esquemas se quedan en shared-dealer), b) aceptar tal cual (copiar los esquemas a gart), c) rechazar?
+- Recommendation: a) aceptar en forma reducida: solo la entrada gvsd (repo galivelop-shared-dealer) en gart/namespaces.json y su página; los esquemas se quedan en shared-dealer, que los publica él (DDD §3: cada consumidor es dueño de sus esquemas, invariante 12). Se responde en el Hilo. Coste: una tarea pequeña, un commit.
