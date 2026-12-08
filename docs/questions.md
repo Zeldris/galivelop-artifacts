@@ -518,14 +518,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-58
 - Refs: P-1xkevx
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: P-1xkevx (galivelop-runtime): pide actualizar la descripción de grun y copiar a gart sus 8 esquemas. ¿a) aceptarla en forma reducida: nueva descripción de grun en gart/namespaces.json y docs/namespaces.md, los esquemas se quedan en runtime, y se les avisa en el Hilo de que Registry solo carga archivos *.schema.json (los suyos son grun.app.0.json…: tendrían que llamarse grun.app.0.schema.json); b) aceptarla entera, copiando los esquemas a gart; c) rechazarla?
 - Recommendation: a) como P-d0qbrn (Q-55, inv. 12): gart no copia esquemas ajenos; cuesta una tarea pequeña (una línea de namespaces.json, su página y el test)
+- Answer: a
+- Answered: 2026-12-08
 
 ## Q-59
 - Refs: gart-H20
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: Issue #10 de GitHub (galivelop-models): que los imports internos de gart sean relativos (from .canon import …) para poder copiarlo bajo otro paquete (gmod/_vendor/gart). ¿a) aceptarla como gart-H20 en v/0.2.0 y contestar en el issue al entregarla; b) rechazarla y que cada consumidor copie gart como paquete de primer nivel?
 - Recommendation: a) sin imports relativos la copia solo puede ir como paquete gart de primer nivel y dos consumidores en el mismo entorno se pisan; cuesta una tarea pequeña: 32 imports en 8 módulos y un test que importe la copia bajo otro paquete
+- Answer: a
+- Answered: 2026-12-08

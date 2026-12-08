@@ -11,7 +11,7 @@
 | **Rama** | `v/0.2.0` (versión en curso). Flujo fijo: rama de trabajo `claude/<tema>` → PR → `v/0.2.0` → PR → `main` |
 | **Fase / tarea** | gart-H19 cerrada: PR #16 (namespace `gvsd` de galivelop-shared-dealer, Petición P-d0qbrn aceptada en forma reducida, Q-55) fusionado en `v/0.2.0` con confirmación de la persona (2026-12-08) y entregado con `gvsd deliver` |
 | **Último punto estable** | fusión del PR #16 en `v/0.2.0` (`53d9e13`); CI verde |
-| **Siguiente paso** | gart-H18 (`tests/copies/` con gdev y gvoice, [ficha](tasks/gart-H18.md)), barridos de gart_api y vendor. gart-H7 en la sesión de gdev, pedida por gvsd (P-1yqq5a). Revisar las Peticiones que llegan a gart (Buzón: P-1xkevx de grun; GitHub: #10 de gmod, imports relativos). P-d0qbrn entregada (gart-H19, PR #16 fusionado en `v/0.2.0`, commit `53d9e13`): falta que galivelop-shared-dealer la cierre. |
+| **Siguiente paso** | gart-H18 (`tests/copies/` con gdev y gvoice, [ficha](tasks/gart-H18.md)), barridos de gart_api y vendor. gart-H7 en la sesión de gdev, pedida por gvsd (P-1yqq5a). Revisadas las que llegan: gart-H20 (issue #10 de gmod, imports relativos) y gart-H21 (P-1xkevx de runtime, aceptada), las dos con ficha y por hacer en `v/0.2.0`. P-d0qbrn entregada (gart-H19, PR #16 fusionado en `v/0.2.0`, commit `53d9e13`): falta que galivelop-shared-dealer la cierre. |
 | **Check** | verde sin `tests/copies/` (como el CI; decisión de la persona del 2026-12-08); con los clones, 4 fallos que van a gart-H18 |
 
 ## Mensajes gvsd enviados (abiertos)
@@ -20,7 +20,9 @@ Enviados el 2026-12-08 tras revisar pendientes, fichas, DDD y retros contra los 
 - P-1yqq5a → galivelop-developer: gart-H7 (gdev/schema.py pasa a la copia de gart v0.1.0). Se cierra al comprobar su commit.
 - P-hf9jb7 → galivelop-workflow: propuestas de retro sin recoger (`before-stop.py` con `agentSignatures: false`; conectores MCP en `measure.py`).
 - A-tktk8t → galivelop-forge y A-v1xjqk → galivelop-worlds: gart v0.1.0 publicado, ya pueden copiarlo.
-- Sin enviar, a decidir: gart-H8 (gimg, gvoice, oi, gve) tras cerrar gart-H7; gvoice depende de `exclusiveMinimum` (gart-H18).
+- Sin enviar: gart-H8 (gimg, gvoice, oi, gve), tras cerrar gart-H7 (Q-56). gart admitirá `exclusiveMinimum` en gart-H18 (Q-57).
+- Recibidos: A-mf1a55 (marca de gart, acento `#b0683a`; sin trabajo), P-1xkevx aceptada (gart-H21).
+- Los commits de docs de esta revisión van en `claude/gvsd-namespace` (posteriores al PR #16): llevarlos a `v/0.2.0` con un PR o fusionarlos en la rama de gart-H20.
 
 ## Para la próxima publicación
 
