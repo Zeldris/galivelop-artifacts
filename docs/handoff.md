@@ -11,8 +11,8 @@
 | **Rama** | `claude/gart-H17`, desde `claude/gart-H16` (`174b459`, contiene `v/0.2.0` en `a9baaf4`) |
 | **Fase / tarea** | gart-H17 en curso: barrido de `gart/cli.py` ([ficha](tasks/gart-H17.md)) |
 | **Último punto estable** | `claude/gart-H17`: los 3 leves de `gart/cli.py` cerrados; check verde: 564 tests (3 saltados) |
-| **Siguiente paso** | Fusionar el PR #13 en `v/0.2.0`: CI verde en `086b3a1` y la persona ya lo confirmó (2026-12-03). Hace falta `gh` en el PATH del gancho (`~/.local/bin`). Después gart_api y vendor. gart-H7 en la sesión de gdev. |
-| **Check** | verde: 564 tests (3 saltados), doctor y ci-local |
+| **Siguiente paso** | **WIP:** `v/0.2.0` fusionada aquí (`d56edfa`); con los clones fallan 4 tests de `tests/copies/` por cambios de gdev (`gdev.event/1`) y gvoice (`exclusiveMinimum`), ajenos a la fusión (pendientes). La persona decide: subir con el check sin copias y tarea aparte (recomendado), arreglarlo en esta rama o esperar. Luego fusionar el PR #13 y el PR #15 (flujo fijo y gvsd) en `v/0.2.0`. |
+| **Check** | rojo con los clones: 4 fallos en `tests/copies/` (gdev y gvoice); verde sin ellos |
 
 ## Para la próxima publicación
 
