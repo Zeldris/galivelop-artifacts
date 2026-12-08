@@ -38,7 +38,7 @@ contrato común entre los repos Galivelop. Cada repo define y publica sus esquem
 |---|---|
 | `Artifact` | Documento JSON con un campo de tipo, el que ya usa GVE en `gve.*/1`, que lo liga a un `KindId`. |
 | `KindId` | `<ns>.<nombre>/<n>`, p. ej. `gworld.pack/0`. `/0` es provisional: puede cambiar sin migración. Desde `/1` es estable. El paso a `/1` lo hace a mano el repo dueño cuando el check de otro repo depende del tipo; que GVE lo lea no cuenta. |
-| `Namespace` | Prefijo de un repo dueño (`gdev`, `gimg`, `gvoice`, `oi`, `gve`, `gmod`, `grun`, `gforge`, `gworld`, `gart`). La tabla es `gart/namespaces.json`. |
+| `Namespace` | Prefijo de un repo dueño (`gdev`, `gimg`, `gvoice`, `oi`, `gve`, `gmod`, `grun`, `gforge`, `gworld`, `gvsd`, `gart`). La tabla es `gart/namespaces.json`. |
 | `Schema` | El subconjunto de JSON Schema de §6. Lo publica el repo dueño de su namespace. |
 | `Registry` | Carpetas locales de esquemas que carga un proceso. No hay registro central ni servidor. |
 | `validate()` | Devuelve una lista de `ValidationError`, vacía si es válido. Nunca lanza por un artefacto inválido. |
@@ -225,6 +225,7 @@ Cada hito, con su commit y su test, es una tarea minable por GVE.
 | gart-H16 | un archivo, más los tests | Barrido de `gart/canon.py`: sus 3 leves de gart-H12 y gart-H6 en `docs/records/pending.md` (ruta de una surrogate en una clave, claves subclase de `str` y `dict` con `__getitem__` propio, `_check_int` con más de 4300 cifras) | un test rojo por leve de código | `v/0.2.0` |
 | gart-H17 | un archivo, más los tests | Barrido de `gart/cli.py`: sus 3 leves de la revisión de gart-H6 en `docs/records/pending.md` (`fingerprints --check` con un esquema inválido, `--schemas ""`, `SystemExit` al importar `--migrations`) | un test rojo por leve | `v/0.2.0` |
 | gart-H18 | un archivo, más los tests | `tests/copies/` en rojo con los clones: gvoice usa `exclusiveMinimum` (gart no la admite) y el test de gdev espera `gdev.event/1` ([ficha](../tasks/gart-H18.md)) | test rojo por cambio en gart | `v/0.2.0` |
+| gart-H19 | un archivo, más los tests | Petición P-d0qbrn (gvsd): `gvsd` → `galivelop-shared-dealer` en `gart/namespaces.json` y su página; los esquemas se quedan en shared-dealer (inv. 12, Q-55) | `test_known_namespaces_and_no_gcc` | `v/0.2.0`, lo pide galivelop-shared-dealer |
 
 **Orden:** gart-H1 → H2 → H9 → H12 → H3 → H4 → H10 → H5 → H6 → H11 → H13 → H7 → H8. El canon y las refs van antes que los
 consumidores porque gmod, grun, gforge y gworld nacen ya con ellos: ninguno de los repos nuevos escribe su propia

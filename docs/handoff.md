@@ -11,7 +11,7 @@
 | **Rama** | `v/0.2.0` (versión en curso). Flujo fijo: rama de trabajo `claude/<tema>` → PR → `v/0.2.0` → PR → `main` |
 | **Fase / tarea** | PR #15 (flujo fijo, `releaseCheckBranches: ["v/*"]`, gvsd activado) y PR #13 (gart-H17, barrido de `gart/cli.py`) fusionados en `v/0.2.0` con confirmación de la persona (2026-12-08) |
 | **Último punto estable** | fusión del PR #13 en `v/0.2.0`; CI verde en los dos PR |
-| **Siguiente paso** | Buzón de gvsd: la Petición P-d0qbrn (galivelop-shared-dealer, alta del namespace gvsd) espera que la persona la acepte o rechace: pregunta Q-55 en `docs/questions.md` (recomendación: aceptar solo la entrada `gvsd` en `gart/namespaces.json`; los esquemas se quedan en shared-dealer, invariante 12). gvsd funciona (Buzón leído, Acuse dado). Luego gart-H18 (`tests/copies/` con gdev y gvoice, [ficha](tasks/gart-H18.md)), barridos de gart_api y vendor. gart-H7 en la sesión de gdev. |
+| **Siguiente paso** | gart-H19 (P-d0qbrn, aceptada en forma reducida, Q-55): `gvsd` registrado en `gart/namespaces.json` en la rama `claude/gvsd-namespace`; falta PR a `v/0.2.0` con CI verde y confirmación de la persona, y luego `gvsd deliver P-d0qbrn --commit <sha>` con el commit subido. Respuesta ya dada en el Hilo. Luego gart-H18 (`tests/copies/` con gdev y gvoice, [ficha](tasks/gart-H18.md)), barridos de gart_api y vendor. gart-H7 en la sesión de gdev. |
 | **Check** | verde sin `tests/copies/` (como el CI; decisión de la persona del 2026-12-08); con los clones, 4 fallos que van a gart-H18 |
 
 ## Para la próxima publicación
