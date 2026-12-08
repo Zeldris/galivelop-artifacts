@@ -351,7 +351,7 @@
   "reviewBeforeMainListFiles": 10,
   "checkTailLines": 40,
   "releaseCheckBranches": [
-    "version/*"
+    "v/*"
   ],
   "retro": {
     "filePattern": "(^|/)retro-[^/]*\\.md$",
@@ -590,5 +590,8 @@
     "snapshotStamp": "front/snapshots.version",
     "lfsThresholdKb": 200,
     "nodeCacheDays": 30
+  },
+  "gvsd": {
+    "enabled": true
   }
 }
