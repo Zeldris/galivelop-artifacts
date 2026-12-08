@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `v/0.2.0` (rama de la versión en curso; las tareas salen de ella en `claude/<tema>` y vuelven por PR) |
-| **Fase / tarea** | `main` fusionada en `v/0.2.0` (2026-12-08): trae el flujo v0.10.2 (PR #14). PR #12 (gart-H16) fusionado; PR #13 (gart-H17) abierto. |
-| **Último punto estable** | fusión de `origin/main` (`052bd1b`) en `v/0.2.0`, sin más conflicto que esta bitácora |
-| **Siguiente paso** | Fusionar el PR #13 (gart-H17) en `v/0.2.0`; después barridos de gart_api y vendor. gart-H7 en la sesión de gdev. |
-| **Check** | el de `.githooks/pre-push` al subir la fusión |
+| **Rama** | `claude/flujo-gvsd` (sale de `v/0.2.0` `4e30d80`; PR a `v/0.2.0`) |
+| **Fase / tarea** | Flujo fijo rama de trabajo → PR → `v/<x.y.z>` → PR → `main` (regla en AGENTS.md, traída de `claude/siguiente-uy3zr4`); `releaseCheckBranches: ["v/*"]`; gvsd activado (`gvsd.enabled`, skills `gvsd-send` y `gvsd-inbox`). Presupuesto de compactaciones: 0 |
+| **Último punto estable** | este commit; check verde salvo `tests/copies/` (ver pendientes: gdev y gvoice cambiaron) |
+| **Siguiente paso** | PR de `claude/flujo-gvsd` a `v/0.2.0` y fusionarlo con CI verde y confirmación; luego el PR #13 (gart-H17). |
+| **Check** | verde sin `tests/copies/`; con los clones, 4 fallos ajenos a esta rama (pendientes) |
 
 ## Para la próxima publicación
 
