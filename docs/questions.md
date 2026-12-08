@@ -497,3 +497,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) aceptar en forma reducida: solo la entrada gvsd (repo galivelop-shared-dealer) en gart/namespaces.json y su página; los esquemas se quedan en shared-dealer, que los publica él (DDD §3: cada consumidor es dueño de sus esquemas, invariante 12). Se responde en el Hilo. Coste: una tarea pequeña, un commit.
 - Answer: a
 - Answered: 2026-12-08
+
+## Q-56
+- Refs: gart-H8
+- Status: open
+- Asked: 2026-12-08
+- Question: ¿Cuándo se envían las Peticiones de gart-H8 (copiar gart en gimg, gvoice, oi y gve)? a) cuando gart-H7 esté cerrado en gdev; b) ya, con Espera hasta que se cierre gart-H7
+- Recommendation: a) después de cerrar gart-H7: lo que aprenda gdev cambia el encargo, y gvoice está atado a gart-H18
+
+## Q-57
+- Refs: gart-H18
+- Status: open
+- Asked: 2026-12-08
+- Question: gvoice usa exclusiveMinimum en 6 sitios de su main (common.schema.json y project-config.schema.json; exclusiveMaximum en ninguno). ¿a) gart admite exclusiveMinimum y exclusiveMaximum (gart-H18, test rojo sin el arreglo); b) se pide a gvoice por gvsd que no las use?
+- Recommendation: a) admitirla en gart: gvoice la usa en 6 sitios con sentido (temperature y topP > 0), y prohibirla le obliga a cambiar el significado de sus esquemas
