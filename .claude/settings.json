@@ -102,6 +102,15 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/gw/scripts/whole-read.py"
           }
         ]
+      },
+      {
+        "matcher": "^mcp__.*github.*__|^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/gw/scripts/review-before-main.sh"
+          }
+        ]
       }
     ],
     "Stop": [
