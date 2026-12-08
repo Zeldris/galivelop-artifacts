@@ -500,14 +500,32 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-56
 - Refs: gart-H8
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: ¿Cuándo se envían las Peticiones de gart-H8 (copiar gart en gimg, gvoice, oi y gve)? a) cuando gart-H7 esté cerrado en gdev; b) ya, con Espera hasta que se cierre gart-H7
 - Recommendation: a) después de cerrar gart-H7: lo que aprenda gdev cambia el encargo, y gvoice está atado a gart-H18
+- Answer: a
+- Answered: 2026-12-08
 
 ## Q-57
 - Refs: gart-H18
-- Status: open
+- Status: answered
 - Asked: 2026-12-08
 - Question: gvoice usa exclusiveMinimum en 6 sitios de su main (common.schema.json y project-config.schema.json; exclusiveMaximum en ninguno). ¿a) gart admite exclusiveMinimum y exclusiveMaximum (gart-H18, test rojo sin el arreglo); b) se pide a gvoice por gvsd que no las use?
 - Recommendation: a) admitirla en gart: gvoice la usa en 6 sitios con sentido (temperature y topP > 0), y prohibirla le obliga a cambiar el significado de sus esquemas
+- Answer: a
+- Answered: 2026-12-08
+
+## Q-58
+- Refs: P-1xkevx
+- Status: open
+- Asked: 2026-12-08
+- Question: P-1xkevx (galivelop-runtime): pide actualizar la descripción de grun y copiar a gart sus 8 esquemas. ¿a) aceptarla en forma reducida: nueva descripción de grun en gart/namespaces.json y docs/namespaces.md, los esquemas se quedan en runtime, y se les avisa en el Hilo de que Registry solo carga archivos *.schema.json (los suyos son grun.app.0.json…: tendrían que llamarse grun.app.0.schema.json); b) aceptarla entera, copiando los esquemas a gart; c) rechazarla?
+- Recommendation: a) como P-d0qbrn (Q-55, inv. 12): gart no copia esquemas ajenos; cuesta una tarea pequeña (una línea de namespaces.json, su página y el test)
+
+## Q-59
+- Refs: gart-H20
+- Status: open
+- Asked: 2026-12-08
+- Question: Issue #10 de GitHub (galivelop-models): que los imports internos de gart sean relativos (from .canon import …) para poder copiarlo bajo otro paquete (gmod/_vendor/gart). ¿a) aceptarla como gart-H20 en v/0.2.0 y contestar en el issue al entregarla; b) rechazarla y que cada consumidor copie gart como paquete de primer nivel?
+- Recommendation: a) sin imports relativos la copia solo puede ir como paquete gart de primer nivel y dos consumidores en el mismo entorno se pisan; cuesta una tarea pequeña: 32 imports en 8 módulos y un test que importe la copia bajo otro paquete

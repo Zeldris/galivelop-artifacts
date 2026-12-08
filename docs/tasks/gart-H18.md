@@ -30,6 +30,11 @@ vienen de los repos vecinos y de la rama en que está cada clon, no del barrido 
 - gdev: ¿`gdev.event/1` está en el `main` de gdev o solo en otra rama? Si el clon debe estar en `main`, el test tiene
   que decir contra qué rama corre (o saltar si el clon está en otra).
 
+## Respuestas (persona, 2026-12-08)
+
+- gvoice (Q-57: a): gart admite `exclusiveMinimum` y `exclusiveMaximum`. Porqué: gvoice las usa en 6 sitios de su
+  `main` (`temperature`, `topP`, `msPerChar*` > 0) y prohibirlas cambiaría lo que significan sus esquemas.
+
 ## Hecho / falta
 
 - [ ] Responder las preguntas.
