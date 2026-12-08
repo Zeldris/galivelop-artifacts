@@ -1,6 +1,6 @@
 # Retro: actualización del flujo 0.9.1 → 0.10.2 (`/gw-update`)
 
-**Estado:** pendiente de la decisión de la persona (sin decidir: P1-P4).
+**Estado:** aprobada por la persona el 2026-12-08 y aplicada (P3, P4); P1 y P2 aprobadas y anotadas para el flujo (`## For Galivelop-workflow`).
 
 Sesión: `/gw-update` sobre `claude/siguiente-uy3zr4`; 40 llamadas, contexto medio 111k, sin compactaciones. Commits:
 `08d19bc` (WIP), `2b282c5` (fusión con `origin`), `e726f18` (gancho duplicado fuera). CI de `e726f18` en verde.

@@ -459,7 +459,8 @@
     "env",
     ".tox",
     "site-packages",
-    "__pycache__"
+    "__pycache__",
+    "tests/copies"
   ],
   "instructionLines": {
     "warn": 150,

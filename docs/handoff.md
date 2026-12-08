@@ -11,7 +11,7 @@
 | **Rama** | `claude/siguiente-uy3zr4` (sale de `v/0.1.0`, que sale de `main`; PR #4 fusionado en `v/0.1.0`) |
 | **Fase / tarea** | `v/0.1.0` fusionada en `main` (PR #9, `871ba2f`, CI verde, retro aprobada, marca de revisión en `199330f`). Siguiente: gart-H7 y H8 (repos consumidores). Presupuesto de compactaciones: 2 | Flujo actualizado a v0.10.2 (`/gw-update`), PR pendiente.
 | **Último punto estable** | `871ba2f`, fusión del PR #9 en `main`; los leves están en `docs/records/pending.md` (incluidos 1 leve y 1 aviso de la revisión final). Check verde: 535 tests (40 saltados: sin clones de las copias) |
-| **Siguiente paso** | **Cerrar `/gw-update` (0.10.2):** fase 1 hecha (sin hallazgos); retro en `docs/records/retro-2026-12-08-update-0.10.2.md` con `**Estado:** pendiente`: la persona decide P1-P4; luego `reviewed.sh`, push y PR a `main` con la skill `pr`. **Después:** Tag `v0.1.0` movido a `871ba2f` (`main`) el 2026-12-03 desde local, con confirmación de la persona: `git ls-remote` da `refs/tags/v0.1.0^{}` = `871ba2f`, la release de GitHub sigue en el tag y `release.yml` corrió en verde sobre él (run 47163702157). De la persona: correr `tests/copies/` con los clones. gart-H7 (encargo en `docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Al abrir `v/0.2.0`, barridos de los leves por módulo (C1 de la retro). Si se borra `v/0.1.0`, cambiar a `main` el enlace de las notas de la release. |
+| **Siguiente paso** | **Cerrar `/gw-update` (0.10.2):** fase 1 hecha (sin hallazgos); retro en `docs/records/retro-2026-12-08-update-0.10.2.md` con `**Estado:** pendiente`: la persona decide P1-P4; luego `reviewed.sh`, push y PR a `main` con la skill `pr`. **Después:** la persona corre `tests/copies/` con los clones; gart-H7 (`docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Al abrir `v/0.2.0`, barridos de los leves por módulo (C1 de la retro). Si se borra `v/0.1.0`, cambiar a `main` el enlace de las notas de la release. |
 | **Check** | verde: 535 tests (41 saltados: sin clones de las copias), doctor y ci-local por pasar al commitear |
 
 ## Para la próxima publicación
@@ -20,10 +20,11 @@ gart-H11 (y lo que siga en esta rama), por pull request. El PR #2 (gart-H12 a ga
 
 ## Hecho (5 últimas)
 
-1. 2026-12-02 — Release `v0.1.0`: PR #6 fusionado en v/0.1.0 (namespaces reales, CHANGELOG fechado), tag, CI de `release.yml` verde, release de GitHub con la sección del CHANGELOG y la tabla `docs/releases/0.1.0.vendor.json` (PR #7 la lleva a v/0.1.0; notas con enlace absoluto a la tabla)
-2. 2026-12-01 — PR #5 fusionado en v/0.1.0: gart-H15, `_refs` solo en posiciones de esquema, sin symlinks, `fingerprint()` con `check_schema`, `sibling` privado, regla del nombre en `gart/schema.py`, test de gdev por `kinds()`
-3. 2026-12-01 — PR #4 fusionado en v/0.1.0: gart-H14 (5 leves de vendor.py), retro aprobada (gart-H15 en el plan, ramas de versión en AGENTS.md y propuestas al flujo)
-4. 2026-11-29 — PR #2 fusionado en `main`; gart-H11 abierto con su ficha y las preguntas Q-42 a Q-50.
+1. 2026-12-08 — Tag v0.1.0 movido a 871ba2f (main) el 2026-12-03 desde local con confirmación de la persona; ls-remote da refs/tags/v0.1.0^{} = 871ba2f, la release sigue en el tag y release.yml corrió en verde (run 47163702157). Flujo actualizado a v0.10.2 (/gw-update, e726f18).
+2. 2026-12-02 — Release `v0.1.0`: PR #6 fusionado en v/0.1.0 (namespaces reales, CHANGELOG fechado), tag, CI de `release.yml` verde, release de GitHub con la sección del CHANGELOG y la tabla `docs/releases/0.1.0.vendor.json` (PR #7 la lleva a v/0.1.0; notas con enlace absoluto a la tabla)
+3. 2026-12-01 — PR #5 fusionado en v/0.1.0: gart-H15, `_refs` solo en posiciones de esquema, sin symlinks, `fingerprint()` con `check_schema`, `sibling` privado, regla del nombre en `gart/schema.py`, test de gdev por `kinds()`
+4. 2026-12-01 — PR #4 fusionado en v/0.1.0: gart-H14 (5 leves de vendor.py), retro aprobada (gart-H15 en el plan, ramas de versión en AGENTS.md y propuestas al flujo)
+5. 2026-11-29 — PR #2 fusionado en `main`; gart-H11 abierto con su ficha y las preguntas Q-42 a Q-50.
 
 ## Pendiente
 
