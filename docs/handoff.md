@@ -11,7 +11,7 @@
 | **Rama** | `claude/siguiente-uy3zr4` (sale de `v/0.1.0`, que sale de `main`; PR #4 fusionado en `v/0.1.0`) |
 | **Fase / tarea** | `v/0.1.0` fusionada en `main` (PR #9, `871ba2f`, CI verde, retro aprobada, marca de revisión en `199330f`). Siguiente: gart-H7 y H8 (repos consumidores). Presupuesto de compactaciones: 2 | Flujo actualizado a v0.10.2 (PR #14).
 | **Último punto estable** | `871ba2f`, fusión del PR #9 en `main`; los leves están en `docs/records/pending.md` (incluidos 1 leve y 1 aviso de la revisión final). Check verde: 535 tests (40 saltados: sin clones de las copias) |
-| **Siguiente paso** | **`/gw-update` a 0.10.2 fusionado en `main` (PR #14, `052bd1b`).** **Después:** la persona corre `tests/copies/` con los clones; gart-H7 (`docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Al abrir `v/0.2.0`, barridos de los leves por módulo (C1 de la retro). Si se borra `v/0.1.0`, cambiar a `main` el enlace de las notas de la release. |
+| **Siguiente paso** | **`/gw-update` a 0.10.2 fusionado en `main` (PR #14, `052bd1b`).** **Después:** la persona corre `tests/copies/` con los clones; gart-H7 (`docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Flujo fijo: rama de trabajo → PR → `v/<x.y.z>` → PR → `main` (AGENTS.md). Al abrir `v/0.2.0`, barridos de los leves por módulo (C1 de la retro). Si se borra `v/0.1.0`, cambiar a `main` el enlace de las notas de la release. |
 | **Check** | verde: 535 tests (41 saltados: sin clones de las copias), doctor y ci-local por pasar al commitear |
 
 ## Para la próxima publicación
