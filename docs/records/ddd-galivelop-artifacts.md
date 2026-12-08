@@ -224,6 +224,7 @@ Cada hito, con su commit y su test, es una tarea minable por GVE.
 | gart-H15 | un archivo, más los tests | Barrido de `gart/registry.py`: 6 leves de gart-H4 en `docs/records/pending.md` (`_refs` bajo `const`/`enum`/`default`/`examples`, symlinks, `fingerprint()` sin `check_schema`, `sibling()` público, regla del nombre de archivo duplicada, `test_gdev.py:208`) | un test rojo por leve | retro 2026-12-01 (H14) |
 | gart-H16 | un archivo, más los tests | Barrido de `gart/canon.py`: sus 3 leves de gart-H12 y gart-H6 en `docs/records/pending.md` (ruta de una surrogate en una clave, claves subclase de `str` y `dict` con `__getitem__` propio, `_check_int` con más de 4300 cifras) | un test rojo por leve de código | `v/0.2.0` |
 | gart-H17 | un archivo, más los tests | Barrido de `gart/cli.py`: sus 3 leves de la revisión de gart-H6 en `docs/records/pending.md` (`fingerprints --check` con un esquema inválido, `--schemas ""`, `SystemExit` al importar `--migrations`) | un test rojo por leve | `v/0.2.0` |
+| gart-H18 | un archivo, más los tests | `tests/copies/` en rojo con los clones: gvoice usa `exclusiveMinimum` (gart no la admite) y el test de gdev espera `gdev.event/1` ([ficha](../tasks/gart-H18.md)) | test rojo por cambio en gart | `v/0.2.0` |
 
 **Orden:** gart-H1 → H2 → H9 → H12 → H3 → H4 → H10 → H5 → H6 → H11 → H13 → H7 → H8. El canon y las refs van antes que los
 consumidores porque gmod, grun, gforge y gworld nacen ya con ellos: ninguno de los repos nuevos escribe su propia
