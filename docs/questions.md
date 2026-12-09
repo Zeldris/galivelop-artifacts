@@ -488,3 +488,38 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: yo creo el tag v0.1.0 y la release con gh tras tu ok, espero el CI de release.yml, bajo su artefacto y subo docs/releases/0.1.0.vendor.json en un commit; b: tú creas el tag y la release y yo solo preparo las notas
 - Answer: a
 - Answered: 2026-12-02
+
+## Q-55
+- Refs: public-en
+- Status: open
+- Asked: 2026-12-09
+- Question: ¿Solo inglés (a) o inglés primero con el español debajo o en README.es.md (b)?
+- Recommendation: a) solo inglés en lo público; lo interno (AGENTS.md, docs/, ADR, glosario, bitácora) sigue en español
+
+## Q-56
+- Refs: public-en
+- Status: open
+- Asked: 2026-12-09
+- Question: Commits y PR también se ven en GitHub: ¿(a) PR en inglés y commits en español, (b) ambos en inglés, (c) ambos siguen en español?
+- Recommendation: a) títulos y descripciones de PR en inglés; los commits siguen en español (son el relevo interno y el trailer Siguiente: lo fija el flujo)
+
+## Q-57
+- Refs: public-en
+- Status: open
+- Asked: 2026-12-09
+- Question: ¿Reescribo en inglés las notas publicadas de la release v0.1.0 (acción en GitHub) y el CHANGELOG?
+- Recommendation: sí: reescribo en inglés las notas de la release v0.1.0 en GitHub y el CHANGELOG
+
+## Q-58
+- Refs: public-en
+- Status: open
+- Asked: 2026-12-09
+- Question: ¿Añado topics al repo en GitHub (acción en GitHub)?
+- Recommendation: sí: topics python, json, json-schema, validation, schema-migration, stdlib; la descripción ya está en inglés y se queda
+
+## Q-59
+- Refs: public-en
+- Status: open
+- Asked: 2026-12-09
+- Question: No hay archivo LICENSE y el ADR 0006 dice «la misma licencia que los demás repos Galivelop»: ¿cuál es?
+- Recommendation: dime cuál usan los otros repos Galivelop (ADR 0006: la misma) y añado LICENSE; sin ella el repo público no es reutilizable
