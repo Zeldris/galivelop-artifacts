@@ -156,6 +156,9 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
      Breve; una regla comprobable se convierte en un script. -->
 
 - Instalar: `git config core.hooksPath .githooks`.
+- **Lo público de GitHub, en inglés** (`languages.public`, Q-56..Q-60): `README.md`, `CHANGELOG.md`, las notas de
+  las releases, los títulos y descripciones de los PR, la descripción y los topics del repo. Los commits y lo interno
+  (este archivo, `docs/`, ADR, glosario, bitácora) siguen en español.
 - **Una tarea con preguntas:** tras el commit de la ficha (`docs/tasks/<id>.md`) con las respuestas, se pide un
   `/clear` antes de implementar; la sesión nueva lee la ficha entera. La ficha guarda cada respuesta con su porqué.
 - **Leer el DDD** (`docs/records/ddd-galivelop-artifacts.md`) por secciones: `grep -n '^## \|^### '` y `sed -n` de la
