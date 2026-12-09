@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 from gart import CanonError, canonical_bytes, content_hash, file_hash, loads_strict
+from gart.i18n import format_error
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = json.loads((ROOT / "tests" / "vectors" / "canon.json").read_text(encoding="utf-8"))
@@ -164,6 +165,80 @@ class ValueTests(unittest.TestCase):
         self.check(b"x", "canon.type", "not a json type")
         self.check("\ud800", "canon.type", "surrogate")
 
+    def test_dict_subclass_is_read_as_stored(self):
+        class Lying(dict):
+            def __getitem__(self, key):
+                return "other"
+
+            def __iter__(self):
+                return iter(["zzz"])
+
+            def items(self):
+                return [("zzz", 0)]
+
+        self.assertEqual(canonical_bytes([Lying(b=2, a=1)]), b'[{"a":1,"b":2}]')
+        self.assertEqual(content_hash(Lying(a=1, meta=2)), content_hash({"a": 1}))
+
+    def test_str_subclass_keys_are_plain_str(self):
+        class Lying(str):
+            __hash__ = str.__hash__
+
+            def __str__(self):
+                return "other"
+
+            def __ne__(self, other):
+                return True
+
+            def encode(self, *args):
+                return b"\xff" if self == "a" else b"\x00"
+
+        self.assertEqual(canonical_bytes({Lying("b"): 2, Lying("a"): 1}), b'{"a":1,"b":2}')
+        self.assertEqual(content_hash({"a": 1, Lying("meta"): 2}), content_hash({"a": 1}))
+
+    def test_str_subclass_keys_equal_as_str_are_duplicates(self):
+        class Distinct(str):
+            __hash__ = object.__hash__
+
+            def __eq__(self, other):
+                return self is other
+
+        for name in ("a", "meta"):
+            value = {Distinct(name): 1, Distinct(name): 2}
+            for call, obj, path in (
+                (canonical_bytes, value, ""),
+                (canonical_bytes, [{"x": value}], "/0/x"),
+                (content_hash, value, ""),
+            ):
+                with self.subTest(name=name, call=call.__name__, path=path):
+                    with self.assertRaises(CanonError) as cm:
+                        call(obj)
+                    self.assertEqual(cm.exception.code, "canon.duplicate_key")
+                    self.assertEqual(cm.exception.path, path)
+                    self.assertEqual(cm.exception.params, {"key": name})
+                    self.assertIs(type(cm.exception.params["key"]), str)
+
+    def test_huge_integer(self):
+        huge = 10**5000
+        shown = f"<{huge.bit_length()} bits>"
+        for value, text in ((huge, shown), (-huge, "-" + shown)):
+            for call in (canonical_bytes, content_hash):
+                with self.subTest(sign=text[0], call=call.__name__):
+                    with self.assertRaises(CanonError) as cm:
+                        call({"a": value})
+                    self.assertEqual(cm.exception.code, "canon.int_range")
+                    self.assertEqual(cm.exception.path, "/a")
+                    self.assertEqual(cm.exception.params, {"value": text})
+                    self.assertIn(f"integer outside +-(2^53-1): {text}", str(cm.exception))
+                    self.assertIn(text, format_error(cm.exception, "es"))
+
+    def test_huge_integer_key(self):
+        huge = 10**5000
+        for key, text in ((huge, f"<{huge.bit_length()} bits>"), ((huge,), "<tuple>")):
+            with self.subTest(text=text):
+                err = self.check({key: 1}, "canon.type", "object key is not a string")
+                self.assertIn(text, str(err))
+                self.assertIn(text, format_error(err, "es"))
+
     def test_path_in_message(self):
         err = self.check({"a": [1, {"b/c": 2**60}]}, "canon.int_range", "/a/1/b~1c")
         self.assertEqual(err.path, "/a/1/b~1c")
@@ -212,6 +287,27 @@ class HashTests(unittest.TestCase):
             path.write_bytes(payload)
             self.assertEqual(file_hash(path), "sha256:" + hashlib.sha256(payload).hexdigest())
             self.assertEqual(file_hash(str(path)), file_hash(path))
+
+
+class DuplicateSurrogateKeyTests(unittest.TestCase):
+    def test_error_params_are_encodable(self):
+        class K(str):
+            __hash__ = object.__hash__
+
+            def __eq__(self, other):
+                return self is other
+
+        cases = {
+            "loads_strict": lambda: loads_strict('{"\\ud800":1,"\\ud800":2}'),
+            "canonical_bytes": lambda: canonical_bytes({K("\ud800"): 1, K("\ud800"): 2}),
+        }
+        for name, call in cases.items():
+            with self.subTest(name):
+                with self.assertRaises(CanonError) as cm:
+                    call()
+                self.assertEqual(cm.exception.code, "canon.type")
+                self.assertIn("surrogate", str(cm.exception))
+                str(cm.exception.params).encode("utf-8")
 
 
 class DeterminismTests(unittest.TestCase):

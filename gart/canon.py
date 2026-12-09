@@ -16,6 +16,7 @@ from typing import Any
 
 MAX_SAFE_INT = 2**53 - 1
 MAX_DEPTH = 256  # arrays/objects nested deeper are canon.depth on every interpreter, not only where the stack runs out
+_MAX_SHOWN_BITS = 2048  # longer integers are not turned into text: str() raises past the interpreter's digit limit (>= 640)
 _ESCAPES = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\t": "\\t", "\n": "\\n", "\f": "\\f", "\r": "\\r"}
 
 
@@ -23,7 +24,8 @@ class CanonError(ValueError):
     """A value or text the canon rejects. `code` is the stable catalog key; `path` is a JSON Pointer or "".
 
     Errors raised while parsing in `loads_strict` by the parse hooks (duplicate key, numbers, constants) cannot know
-    their location and carry `path` "". Bad strings and keys found after parsing do carry it.
+    their location and carry `path` "". Bad strings and keys found later do carry it: a string, its own pointer; a key
+    with a lone surrogate, the pointer of the parent object, as a pointer to the key would contain the surrogate.
     """
 
     def __init__(self, code: str, reason: str, path: str = "", *, params: dict | None = None) -> None:
@@ -33,9 +35,27 @@ class CanonError(ValueError):
         self.params = dict(params or {})  # the values the catalog text needs (gart.i18n)
 
 
+def _int_text(value: int) -> str:
+    """`value` for a message: its digits, or only its sign and length in bits when it is huge."""
+    if value.bit_length() <= _MAX_SHOWN_BITS:
+        return str(value)
+    return f"{'-' if value < 0 else ''}<{value.bit_length()} bits>"
+
+
+def _key_text(key: Any) -> str:
+    """`repr` of a key that is not a string, for a message; it never fails on a huge integer in it."""
+    if isinstance(key, int) and key.bit_length() > _MAX_SHOWN_BITS:
+        return _int_text(int(key))
+    try:
+        return repr(key)
+    except ValueError:  # e.g. a tuple holding an integer past the digit limit
+        return f"<{type(key).__name__}>"
+
+
 def _check_int(value: int, path: str = "") -> int:
     if abs(value) > MAX_SAFE_INT:
-        raise CanonError("canon.int_range", f"integer outside +-(2^53-1): {value}", path, params={"value": str(value)})
+        text = _int_text(value)
+        raise CanonError("canon.int_range", f"integer outside +-(2^53-1): {text}", path, params={"value": text})
     return value
 
 
@@ -73,6 +93,7 @@ def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
+            _check_utf8(key, "")  # the message carries the key: it must be encodable
             raise CanonError("canon.duplicate_key", f"duplicate object key {key!r}", params={"key": key})
         result[key] = value
     return result
@@ -98,7 +119,8 @@ def loads_strict(text: str) -> Any:
     """Parse JSON `text`, rejecting duplicate keys, NaN/Infinity, -0 and out-of-range numbers.
 
     Errors from the parse hooks (duplicate key, numbers, constants) carry `path` "" (the hooks do not know where they
-    are); lone surrogates in strings and keys carry the JSON Pointer of the offender.
+    are). A lone surrogate in a string carries the JSON Pointer of that string; in a key, the pointer of the parent
+    object (a pointer to the key would contain the surrogate).
     """
     if not isinstance(text, str):
         raise CanonError("canon.type", f"text is not a string: {type(text).__name__}",
@@ -174,9 +196,27 @@ def _check_strings(value: Any) -> None:
         elif isinstance(item, list):
             stack.extend((child, f"{path}/{i}", depth + 1) for i, child in enumerate(item))
         elif isinstance(item, dict):
-            for key, child in item.items():
+            for key, child in dict.items(item):
                 _check_utf8(key, path)
                 stack.append((child, _pointer(path, key), depth + 1))
+
+
+def _entries(value: dict, path: str) -> dict[str, Any]:
+    """What the object `value` stores, keyed by plain `str`; `CanonError` for other keys or two equal as `str`.
+
+    Read with `dict.items` and `str.__str__`: what a subclass redefines (`items`, `__getitem__`, `__str__`...) does not count.
+    """
+    result: dict[str, Any] = {}
+    for key, child in dict.items(value):
+        if not isinstance(key, str):
+            detail = f"object key is not a string: {_key_text(key)}"
+            raise CanonError("canon.type", detail, path, params={"detail": detail})
+        key = str.__str__(key)
+        if key in result:
+            _check_utf8(key, path)  # as in `_pairs`
+            raise CanonError("canon.duplicate_key", f"duplicate object key {key!r}", path, params={"key": key})
+        result[key] = child
+    return result
 
 
 def _string(text: str, path: str) -> str:
@@ -223,16 +263,13 @@ def _emit(root: Any) -> str:
                 raise _depth_error(path)
             pending: list[tuple] = []  # in emission order, pushed reversed
             if isinstance(value, dict):
-                for key in value:
-                    if not isinstance(key, str):
-                        raise CanonError("canon.type", f"object key is not a string: {key!r}", path,
-                                     params={"detail": f"object key is not a string: {key!r}"})
-                for i, key in enumerate(sorted(value, key=lambda k: k.encode("utf-16-be", "surrogatepass"))):
+                entries = _entries(value, path)
+                for i, key in enumerate(sorted(entries, key=lambda k: k.encode("utf-16-be", "surrogatepass"))):
                     if i:
                         pending.append(("t", ","))
                     pending.append(("k", key, path))
                     pending.append(("t", ":"))
-                    pending.append(("v", value[key], _pointer(path, key), depth + 1))
+                    pending.append(("v", entries[key], _pointer(path, key), depth + 1))
                 opener, closer = "{", "}"
             else:
                 for i, item in enumerate(value):
@@ -257,7 +294,8 @@ def canonical_bytes(obj: Any) -> bytes:
 def content_hash(obj: Any) -> str:
     """`sha256:<hex>` of the canonical bytes of `obj` without its top-level `meta` (invariant 14)."""
     if isinstance(obj, dict):
-        obj = {k: v for k, v in obj.items() if k != "meta"}
+        obj = _entries(obj, "")
+        obj.pop("meta", None)
     return "sha256:" + hashlib.sha256(canonical_bytes(obj)).hexdigest()
 
 

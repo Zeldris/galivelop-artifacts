@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/siguiente-uy3zr4` (sale de `v/0.1.0`, que sale de `main`; PR #4 fusionado en `v/0.1.0`) |
-| **Fase / tarea** | `v/0.1.0` fusionada en `main` (PR #9, `871ba2f`, CI verde, retro aprobada, marca de revisión en `199330f`). Siguiente: gart-H7 y H8 (repos consumidores). Presupuesto de compactaciones: 2 | Flujo actualizado a v0.10.2 (PR #14).
-| **Último punto estable** | `871ba2f`, fusión del PR #9 en `main`; los leves están en `docs/records/pending.md` (incluidos 1 leve y 1 aviso de la revisión final). Check verde: 535 tests (40 saltados: sin clones de las copias) |
-| **Siguiente paso** | **Tarea en curso: lo público de GitHub en inglés** (README nuevo, CHANGELOG, notas de la release, topics, LICENSE, `languages.public`); esperando respuesta a Q-55..Q-59 de `docs/questions.md`. **Después:** la persona corre `tests/copies/` con los clones; gart-H7 (`docs/tasks/gart-H7.md`, sesión de gdev) y H8, de otros repos. Flujo fijo: rama de trabajo → PR → `v/<x.y.z>` → PR → `main` (AGENTS.md). Al abrir `v/0.2.0`, barridos de los leves por módulo (C1 de la retro). Si se borra `v/0.1.0`, cambiar a `main` el enlace de las notas de la release. |
-| **Check** | verde: 535 tests (41 saltados: sin clones de las copias), doctor y ci-local por pasar al commitear |
+| **Rama** | `v/0.2.0` (versión en curso). Flujo fijo: rama de trabajo `claude/<tema>` → PR → `v/0.2.0` → PR → `main` |
+| **Fase / tarea** | PR #15 (flujo fijo, `releaseCheckBranches: ["v/*"]`, gvsd activado) y PR #13 (gart-H17, barrido de `gart/cli.py`) fusionados en `v/0.2.0` con confirmación de la persona (2026-12-08) |
+| **Último punto estable** | fusión del PR #13 en `v/0.2.0`; CI verde en los dos PR |
+| **Siguiente paso** | **`claude/siguiente-uy3zr4` (esta sesión): lo público de GitHub en inglés** (Q-56..Q-60: README.md y CHANGELOG en inglés, LICENSE MIT, `languages.public` en, notas de la release v0.1.0 y topics en GitHub); PR a `v/0.2.0`. **Otra sesión:** gart-H19 (P-d0qbrn, aceptada en forma reducida, Q-55): `gvsd` registrado en `gart/namespaces.json` en la rama `claude/gvsd-namespace`; falta PR a `v/0.2.0` con CI verde y confirmación de la persona, y luego `gvsd deliver P-d0qbrn --commit <sha>` con el commit subido. Respuesta ya dada en el Hilo. Luego gart-H18 (`tests/copies/` con gdev y gvoice, [ficha](tasks/gart-H18.md)), barridos de gart_api y vendor. gart-H7 en la sesión de gdev. |
+| **Check** | verde sin `tests/copies/` (como el CI; decisión de la persona del 2026-12-08); con los clones, 4 fallos que van a gart-H18 |
 
 ## Para la próxima publicación
 
@@ -20,11 +20,11 @@ gart-H11 (y lo que siga en esta rama), por pull request. El PR #2 (gart-H12 a ga
 
 ## Hecho (5 últimas)
 
-1. 2026-12-08 — Tag v0.1.0 movido a 871ba2f (main) el 2026-12-03 desde local con confirmación de la persona; ls-remote da refs/tags/v0.1.0^{} = 871ba2f, la release sigue en el tag y release.yml corrió en verde (run 47163702157). Flujo actualizado a v0.10.2 (/gw-update, e726f18).
-2. 2026-12-02 — Release `v0.1.0`: PR #6 fusionado en v/0.1.0 (namespaces reales, CHANGELOG fechado), tag, CI de `release.yml` verde, release de GitHub con la sección del CHANGELOG y la tabla `docs/releases/0.1.0.vendor.json` (PR #7 la lleva a v/0.1.0; notas con enlace absoluto a la tabla)
-3. 2026-12-01 — PR #5 fusionado en v/0.1.0: gart-H15, `_refs` solo en posiciones de esquema, sin symlinks, `fingerprint()` con `check_schema`, `sibling` privado, regla del nombre en `gart/schema.py`, test de gdev por `kinds()`
-4. 2026-12-01 — PR #4 fusionado en v/0.1.0: gart-H14 (5 leves de vendor.py), retro aprobada (gart-H15 en el plan, ramas de versión en AGENTS.md y propuestas al flujo)
-5. 2026-11-29 — PR #2 fusionado en `main`; gart-H11 abierto con su ficha y las preguntas Q-42 a Q-50.
+1. 2026-12-08 — PR #15 (flujo fijo por rama de versión, gvsd activado) y PR #13 (gart-H17) fusionados en `v/0.2.0`; `main` fusionada antes en `v/0.2.0` (`4e30d80`)
+2. 2026-12-08 — Tag v0.1.0 movido a 871ba2f (main) el 2026-12-03 desde local con confirmación de la persona; ls-remote da refs/tags/v0.1.0^{} = 871ba2f, la release sigue en el tag y release.yml corrió en verde (run 47163702157). Flujo actualizado a v0.10.2 (/gw-update, e726f18).
+3. 2026-12-03 — gart-H16: PR #12 fusionado en `v/0.2.0` (barrido de `gart/canon.py`, 3 leves y 2 hallazgos de la revisión)
+4. 2026-12-03 — gart-H13: PR #11 fusionado en `v/0.2.0` (barrido de `gart/schema.py`, 7 leves y 7 hallazgos de la revisión; `__version__` 0.2.0)
+5. 2026-12-02 — Release `v0.1.0`: PR #6 fusionado en v/0.1.0 (namespaces reales, CHANGELOG fechado), tag, CI de `release.yml` verde, release de GitHub con la sección del CHANGELOG y la tabla `docs/releases/0.1.0.vendor.json` (PR #7 la lleva a v/0.1.0; notas con enlace absoluto a la tabla)
 
 ## Pendiente
 

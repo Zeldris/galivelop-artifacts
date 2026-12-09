@@ -266,9 +266,12 @@ class RefTests(unittest.TestCase):
             with self.assertRaises(S.SchemaError) as cm:
                 S.check_schema(sch)
             self.assertIn("cyclic", str(cm.exception))
+        # gart (gart-H13, gart.diff E12): the cycle through allOf/if/then/else is caught by the static check too
         unchecked = {"$defs": {"a": {"allOf": [{"$ref": "#/$defs/a"}]}}, "$ref": "#/$defs/a"}
-        S.check_schema(unchecked)  # not caught by the static check...
-        with self.assertRaises(S.SchemaError) as cm:  # ...but never a RecursionError
+        with self.assertRaises(S.SchemaError) as cm:
+            S.check_schema(unchecked)
+        self.assertIn("cyclic", str(cm.exception))
+        with self.assertRaises(S.SchemaError) as cm:  # ...and never a RecursionError
             S.validate(1, unchecked)
         self.assertIn("cyclic", str(cm.exception))
 

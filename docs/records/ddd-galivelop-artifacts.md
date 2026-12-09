@@ -38,7 +38,7 @@ contrato común entre los repos Galivelop. Cada repo define y publica sus esquem
 |---|---|
 | `Artifact` | Documento JSON con un campo de tipo, el que ya usa GVE en `gve.*/1`, que lo liga a un `KindId`. |
 | `KindId` | `<ns>.<nombre>/<n>`, p. ej. `gworld.pack/0`. `/0` es provisional: puede cambiar sin migración. Desde `/1` es estable. El paso a `/1` lo hace a mano el repo dueño cuando el check de otro repo depende del tipo; que GVE lo lea no cuenta. |
-| `Namespace` | Prefijo de un repo dueño (`gdev`, `gimg`, `gvoice`, `oi`, `gve`, `gmod`, `grun`, `gforge`, `gworld`, `gart`). La tabla es `gart/namespaces.json`. |
+| `Namespace` | Prefijo de un repo dueño (`gdev`, `gimg`, `gvoice`, `oi`, `gve`, `gmod`, `grun`, `gforge`, `gworld`, `gvsd`, `gart`). La tabla es `gart/namespaces.json`. |
 | `Schema` | El subconjunto de JSON Schema de §6. Lo publica el repo dueño de su namespace. |
 | `Registry` | Carpetas locales de esquemas que carga un proceso. No hay registro central ni servidor. |
 | `validate()` | Devuelve una lista de `ValidationError`, vacía si es válido. Nunca lanza por un artefacto inválido. |
@@ -145,7 +145,7 @@ dueño del validador, del formato `KindId`, del canon y de las reglas de versió
    - Test: cada fila de la tabla tiene su caso; los esquemas actuales de cada copia pasan `check_schema`.
 9. **JSON canónico único: RFC 8785 (JCS)**, claves en orden de unidades UTF-16 y números con el formato de
    ECMAScript, escrito solo con la biblioteca estándar. Restricciones de entrada propias: se rechazan los números
-   (enteros o no) fuera de ±(2^53−1), `NaN`, `±Inf`, `-0`, las claves duplicadas (estas, al leer con `loads_strict`) y más de 256 niveles de anidación
+   (enteros o no) fuera de ±(2^53−1), `NaN`, `±Inf`, `-0`, las claves duplicadas (al leer con `loads_strict`, y al emitir las que quedan iguales como `str`) y más de 256 niveles de anidación
    (`canon.depth`, igual en todo intérprete).
    - Test: vectores fijos en un JSON, con los bytes esperados en hex y el hash; `.gitattributes` los marca `-text`.
      Cada restricción tiene su caso de rechazo con su motivo. El CI los corre en Linux; macOS, Windows y la Deck se
@@ -222,6 +222,10 @@ Cada hito, con su commit y su test, es una tarea minable por GVE.
 | gart-H13 | un archivo | Barrido de `gart/schema.py`: sus 6 leves de gart-H2 y gart-H3 en `docs/records/pending.md` | tests de cada leve | retro 2026-11-29 |
 | gart-H14 | un archivo, más los tests | Barrido de `gart/vendor.py`: 5 leves de gart-H11 en `docs/records/pending.md` (`--update` con `rmtree` antes del reemplazo, `--source gart`, `--test` sobre una carpeta, `--test` sobre un symlink, `write_vendor_test` con lista vacía) | un test rojo por leve | retro 2026-12-01 |
 | gart-H15 | un archivo, más los tests | Barrido de `gart/registry.py`: 6 leves de gart-H4 en `docs/records/pending.md` (`_refs` bajo `const`/`enum`/`default`/`examples`, symlinks, `fingerprint()` sin `check_schema`, `sibling()` público, regla del nombre de archivo duplicada, `test_gdev.py:208`) | un test rojo por leve | retro 2026-12-01 (H14) |
+| gart-H16 | un archivo, más los tests | Barrido de `gart/canon.py`: sus 3 leves de gart-H12 y gart-H6 en `docs/records/pending.md` (ruta de una surrogate en una clave, claves subclase de `str` y `dict` con `__getitem__` propio, `_check_int` con más de 4300 cifras) | un test rojo por leve de código | `v/0.2.0` |
+| gart-H17 | un archivo, más los tests | Barrido de `gart/cli.py`: sus 3 leves de la revisión de gart-H6 en `docs/records/pending.md` (`fingerprints --check` con un esquema inválido, `--schemas ""`, `SystemExit` al importar `--migrations`) | un test rojo por leve | `v/0.2.0` |
+| gart-H18 | un archivo, más los tests | `tests/copies/` en rojo con los clones: gvoice usa `exclusiveMinimum` (gart no la admite) y el test de gdev espera `gdev.event/1` ([ficha](../tasks/gart-H18.md)) | test rojo por cambio en gart | `v/0.2.0` |
+| gart-H19 | un archivo, más los tests | Petición P-d0qbrn (gvsd): `gvsd` → `galivelop-shared-dealer` en `gart/namespaces.json` y su página; los esquemas se quedan en shared-dealer (inv. 12, Q-55) | `test_known_namespaces_and_no_gcc` | `v/0.2.0`, lo pide galivelop-shared-dealer |
 
 **Orden:** gart-H1 → H2 → H9 → H12 → H3 → H4 → H10 → H5 → H6 → H11 → H13 → H7 → H8. El canon y las refs van antes que los
 consumidores porque gmod, grun, gforge y gworld nacen ya con ellos: ninguno de los repos nuevos escribe su propia
@@ -258,7 +262,7 @@ Ninguna bloquea gart-H1. Queda una leve de la revisión, para antes del hito que
 | q4 | ¿Dónde deben residir físicamente los esquemas: en repositorios individuales o en un registro central? | Cada repo conserva sus propios esquemas y `gart` solo los carga; no hay registro central. | 3. Contextos acotados, 6. Alcance |
 | q5 | ¿Cuál es la política de resolución cuando las cuatro copias de validadores difieren en sus reglas? | Cuando las cuatro copias difieran, gana la versión más estricta, y la diferencia se apunta en la tabla de diferencias. | 5. Invariantes (cada una con su test) |
 | q6 | ¿Cuál es la licencia y visibilidad del repo de `gart`? | Repo público, con la misma licencia que los demás repos Galivelop. | preamble |
-| q7 | ¿Qué reglas sigue el JSON canónico? | RFC 8785 (JCS) tal cual, con orden UTF-16 y números ECMAScript escritos con la biblioteca estándar. Se rechazan en la entrada los números (enteros o no) fuera de ±(2^53−1), `NaN`, `±Inf`, `-0` y las claves duplicadas (`loads_strict`). | 5. Invariantes |
+| q7 | ¿Qué reglas sigue el JSON canónico? | RFC 8785 (JCS) tal cual, con orden UTF-16 y números ECMAScript escritos con la biblioteca estándar. Se rechazan en la entrada los números (enteros o no) fuera de ±(2^53−1), `NaN`, `±Inf`, `-0` y las claves duplicadas (`loads_strict`; al emitir, las que quedan iguales como `str`). | 5. Invariantes |
 | q8 | ¿Qué formato tiene el hash? | `sha256:<hex>`, también en `file_hash` para los archivos que no son JSON. | 2. Lenguaje del dominio |
 | q9 | ¿Qué entra en el hash de un artefacto? | El artefacto sin el campo de sobre `meta`, definido en `gart.common/0`. | 2. Lenguaje del dominio, 5. Invariantes |
 | q10 | ¿Dónde vive `gart.common/0`? | Dentro del paquete gart, y se copia con él. | 4. Modelo |

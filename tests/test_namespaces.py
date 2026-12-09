@@ -17,7 +17,7 @@ from gart.schema import SchemaError, validate
 SRC = Path(gart.__file__).parent
 ROOT = SRC.parent
 SCRIPT = ROOT / "scripts" / "namespaces_page.py"
-TEN = ["gart", "gdev", "gforge", "gimg", "gmod", "grun", "gve", "gvoice", "gworld", "oi"]
+NAMESPACES = ["gart", "gdev", "gforge", "gimg", "gmod", "grun", "gve", "gvoice", "gvsd", "gworld", "oi"]
 
 
 class TableTest(unittest.TestCase):
@@ -26,9 +26,9 @@ class TableTest(unittest.TestCase):
         schema = Registry(SRC / "schemas").schema("gart.namespaces.0")
         self.assertEqual(validate(table, schema), [])
 
-    def test_ten_namespaces_and_no_gcc(self):
+    def test_known_namespaces_and_no_gcc(self):
         table = json.loads((SRC / "namespaces.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(table["namespaces"]), TEN)
+        self.assertEqual(sorted(table["namespaces"]), NAMESPACES)
         self.assertNotIn("gcc", table["namespaces"])
 
     def test_schema_rejects_a_missing_language(self):
@@ -142,7 +142,7 @@ class PageTest(unittest.TestCase):
 
     def test_page_lists_every_namespace(self):
         text = (ROOT / "docs" / "namespaces.md").read_text(encoding="utf-8")
-        for ns in TEN:
+        for ns in NAMESPACES:
             self.assertIn(f"| `{ns}` |", text)
 
 

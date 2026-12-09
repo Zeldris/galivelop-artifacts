@@ -1,6 +1,6 @@
 """gart: define, validate and migrate versioned JSON artifacts (stdlib only)."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from gart.canon import CanonError, canonical_bytes, content_hash, file_hash, loads_strict
 from gart.i18n import format_error
